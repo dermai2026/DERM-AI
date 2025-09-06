@@ -4,6 +4,7 @@ import About from '../views/About.vue'
 import Guide from '../views/Guide.vue'
 import Register from '../views/Register.vue'
 import Login from '../views/Login.vue'
+import Scan from '../views/Scan.vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -17,6 +18,11 @@ const router = createRouter({
       name: 'about',
       component: About,
     },
+    {
+    path: '/scan',
+    name: 'scan',
+    component:  Scan,
+   },
     {
       path: '/guide',
       name: 'guide',

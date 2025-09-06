@@ -6,6 +6,7 @@ const toggleMenu = () => {
 }
 const navLinks = [
   { name: 'Home', href: '/' },
+  { name: 'Scan', href: '/scan' },
   { name: 'Guide', href: '/guide' },
   { name: 'About Us', href: '/about' },
   { name: 'Register', href: '/register' },
@@ -24,7 +25,6 @@ onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
 })
 </script>
-
 <template>
   <!-- For md to 2xl screen -->
   <div class="bg-[#00296B] sticky px-5 flex items-center max-sm:hidden opacity-90">
@@ -44,7 +44,6 @@ onUnmounted(() => {
       </RouterLink>
     </div>
   </div>
-
   <!-- For small screen -->
   <div class="bg-[#00296B] sticky top-0 max-sm:flex justify-between items-center px-5 hidden opacity-90">
     <img
@@ -59,7 +58,6 @@ onUnmounted(() => {
       ☰
     </button>
   </div>
-
   <!-- side-nav -->
   <div
     class="fixed top-0 left-0 w-full h-full bg-[#00296b] text-white transform transition-transform duration-300 z-50 sm:hidden flex flex-col"
@@ -68,7 +66,7 @@ onUnmounted(() => {
     <nav class="flex flex-col space-y-7 p-4 items-center py-6">
       <div class="flex text-3xl space-x-2 font-bold font-sans">
         <p class="text-[#0064ef]">Scan your</p>
-        <p>skin</p>
+        <p>skin</p> 
         <p class="text-[#0067F6]">now!</p>
       </div>
       <RouterLink
@@ -81,7 +79,6 @@ onUnmounted(() => {
         {{ navLink.name }}
       </RouterLink>
     </nav>
-
     <div class="max-sm:w-70 max-sm:h-fit bg-white/10 rounded-lg shadow-[0_10px_5px_rgba(0,0,0,0.25)] flex mx-auto">
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -99,7 +96,6 @@ onUnmounted(() => {
         <span class="text-red-500 font-bold">DISCLAIMER</span>: This app is designed to assist in identifying possible skin conditions but is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider for medical concerns.
       </p>
     </div>
-
     <button
       v-if="isOpen"
       @click="toggleMenu"
