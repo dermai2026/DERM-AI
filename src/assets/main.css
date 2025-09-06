@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+@layer base {
+    .logo{
+        @apply h-20 sm:h-18 w-auto object-contain ;
+    }
+}
