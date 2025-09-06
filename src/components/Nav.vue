@@ -80,8 +80,8 @@ onUnmounted(() => {
   </div>
     <!-- side-nav -->
       <div
-    class="fixed top-0 left-0 w-full h-full bg-[#00296b] text-white transform transition-transform duration-300 z-50 flex flex-col justify-between"
-    :class="{ 'translate-y-0': isOpen, '-translate-y-full': !isOpen }"
+    class="fixed top-0 left-0 w-full h-full bg-[#00296b] text-white transform transition-transform duration-300 z-50 justify-between"
+    :class="{ 'translate-y-0 flex  flex-col': isOpen, '-translate-y-full hidden': !isOpen }"
   >
     <nav class="flex flex-col space-y-7 p-4 items-center py-6">
       <div class="flex text-3xl space-x-2 font-bold font-sans">
