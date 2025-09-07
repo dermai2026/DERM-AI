@@ -1,17 +1,20 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 const isOpen = ref(false)
+const newNav = ref(false)
 const toggleMenu = () => {
   isOpen.value = !isOpen.value
 }
+const toggleRegAndLog = () => {
+  newNav.value = !newNav.value
+  isOpen.value = false
+}
 const navLinks = [
   { name: 'Home', href: '/' },
-  { name: 'Scan', href: '/scan' },
   { name: 'Guide', href: '/guide' },
   { name: 'About Us', href: '/about' },
-  { name: 'Register', href: '/register' },
-  { name: 'Login', href: '/login' },
 ]
+
 const handleResize = () => {
   if (window.innerWidth >= 640) {
     isOpen.value = false
@@ -27,11 +30,11 @@ onUnmounted(() => {
 </script>
 <template>
   <!-- For md to 2xl screen -->
-  <div class="bg-[#00296B] sticky px-5 flex items-center max-sm:hidden opacity-90">
+  <div class="bg-[#00296B] sticky px-5 flex items-center max-sm:hidden opacity-90" v-if="!newNav" :class="hidden">
     <img
       src="../assets/Logo_4png-removebg-preview.png"
       alt="DermAI"
-      class="h-10 sm:h-12 md:h-15 lg:h-20 xl:h-25 w-auto object-contain select-none"
+      class="logo"
     />
     <div class="flex space-x-10 ml-auto text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl p-3">
       <RouterLink
@@ -42,14 +45,29 @@ onUnmounted(() => {
       >
         {{ link.name }}
       </RouterLink>
+    <RouterLink
+     @click="toggleRegAndLog"
+      to="/register"
+      class="text-white hover:text-gray-400 underline-offset-4 hover:underline transition-colors font-sans font-medium xl:text-lg md:text-base"
+    >
+      Register
+    </RouterLink>
+        <RouterLink
+      @click="toggleRegAndLog"
+      to="/login"
+      class="text-white hover:text-gray-400 underline-offset-4 hover:underline transition-colors font-sans font-medium xl:text-lg md:text-base"
+    >
+    Login
+    </RouterLink>
     </div>
   </div>
   <!-- For small screen -->
-  <div class="bg-[#00296B] sticky top-0 max-sm:flex justify-between items-center px-5 hidden opacity-90">
+   <div :class="newNav ? 'hidden' : 'flex flex-col'">
+      <div class="bg-[#00296B] sticky top-0 max-sm:flex justify-between items-center px-5 hidden opacity-90">
     <img
       src="../assets/Logo_4png-removebg-preview.png"
       alt="DermAI"
-      class="h-25"
+      class="h-20"
     />
     <button
       @click="toggleMenu"
@@ -58,6 +76,7 @@ onUnmounted(() => {
       ☰
     </button>
   </div>
+
   <!-- side-nav -->
   <div
     class="fixed top-0 left-0 w-full h-full bg-[#00296b] text-white transform transition-transform duration-300 z-50 sm:hidden flex flex-col"
@@ -78,6 +97,20 @@ onUnmounted(() => {
       >
         {{ navLink.name }}
       </RouterLink>
+      <RouterLink
+     @click="toggleRegAndLog"
+      to="/register"
+        class="text-lg font-semibold border-2 border-white rounded-full px-4 py-1.5 text-center hover:bg-white hover:text-black transition-colors w-35"
+    >
+      Register
+    </RouterLink>
+        <RouterLink
+      @click="toggleRegAndLog"
+      to="/login"
+        class="text-lg font-semibold border-2 border-white rounded-full px-4 py-1.5 text-center hover:bg-white hover:text-black transition-colors w-35"
+    >
+    Login
+    </RouterLink>
     </nav>
     <div class="max-sm:w-70 max-sm:h-fit bg-white/10 rounded-lg shadow-[0_10px_5px_rgba(0,0,0,0.25)] flex mx-auto">
       <svg
@@ -121,5 +154,33 @@ onUnmounted(() => {
         />
       </svg>
     </button>
+  </div>
+   </div>
+
+  <!-- Navbar for register and login-->
+     <div class="bg-[#00296B] sticky px-5 items-center opacity-90"
+  :class="newNav ? 'flex' : 'hidden'">
+    <img
+      src="../assets/Logo_4png-removebg-preview.png"
+      alt="DermAI"
+      class="logo"
+    />
+
+    <RouterLink
+      to="/"
+      class="ml-auto text-white hover:text-gray-400 transition-colors"
+      @click="toggleRegAndLog"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke-width="1.5"
+           stroke="currentColor"
+           class="w-6 h-6">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M15.75 19.5 8.25 12l7.5-7.5" />
+      </svg>
+    </RouterLink>
   </div>
 </template>

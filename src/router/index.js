@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/Home.vue'
+import Home from '../views/Home.vue'
 import About from '../views/About.vue'
 import Guide from '../views/Guide.vue'
 import Register from '../views/Register.vue'
@@ -9,9 +9,9 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/',
+      path: '/home',
       name: 'home',
-      component: HomeView,
+      component: Home,
     },
     {
       path: '/about',
