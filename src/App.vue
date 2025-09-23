@@ -1,11 +1,16 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterView } from 'vue-router'
 import navbar from './components/Nav.vue'
-
 </script>
 
 <template>
-    <navbar/>
+  <div class="flex flex-col min-h-screen">
+    <!-- Navbar always visible -->
+    <navbar />
 
-  <RouterView />
+    <!-- Main content -->
+    <main class="flex-1">
+      <RouterView />
+    </main>
+  </div>
 </template>
