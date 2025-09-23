@@ -31,7 +31,7 @@ onUnmounted(() => {
 
 <template>
   <!-- For md to 2xl screen -->
-  <div class="bg-[#00296B] sticky px-5 flex items-center max-sm:hidden opacity-90" v-if="!newNav" :class="hidden">
+  <div class="bg-[#00296B] fixed top-0 w-full px-5 flex items-center max-sm:hidden" v-if="!newNav" :class="hidden">
     <img
       src="../assets/Logo_4png-removebg-preview.png"
       alt="DermAI"
