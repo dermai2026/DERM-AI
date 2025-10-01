@@ -2,6 +2,8 @@ fastapi
 uvicorn
 ultralytics
 torch
-timm
-Pillow
 torchvision
+timm
+pillow
+
+

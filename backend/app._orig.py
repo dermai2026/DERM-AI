@@ -40,7 +40,7 @@ app = FastAPI(title="Skin Disease Detection API (YOLO + EffNet)")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Vue dev server
+    allow_origins=["http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -65,7 +65,7 @@ async def predict(file: UploadFile = File(...)):
         os.remove(img_path)
         return JSONResponse(content={"error": "No skin region detected"})
 
-    # Pick YOLO’s top detection (highest confidence)
+
     r = results[0]
     best_idx = int(r.boxes.conf.argmax())
     box = r.boxes[best_idx]
@@ -75,12 +75,11 @@ async def predict(file: UploadFile = File(...)):
     yolo_label = yolo_model.names[cls_id]
     bbox = box.xyxy[0].tolist()
 
-    # Crop region for EffNet
     x1, y1, x2, y2 = map(int, bbox)
     crop = img.crop((x1, y1, x2, y2))
     tensor = tfms(crop).unsqueeze(0).to(DEVICE)
 
-    # EffNet predictions (Top-3)
+
     with torch.no_grad():
         probs = torch.softmax(effnet_model(tensor), dim=1).cpu().numpy()[0]
         topk_idx = probs.argsort()[-3:][::-1]
