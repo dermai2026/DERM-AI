@@ -13,6 +13,7 @@ const navLinks = [
   { name: 'Home', href: '/home' },
   { name: 'Guide', href: '/guide' },
   { name: 'About Us', href: '/about' },
+  { name: 'Gallery', href: '/gallery' },
 ]
 
 const handleResize = () => {

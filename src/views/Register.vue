@@ -1,5 +1,64 @@
 <script setup>
-import Login from './Login.vue';
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { supabase } from "@/supabase"; // <-- import Supabase client
+
+const email = ref("");
+const password = ref("");
+const confirmPassword = ref("");
+const acceptedTerms = ref(false);
+
+const router = useRouter();
+
+// Email + Password Registration
+const register = async () => {
+  if (!acceptedTerms.value) {
+    alert("Please accept the Terms and Privacy Policy.");
+    return;
+  }
+  if (password.value !== confirmPassword.value) {
+    alert("Passwords do not match!");
+    return;
+  }
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: email.value,
+      password: password.value,
+    });
+
+    if (error) throw error;
+
+    alert("Account created! Check your email for a confirmation link.");
+    router.push("/login");
+  } catch (error) {
+    console.error("Supabase registration error:", error.message);
+    alert(error.message);
+  }
+};
+
+// Google Sign Up
+const registerWithGoogle = async () => {
+  if (!acceptedTerms.value) {
+    alert("Please accept the Terms and Privacy Policy.");
+    return;
+  }
+  try {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: "http://localhost:5173/home", // adjust for prod domain
+      },
+    });
+
+    if (error) throw error;
+
+    // Supabase will redirect automatically after Google OAuth
+    console.log("Google Sign Up started:", data);
+  } catch (error) {
+    console.error("Google sign up error:", error.message);
+    alert(error.message);
+  }
+};
 </script>
 
 <template>
@@ -8,33 +67,27 @@ import Login from './Login.vue';
     <!-- Title -->
     <div class="flex flex-col items-center space-y-2 min-sm:space-y-1">
       <div class="flex text-7xl space-x-2 font-extrabold font-sans min-sm:text-6xl">
-        <p class="text-[#0064ef] max-sm:text-6xl text-7xl">Register</p>
+        <p class="text-[#0064ef]">Register</p>
       </div>
-         <p class="flex text-7xl font-extrabold font-sans max-sm:text-6xl min-sm:text-6xl">Now!</p>
+      <p class="flex text-7xl font-extrabold font-sans max-sm:text-6xl min-sm:text-6xl">Now!</p>
     </div>
 
-    <!-- Username -->
+    <!-- Email -->
     <div class="flex justify-center pt-10 max-sm:pt-5 min-sm:pt-6">
       <input 
-        type="text" 
-        placeholder="Username or Email Address"
+        v-model="email"
+        type="email" 
+        placeholder="Email Address"
         class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full 
                shadow-[0_5px_5px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-4 focus:ring-blue-400 max-sm:text-base max-sm:w-65 min-sm:text-base min-sm:w-75"
       />
     </div>
 
-    <!-- Email note -->
-    <div class="flex justify-center text-xs text-gray-400 pt-3 max-sm:text-md  min-sm:text-sm">
-      <p>Please enter a valid email address,</p>
-    </div>
-    <div class="flex justify-center text-xs text-gray-400 max-sm:text-md  min-sm:text-sm">
-      <p>The link with register confirmation will be sent to it</p>
-    </div>
-
     <!-- Password -->
     <div class="flex justify-center pt-8 max-sm:pt-3 min-sm:pt-4">
       <input 
-        type="text" 
+        v-model="password"
+        type="password" 
         placeholder="Password"
         class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full 
                shadow-[0_5px_5px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-4 focus:ring-blue-400 max-sm:text-base max-sm:w-65 min-sm:text-base min-sm:w-75"
@@ -44,32 +97,53 @@ import Login from './Login.vue';
     <!-- Confirm Password -->
     <div class="flex justify-center pt-10 max-sm:pt-5 min-sm:pt-4">
       <input 
-        type="text" 
+        v-model="confirmPassword"
+        type="password" 
         placeholder="Confirm Password"
         class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full 
-               shadow-[0_5px_5px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-4 focus:ring-blue-400b max-sm:text-base max-sm:w-65 min-sm:text-base min-sm:w-75"
+               shadow-[0_5px_5px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-4 focus:ring-blue-400 max-sm:text-base max-sm:w-65 min-sm:text-base min-sm:w-75"
       />
     </div>
 
     <!-- Terms & Privacy -->
     <div class="flex justify-center items-center text-sm text-gray-400 pt-4 max-sm:text-sm min-sm:text-base">
-      <input type="checkbox" class="mr-2 accent-blue-600 transform scale-150" />
+      <input v-model="acceptedTerms" type="checkbox" class="mr-2 accent-blue-600 transform scale-150" />
       <p>I accept the</p>
-      <a href="/" target="_blank" class="px-1 text-blue-600 hover:underline">Terms of Use</a>
+      <router-link to="/notice" class="px-1 text-blue-600 hover:underline">Terms of Use</router-link>
       <p>and</p>
-      <a href="/" target="_blank" class="px-1 text-blue-600 hover:underline">Privacy Policy</a>
+      <router-link to="/notice" class="px-1 text-blue-600 hover:underline">Privacy Policy</router-link>
     </div>
 
-    <!-- Buttons -->
+    <!-- Register Button -->
     <div class="flex justify-center pt-5 max-sm:pt-6 min-sm:pt-4">
-      <button class="px-6 py-2 font-bold w-70 bg-blue-500 hover:bg-blue-700 text-white text-lg border-2 border-blue-800 rounded-full max-sm:text-base max-sm:w-45 max-sm:p-3 min-sm:text-base min-sm:w-50 min-sm:p-3">
+      <button 
+        @click="register"
+        class="px-6 py-2 font-bold w-70 bg-blue-500 hover:bg-blue-700 text-white text-lg border-2 border-blue-800 rounded-full max-sm:text-base max-sm:w-45 max-sm:p-3 min-sm:text-base min-sm:w-50 min-sm:p-3">
         Register
       </button>
     </div>
+
+    <!-- Google Sign Up -->
+    <div class="flex justify-center py-5">
+      <button 
+        @click="registerWithGoogle"
+        class="flex items-center gap-2 w-60 py-2 justify-center bg-gray-100 hover:bg-gray-300 font-bold text-lg text-gray-700 border-2 border-gray-700 rounded-full max-sm:text-base max-sm:w-50">
+        <img 
+          src="/src/components/icons/google_logo.svg" 
+          alt="Google Logo" 
+          class="w-6 h-6"
+        />
+        Sign Up with Google
+      </button>
+    </div>
+
+    <!-- Already Have Account -->
     <div class="flex justify-center text-center pt-5 max-sm:pt-4 sm:pt-4">
-        <router-link to="/login" class="px-8 py-2 w-70 font-bold bg-gray-100 text-gray-700 text-lg border-2 border-gray-500 rounded-full hover:bg-gray-300 max-sm:text-base max-sm:w-45 max-sm:p-3 min-sm:text-base min-sm:w-50 min-sm:p-3">
+      <router-link 
+        to="/login" 
+        class="px-8 py-2 w-70 font-bold bg-gray-100 text-gray-700 text-lg border-2 border-gray-500 rounded-full hover:bg-gray-300 max-sm:text-base max-sm:w-45 max-sm:p-3 min-sm:text-base min-sm:w-50 min-sm:p-3">
         I Have An Account
-        </router-link>
+      </router-link>
     </div>
   </div>
 </template>
