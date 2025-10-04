@@ -3,8 +3,8 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
-function goToScan() {
-  router.push('/scan') 
+function goToGuide() {
+  router.push('/guide') 
 }
 
 </script>
@@ -38,7 +38,7 @@ function goToScan() {
 
       <!-- Button -->
       <div class="flex justify-center mt-10 lg:mt-7">
-        <button @click="goToScan"
+        <button @click="goToGuide"
           class="bg-[#3F86F9] text-white px-4 py-3 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors flex items-center gap-2 xl:text-2xl lg:text-xl curosor-pointer">
           Scan My Skin
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
