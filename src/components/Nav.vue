@@ -64,13 +64,13 @@ onUnmounted(() => {
 <template>
   <!-- For md to 2xl screen -->
   <div
-    class="bg-[#00296B] sticky px-5 flex items-center max-sm:hidden opacity-90"
-    v-if="!newNav"
+    class="bg-[#00296B] sticky top-0 px-5 flex items-center max-sm:hidden opacity-90 z-50"
+  v-if="!newNav"
   >
     <img src="../assets/Logo_4png-removebg-preview.png" alt="DermAI" class="logo" />
 
     <!-- ✅ Container for nav links and logout -->
-    <div class="flex items-center space-x-8 ml-auto text-base p-3">
+    <div class="flex items-center space-x-8 ml-auto text-base p-3 sm:space-x-5 sm:text-sm">
       <RouterLink
         v-for="link in navLinks"
         :key="link.name"
@@ -113,8 +113,8 @@ onUnmounted(() => {
   <!-- For small screen -->
   <div :class="newNav ? 'hidden' : 'flex flex-col'">
     <div
-      class="bg-[#00296B] sticky top-0 max-sm:flex justify-between items-center px-5 hidden opacity-90"
-    >
+      class="bg-[#00296B] sticky top-0 max-sm:flex justify-between items-center px-5 hidden opacity-90 z-50"
+>
       <img src="../assets/Logo_4png-removebg-preview.png" alt="DermAI" class="h-20" />
       <button
         @click="toggleMenu"
@@ -170,12 +170,38 @@ onUnmounted(() => {
         <template v-else-if="user">
           <button
             @click="showLogoutModal = true"
-            class="px-3 py-1 rounded-md bg-white text-red-500 font-medium text-base hover:bg-red-500 hover:text-white transition"
+            class="text-lg font-semibold border-2 border-white rounded-full px-4 py-1.5 text-center hover:bg-white hover:text-black transition-colors w-35"
           >
             Logout
           </button>
+
         </template>
       </nav>
+       <button
+      v-if="isOpen"
+      @click="toggleMenu"
+      class="mt-5 bg-[#0E67F6]/30 h-15 flex items-center justify-center"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="1.5"
+        stroke="currentColor"
+        class="w-7 h-7 text-white"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="m4.5 18.75 7.5-7.5 7.5 7.5"
+        />
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="m4.5 12.75 7.5-7.5 7.5 7.5"
+        />
+      </svg>
+    </button>
     </div>
   </div>
 
@@ -228,4 +254,5 @@ onUnmounted(() => {
       </svg>
     </RouterLink>
   </div>
+  
 </template>
