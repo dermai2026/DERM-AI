@@ -56,16 +56,19 @@ const captureFrame = () => {
   ctx.drawImage(videoRef.value, 0, 0, canvas.width, canvas.height);
 
   return new Promise((resolve) => {
-    canvas.toBlob((blob) => {
-      if (blob) {
-        const file = new File([blob], "camera_snapshot.png", {
-          type: "image/png",
-        });
-        resolve(file);
-      } else {
-        resolve(null);
-      }
-    }, "image/png");
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          const file = new File([blob], "camera_snapshot.png", {
+            type: "image/png",
+          });
+          resolve(file);
+        } else {
+          resolve(null);
+        }
+      },
+      "image/png"
+    );
   });
 };
 
@@ -231,22 +234,72 @@ onBeforeUnmount(() => {
 <template>
   <!-- 🔹 Main Content -->
   <div
-    class="flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 overflow-hidden px-1 pt-0 pb-10"
+    class="flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 overflow-hidden px-1 pt-0 pb-10 relative"
   >
+    <!-- 🔹 Floating Info Boxes (Outside Scanner Card) -->
+    <div class="absolute top-6 right-6 flex flex-col space-y-3 z-50">
+      <!-- How to Use -->
+      <div class="relative group">
+        <button
+          class="w-10 h-10 bg-[#0e67f6] text-white rounded-xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-blue-400/50 transition"
+          title="How to Use"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+        <!-- Tooltip -->
+        <div
+          class="absolute hidden group-hover:flex flex-col bg-white text-gray-800 text-base border border-gray-300 rounded-xl shadow-2xl p-5 w-80 right-12 top-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
+        >
+          <h3 class="text-[#0e67f6] font-bold text-lg mb-2">📘 How to Use Derm-AI</h3>
+          <p class="leading-relaxed">
+            1️⃣ Click <b>Start Camera</b> to capture your skin.<br />
+            2️⃣ Or click <b>Choose File</b> to upload an image.<br />
+            3️⃣ Then click <b>Predict Image</b> to analyze your results.<br /><br />
+            💡 For best accuracy, use clear and well-lit photos.
+          </p>
+        </div>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="relative group">
+        <button
+          class="w-10 h-10 bg-red-500 text-white rounded-xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-red-400/50 transition"
+          title="Disclaimer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+        <!-- Tooltip -->
+        <div
+          class="absolute hidden group-hover:flex flex-col bg-white text-gray-800 text-base border border-gray-300 rounded-xl shadow-2xl p-5 w-96 right-12 top-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
+        >
+          <h3 class="text-red-600 font-bold text-lg mb-2">⚠ Important Notice</h3>
+          <p class="leading-relaxed">
+            Derm-AI is designed for educational and early awareness purposes only.<br />
+            It is <b>not a substitute</b> for consultation, diagnosis, or treatment from a licensed dermatologist.
+          </p>
+        </div>
+      </div>
+    </div>
     <div class="w-full flex flex-col items-center pb-10">
       <div
         class="w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-stretch justify-center gap-6"
       >
-        <!-- Scanner Card -->
+        <!-- 🔹 Scanner Card -->
         <transition name="fade-slide" appear>
           <div
             v-if="showCard"
             class="relative shrink-0 w-full sm:w-[480px] bg-white/80 backdrop-blur-md rounded-2xl shadow-xl flex flex-col items-center justify-between p-5 sm:p-8 space-y-6 border border-white/40"
           >
-            <!-- Logo (fixed positioning to avoid overlap) -->
+            <!-- 🔹 Logo -->
             <div class="flex items-center space-x-1 mb-4">
               <span
-                class="text-3xl sm:text-4xl  font-extrabold text-[#0e67f6] border-b-4 border-[#0e67f6] pr-1"
+                class="text-3xl sm:text-4xl font-extrabold text-[#0e67f6] border-b-4 border-[#0e67f6] pr-1"
               >
                 Derm
               </span>
@@ -255,7 +308,7 @@ onBeforeUnmount(() => {
               </span>
             </div>
 
-            <!-- Title -->
+            <!-- 🔹 Title -->
             <div class="text-center space-y-1">
               <h2 class="text-lg sm:text-2xl font-extrabold text-gray-900">
                 AI-Powered Skin Analysis
@@ -265,62 +318,84 @@ onBeforeUnmount(() => {
               </p>
             </div>
 
-            <!-- Buttons with icons -->
+            <!-- 🔹 Action Buttons -->
             <div
-              class="flex w-full flex-col sm:flex-row sm:space-x-3 space-y-2 sm:space-y-0"
+              class="flex flex-col sm:flex-row justify-center items-center gap-3 w-full"
             >
-              <!-- Start Camera -->
+              <!-- Start/Stop Camera -->
               <button
-                @click="startCamera"
-                :disabled="isCameraOn || isLoading"
+                @click="isCameraOn ? stopCamera() : startCamera()"
+                :disabled="isLoading"
                 :class="[
-                  'flex-1 flex items-center justify-center space-x-2 py-2 rounded-full shadow-md transition font-medium text-sm sm:text-base',
-                  (isCameraOn || isLoading)
+                  'flex-1 flex items-center justify-center space-x-2 py-2 rounded shadow-md transition font-medium text-sm sm:text-base',
+                  isLoading
                     ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white hover:scale-105 hover:shadow-blue-400/50',
+                    : isCameraOn
+                      ? 'bg-gradient-to-r from-red-500 to-red-700 text-white hover:scale-105 hover:shadow-red-400/50'
+                      : 'bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white hover:scale-105 hover:shadow-blue-400/50',
                 ]"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M3 7h2l2-3h10l2 3h2a1 1 0 011 1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V8a1 1 0 011-1z" />
-                  <circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2" />
+                <svg
+                  v-if="!isCameraOn"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 7h2l2-3h10l2 3h2a1 1 0 011 1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V8a1 1 0 011-1z"
+                  />
+                  <circle
+                    cx="12"
+                    cy="13"
+                    r="4"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
                 </svg>
-                <span>Start Camera</span>
-              </button>
-
-              <!-- Stop Camera -->
-              <button
-                @click="stopCamera"
-                :disabled="!isCameraOn || isLoading"
-                :class="[
-                  'flex-1 flex items-center justify-center space-x-2 py-2 rounded-full shadow-md transition font-medium text-sm sm:text-base',
-                  (!isCameraOn || isLoading)
-                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                    : 'bg-gray-200 text-gray-700 hover:scale-105 hover:shadow-gray-400/40 hover:bg-gray-300',
-                ]"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="h-4 w-4" viewBox="0 0 24 24">
+                <svg
+                  v-else
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                  class="h-4 w-4"
+                >
                   <rect x="6" y="6" width="12" height="12" rx="2" />
                 </svg>
-                <span>Stop Camera</span>
+                <span>{{ isCameraOn ? "Stop Camera" : "Start Camera" }}</span>
               </button>
 
               <!-- Upload File -->
               <label
                 for="fileInput"
                 :class="[
-                  'flex-1 flex items-center justify-center space-x-2 py-2 rounded-full shadow-md font-medium text-sm sm:text-base cursor-pointer',
+                  'flex-1 flex items-center justify-center space-x-2 py-2 rounded shadow-md font-medium text-sm sm:text-base cursor-pointer',
                   isLoading
                     ? 'bg-gray-300 text-gray-400 cursor-not-allowed'
                     : 'bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white hover:scale-105 hover:shadow-blue-400/50',
                 ]"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4"
+                  />
                 </svg>
                 <span>Choose File</span>
               </label>
+
               <input
                 ref="fileInputRef"
                 type="file"
@@ -332,7 +407,7 @@ onBeforeUnmount(() => {
               />
             </div>
 
-            <!-- Camera / Preview -->
+            <!-- 🔹 Camera / Image Preview -->
             <div
               class="w-full h-[250px] sm:h-[280px] border-2 border-dashed border-gray-300 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden"
             >
@@ -344,76 +419,127 @@ onBeforeUnmount(() => {
                 muted
                 class="w-full h-full object-cover rounded-xl"
               ></video>
+
               <img
                 v-if="uploadedImage && !isCameraOn"
                 :src="uploadedImage"
                 alt="Uploaded Preview"
                 class="w-full h-full object-contain rounded-xl"
               />
-              <div v-show="!isCameraOn && !uploadedImage" class="text-gray-400 italic">📷 Ready</div>
+
+              <div
+                v-show="!isCameraOn && !uploadedImage"
+                class="text-gray-400 italic"
+              >
+                📷 Ready
+              </div>
             </div>
 
-            <!-- Predict -->
+            <!-- 🔹 Predict Button -->
             <button
               @click="sendToBackend"
               :disabled="!canPredict || isLoading"
               :class="[
-                'w-full sm:w-2/3 py-2 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base',
+                'w-full sm:w-2/3 py-2 rounded-xl font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base',
                 (!canPredict || isLoading)
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   : 'bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white hover:scale-110 hover:shadow-blue-500/50',
               ]"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"
+                />
               </svg>
               <span>Predict Image</span>
             </button>
           </div>
         </transition>
 
-        <!-- Loading -->
+        <!-- 🔹 Loading Animation -->
         <transition name="fade-slide" appear>
-          <div v-if="isLoading"
-            class="flex-1 flex flex-col items-center justify-center bg-white/80 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/40">
+          <div
+            v-if="isLoading"
+            class="flex-1 flex flex-col items-center justify-center bg-white/80 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/40"
+          >
             <div class="loader-dots mb-4"></div>
-            <p class="text-gray-700 font-medium">Analyzing your image...</p>
+            <p class="text-gray-700 font-medium">
+              Analyzing your image...
+            </p>
           </div>
         </transition>
 
-        <!-- Results -->
+        <!-- 🔹 Results Section -->
         <transition name="fade-slide" appear>
-          <div v-if="showResults && predictions"
-            class="flex-1 bg-white/80 backdrop-blur-md rounded-2xl shadow-xl flex flex-col justify-between p-5 sm:p-8 space-y-6 border border-white/40">
+          <div
+            v-if="showResults && predictions"
+            class="flex-1 bg-white/80 backdrop-blur-md rounded-2xl shadow-xl flex flex-col justify-between p-5 sm:p-8 space-y-6 border border-white/40"
+          >
             <div class="text-left space-y-1">
-              <h2 class="text-lg sm:text-2xl font-extrabold text-gray-900">Results & Analysis</h2>
-              <p class="text-xs sm:text-sm text-gray-600">YOLO + EffNet Fusion (Top 3)</p>
+              <h2 class="text-lg sm:text-2xl font-extrabold text-gray-900">
+                Results & Analysis
+              </h2>
+              <p class="text-xs sm:text-sm text-gray-600">
+                YOLO + EffNet Fusion (Top 3)
+              </p>
             </div>
 
             <div class="space-y-4 flex-1">
+              <!-- Top 1 -->
               <div class="border rounded-lg p-3 bg-white shadow-sm">
                 <div class="text-sm font-semibold text-gray-800 mb-1">TOP 1</div>
-                <div class="text-sm text-gray-700"><strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{ (predictions.top1.yolo.confidence * 100).toFixed(1) }}%)</div>
-                <div class="text-sm text-gray-700"><strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{ (predictions.top1.effnet.confidence * 100).toFixed(1) }}%)</div>
-                <div class="text-sm text-indigo-700 font-bold"><strong>Fused:</strong> {{ predictions.top1.fused.label }} ({{ (predictions.top1.fused.confidence * 100).toFixed(1) }}%)</div>
+                <div class="text-sm text-gray-700">
+                  <strong>YOLO:</strong> {{ predictions.top1.yolo.label }}
+                  ({{ (predictions.top1.yolo.confidence * 100).toFixed(1) }}%)
+                </div>
+                <div class="text-sm text-gray-700">
+                  <strong>EffNet:</strong> {{ predictions.top1.effnet.label }}
+                  ({{ (predictions.top1.effnet.confidence * 100).toFixed(1) }}%)
+                </div>
+                <div class="text-sm text-indigo-700 font-bold">
+                  <strong>Fused:</strong> {{ predictions.top1.fused.label }}
+                  ({{ (predictions.top1.fused.confidence * 100).toFixed(1) }}%)
+                </div>
               </div>
 
-              <div v-if="predictions.top2" class="border rounded-lg p-3 bg-white shadow-sm">
+              <!-- Top 2 -->
+              <div
+                v-if="predictions.top2"
+                class="border rounded-lg p-3 bg-white shadow-sm"
+              >
                 <div class="text-sm font-semibold text-gray-800">TOP 2</div>
-                {{ predictions.top2.label }} ({{ (predictions.top2.confidence * 100).toFixed(1) }}%)
+                {{ predictions.top2.label }}
+                ({{ (predictions.top2.confidence * 100).toFixed(1) }}%)
               </div>
 
-              <div v-if="predictions.top3" class="border rounded-lg p-3 bg-white shadow-sm">
+              <!-- Top 3 -->
+              <div
+                v-if="predictions.top3"
+                class="border rounded-lg p-3 bg-white shadow-sm"
+              >
                 <div class="text-sm font-semibold text-gray-800">TOP 3</div>
-                {{ predictions.top3.label }} ({{ (predictions.top3.confidence * 100).toFixed(1) }}%)
+                {{ predictions.top3.label }}
+                ({{ (predictions.top3.confidence * 100).toFixed(1) }}%)
               </div>
             </div>
 
-            <div class="text-xs border border-gray-300 bg-white rounded-md px-3 py-2">
+            <!-- Disclaimer -->
+            <div
+              class="text-xs border border-gray-300 bg-white rounded-md px-3 py-2"
+            >
               <span class="font-semibold text-red-600">⚠ DISCLAIMER:</span>
               <span class="text-gray-700">
-                This app assists in identifying possible skin conditions but is not a substitute for professional medical advice.
+                This app assists in identifying possible skin conditions but is
+                not a substitute for professional medical advice.
               </span>
             </div>
           </div>
@@ -421,25 +547,56 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- Crop Modal -->
+    <!-- 🔹 Crop Modal -->
     <transition name="scale-fade">
-      <div v-if="showCropper"
-        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3">
+      <div
+        v-if="showCropper"
+        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3"
+      >
         <div
-          class="relative bg-white rounded-2xl shadow-2xl border w-full max-w-[600px] max-h-[80vh] flex flex-col items-center p-5 sm:p-8 space-y-5">
+          class="relative bg-white rounded-2xl shadow-2xl border w-full max-w-[600px] max-h-[80vh] flex flex-col items-center p-5 sm:p-8 space-y-5"
+        >
+          <!-- Header -->
           <div class="w-full flex justify-between items-center">
-            <h2 class="font-extrabold text-lg sm:text-xl text-gray-800">Crop Your Image</h2>
-            <button @click="cancelCrop" :disabled="isLoading"
-              class="text-gray-500 hover:text-gray-700 text-lg font-bold disabled:opacity-50">✕</button>
+            <h2 class="font-extrabold text-lg sm:text-xl text-gray-800">
+              Crop Your Image
+            </h2>
+            <button
+              @click="cancelCrop"
+              :disabled="isLoading"
+              class="text-gray-500 hover:text-gray-700 text-lg font-bold disabled:opacity-50"
+            >
+              ✕
+            </button>
           </div>
-          <div class="w-full flex-1 flex justify-center items-center overflow-hidden rounded-xl bg-gray-100 border">
-            <img id="cropperImage" :src="tempImage" class="max-h-[60vh] w-auto object-contain" />
+
+          <!-- Cropper Image -->
+          <div
+            class="w-full flex-1 flex justify-center items-center overflow-hidden rounded-xl bg-gray-100 border"
+          >
+            <img
+              id="cropperImage"
+              :src="tempImage"
+              class="max-h-[60vh] w-auto object-contain"
+            />
           </div>
+
+          <!-- Footer Buttons -->
           <div class="flex w-full justify-end space-x-3">
-            <button @click="cancelCrop" :disabled="isLoading"
-              class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg disabled:opacity-50">Cancel</button>
-            <button @click="confirmCrop" :disabled="isLoading"
-              class="px-5 py-2 bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white rounded-lg disabled:opacity-50">Confirm</button>
+            <button
+              @click="cancelCrop"
+              :disabled="isLoading"
+              class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              @click="confirmCrop"
+              :disabled="isLoading"
+              class="px-5 py-2 bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white rounded-lg disabled:opacity-50"
+            >
+              Confirm
+            </button>
           </div>
         </div>
       </div>
@@ -447,25 +604,24 @@ onBeforeUnmount(() => {
   </div>
 </template>
 
+
 <style scoped>
-.scale-fade-enter-active,
-.scale-fade-leave-active {
-  transition: all 0.4s ease;
+.group:hover .group-hover\:flex {
+  display: flex !important;
+  animation: fadeSlideIn 0.25s ease-out;
 }
-.scale-fade-enter-from,
-.scale-fade-leave-to {
-  opacity: 0;
-  transform: scale(0.9);
-}
-.fade-slide-enter-active {
-  transition: all 0.6s ease;
-}
-.fade-slide-enter-from {
-  opacity: 0;
-  transform: translateY(20px);
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Modern dot loader */
+/* Loader */
 .loader-dots {
   display: flex;
   justify-content: center;
@@ -488,7 +644,6 @@ onBeforeUnmount(() => {
 .loader-dots div {
   animation-delay: 0.4s;
 }
-
 @keyframes bounce {
   from {
     transform: translateY(0);

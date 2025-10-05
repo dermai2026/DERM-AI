@@ -18,12 +18,12 @@ function goToGuide() {
         <p class="text-black">AI</p>
       </div>
 
-      <div class="text-right justify-end mt-2 text-[#0E67F6] xl:text-xl xl:px-16 lg:text-lg lg:px-10 md:text-base md:px-15">
+      <div class="text-right justify-end mt-2 text-[#1E293B] xl:text-xl xl:px-16 lg:text-lg lg:px-10 md:text-base md:px-15">
         <p>AI that cares for your skin</p>
       </div>
 
       <div>
-        <p class="text-justify mt-10 px-20 text-black xl:text-xl xl:px-15 lg:text-sm lg:px-10 lg:mt-5 md:text-sm md:mt-3 md:px-10">
+        <p class="text-justify mt-10 px-20 text-bl[#1E293B] xl:text-xl xl:px-15 lg:text-sm lg:px-10 lg:mt-5 md:text-sm md:mt-3 md:px-10">
           Derm-AI is a research-based tool that provides preliminary insights into skin health. By uploading or scanning an image, the system applies AI techniques to identify possible skin conditions within seconds. It is intended for awareness only and not as a substitute for professional medical diagnosis
         </p>
       </div>
