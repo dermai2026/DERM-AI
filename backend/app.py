@@ -9,9 +9,8 @@ import numpy as np
 import tensorflow as tf
 import logging
 
-# Try safe import for preprocess_input
 try:
-    from tensorflow.keras.applications.efficientnet import preprocess_input
+    from tensorflow.keras.applications.efficientnet import preprocess_input  # type: ignore
 except ImportError:
     from keras.applications.efficientnet import preprocess_input
 
