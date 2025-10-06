@@ -317,7 +317,7 @@ onBeforeUnmount(() => {
     ></div>
 
     <!-- 🔹 Floating Info Buttons -->
-    <div class="absolute top-6 right-6 flex flex-col space-y-3 z-50">
+    <div class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info">
       <!-- How to Use -->
       <div class="relative group">
         <button
@@ -392,7 +392,7 @@ onBeforeUnmount(() => {
     <!-- ========================= -->
     <!-- 🔹 Main Content -->
     <!-- ========================= -->
-    <div class="w-full flex flex-col items-center pb-10 z-10 overflowhidden">
+    <div class="w-full flex flex-col items-center pb-10 z-10 overflow-hidden">
       <div
         class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-stretch justify-center gap-8 transition duration-300"
         :class="{ 'blur-sm opacity-70': showCropper }"
@@ -777,4 +777,37 @@ onBeforeUnmount(() => {
     opacity: 1;
   }
 }
+
+@media (max-width: 950px) {
+  .floating-info {
+    top: auto !important;
+    bottom: 20px !important;
+    right: 20px !important;
+    flex-direction: row !important;
+    space-y: 0 !important;
+    gap: 12px !important;
+  }
+
+  /* 🧭 Fix tooltip direction for bottom placement */
+  .floating-info .group:hover > div {
+    top: auto !important;
+    bottom: 60px !important;
+    right: 0 !important;
+    left: auto !important;
+    transform: translateY(0);
+  }
+
+  .floating-info .group:hover > div::before {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    right: 24px;
+    border-width: 8px;
+    border-style: solid;
+    border-color: white transparent transparent transparent;
+  }
+}
+
+
+
 </style>
