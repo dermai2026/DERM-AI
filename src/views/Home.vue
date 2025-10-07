@@ -4,9 +4,18 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const skinConditions = ref([])
+const selectedDisease = ref(null)
 
 function goToGuide() {
-  router.push('/guide') 
+  router.push('/guide')
+}
+
+function openDetails(disease) {
+  selectedDisease.value = disease
+}
+
+function closeDetails() {
+  selectedDisease.value = null
 }
 
 onMounted(async () => {
@@ -15,14 +24,14 @@ onMounted(async () => {
     const data = await res.json()
     skinConditions.value = data.skinConditions
   } catch (err) {
-    console.error("Error loading JSON:", err)
+    console.error('Error loading JSON:', err)
   }
 })
 </script>
 
 <template>
   <!-- For Lg and Md screen only -->
-  <div class="grid grid-cols-3 h-screen hidden md:grid">
+  <div class="grid grid-cols-3 hidden md:grid border-b-10 border-b-blue-400">
     <!-- Left column -->
     <div class="justify-center lg:py-15 md:py-5">
       <div class="flex justify-center xl:text-8xl lg:text-7xl md:text-5xl font-extrabold">
@@ -49,7 +58,7 @@ onMounted(async () => {
       <div class="flex justify-center mt-10 lg:mt-7">
         <button
           @click="goToGuide"
-          class="bg-[#3F86F9] text-white px-4 py-3 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors flex items-center gap-2 xl:text-2xl lg:text-xl cursor-pointer"
+          class="bg-[#3F86F9] text-white px-4 py-3 md:py-1 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors flex items-center gap-2 xl:text-2xl lg:text-xl cursor-pointer"
         >
           Scan My Skin
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -70,24 +79,110 @@ onMounted(async () => {
 
     <!-- Right column -->
     <div class="col-span-2">
-      <div class="flex justify-center items-center w-full">
-        <img src="../assets/header.png" alt="Header" class="max-h-130" />
+      <div class="flex justify-center items-center">
+        <img src="../assets/header.png" alt="Header" class=" max-h-[85vh]" />
       </div>
     </div>
   </div>
 
-  <div id="skin-container" class="p-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+  <div class="text-center justify-center align-middle mt-15 mb-10 z-10 flex">
+    <h1 class="text-5xl w-4xl rounded-3xl font-bold bg-gradient-to-r from-blue-600 to-blue-400 text-white p-4">
+      Skin Deseases
+    </h1>
+  </div>
+   <div class="flex justify-center px-4 mb-10 z-10">
+  <div class="max-w-7xl w-full bg-transparent border-2 rounded-2xl p-8 text-justify text-lg">
+    <p>
+      The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Scabies, Basal Cell Carcinoma (BCC), and Vitiligo—conditions that are among the most common and clinically significant in dermatology. These represent a wide range of skin abnormalities, from infectious and inflammatory to pigmentary and neoplastic disorders, making them ideal for image-based detection using deep learning models such as Convolutional Neural Networks (CNN). Chosen for their distinct visual features and high prevalence in the Philippines, these conditions provide a strong foundation for accurate AI-driven classification. Through Derm-AI, we aim to make early skin disease detection more accessible, reliable, and efficient for everyone.
+    </p>
+  </div>
+</div>
+  <!-- Cards -->
+  <div id="skin-container" class="px-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 z-10">
+  <div
+    v-for="(disease, index) in skinConditions"
+    :key="disease.name"
+    class="border border-gray-300 rounded-2xl shadow-cl flex flex-col hover:shadow-lg transition-all"
+  >
+    <!-- Card Body -->
+    <div class="p-5 flex-1">
+      <img
+        :src="disease.image"
+        :alt="disease.name"
+        class="rounded-xl w-full h-48 object-cover mb-4"
+      />
+
+      <h2
+        class="text-2xl font-bold mb-2 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl"
+      >
+        {{ disease.name }}
+      </h2>
+
+      <p class="text-gray-700 text-justify">
+        <span class="text-blue-800 text-lg font-semibold">Description:</span>
+        {{ disease.description }}
+      </p>
+    </div>
+
+    <!-- Card Footer -->
     <div
-      v-for="disease in skinConditions"
-      :key="disease.name"
-      class="border border-gray-300 rounded-2xl shadow-md p-5 hover:shadow-lg transition"
+      class="border-t border-gray-200 px-5 py-3 flex justify-start rounded-b-2xl bg-gray-50"
     >
-      <img :src="disease.image" :alt="disease.name" class="rounded-xl w-full h-48 object-cover mb-4" />
-      <h2 class="text-2xl font-bold mb-2">{{ disease.name }}</h2>
-      <p class="text-gray-700 mb-2"><strong>Description:</strong> {{ disease.description }}</p>
-      <p class="text-gray-700 mb-2"><strong>Cause:</strong> {{ disease.cause }}</p>
-      <p class="text-gray-700 mb-2"><strong>Symptoms:</strong> {{ disease.symptoms.join(', ') }}</p>
-      <p class="text-gray-700"><strong>When to Seek Help:</strong> {{ disease.should_seek_professional }}</p>
+      <button
+        class="text-blue-600 font-semibold hover:underline"
+        @click="openDetails(disease)"
+      >
+        Show more
+      </button>
+    </div>
+  </div>
+</div>
+
+  <!--  Modal Overlay -->
+  <div
+    v-if="selectedDisease"
+    class="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-3xl w-full shadow-lg overflow-y-auto max-h-[90vh] p-6 relative"
+    >
+       <!-- Close Button -->
+      <div class="flex mt-6 absolute top-4 right-8">
+  <button
+    class="bg-red-500 rounded-2xl text-lg px-4 text-white hover:bg-red-600 transition border-2 border-black opacity-80 hover:opacity-100"
+    @click="closeDetails"
+  >
+    Close
+  </button>
+</div>
+      <img
+        :src="selectedDisease.image"
+        :alt="selectedDisease.name"
+        class="rounded-xl w-full h-64 object-cover mb-4"
+      />
+
+      <h2
+        class="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl p-2"
+      >
+        {{ selectedDisease.name }}
+      </h2>
+
+      <p class="text-gray-700 mb-3 text-justify">
+        <span class="text-blue-800 text-lg font-semibold">Description:</span>
+        {{ selectedDisease.description }}
+      </p>
+      <p class="text-gray-700 mb-3 text-justify">
+        <span class="text-blue-800 text-lg font-semibold">Cause:</span>
+        {{ selectedDisease.cause }}
+      </p>
+      <p class="text-gray-700 mb-3 text-justify">
+        <span class="text-blue-800 text-lg font-semibold">Symptoms:</span>
+        {{ selectedDisease.symptoms.join(', ') }}
+      </p>
+      <p class="text-gray-700 text-justify">
+        <span class="text-blue-800 text-lg font-semibold">When to Seek Help:</span>
+        {{ selectedDisease.should_seek_professional }}
+      </p>
     </div>
   </div>
 </template>
