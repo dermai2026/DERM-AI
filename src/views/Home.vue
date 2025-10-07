@@ -1,11 +1,23 @@
 <script setup>
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
+const skinConditions = ref([])
 
 function goToGuide() {
   router.push('/guide') 
 }
+
+onMounted(async () => {
+  try {
+    const res = await fetch('/data.json')
+    const data = await res.json()
+    skinConditions.value = data.skinConditions
+  } catch (err) {
+    console.error("Error loading JSON:", err)
+  }
+})
 </script>
 
 <template>
@@ -14,7 +26,7 @@ function goToGuide() {
     <!-- Left column -->
     <div class="justify-center lg:py-15 md:py-5">
       <div class="flex justify-center xl:text-8xl lg:text-7xl md:text-5xl font-extrabold">
-        <p class=" text-[#0E67F6]">Derm</p>
+        <p class="text-[#0E67F6]">Derm</p>
         <p class="text-black">AI</p>
       </div>
 
@@ -24,21 +36,21 @@ function goToGuide() {
 
       <div>
         <p class="text-justify mt-10 px-20 text-black xl:text-xl xl:px-15 lg:text-sm lg:px-10 lg:mt-5 md:text-sm md:mt-3 md:px-5">
-          Derm-AI is a research-based tool that provides preliminary insights into skin health. By uploading or scanning an image, the system applies AI techniques to identify possible skin conditions within seconds. It is intended for awareness only and not as a substitute for professional medical diagnosis
+          Derm-AI is a research-based tool that provides preliminary insights into skin health. By uploading or scanning an image, the system applies AI techniques to identify possible skin conditions within seconds. It is intended for awareness only and not as a substitute for professional medical diagnosis.
         </p>
       </div>
 
-      <!-- Clickable text -->
       <div class="justify-center flex mt-7 space-x-2 xl:text-3xl font-extrabold lg:text-xl lg:mt-8 md:mt-4 md:text-lg">
         <span class="text-[#0E67F6]">Scan your</span>
         <span class="text-black">skin</span>
         <span class="text-[#0E67F6]">now!</span>
       </div>
 
-      <!-- Button -->
       <div class="flex justify-center mt-10 lg:mt-7">
-        <button @click="goToGuide"
-          class="bg-[#3F86F9] text-white px-4 py-3 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors flex items-center gap-2 xl:text-2xl lg:text-xl curosor-pointer">
+        <button
+          @click="goToGuide"
+          class="bg-[#3F86F9] text-white px-4 py-3 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors flex items-center gap-2 xl:text-2xl lg:text-xl cursor-pointer"
+        >
           Scan My Skin
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                stroke-width="1.5" stroke="currentColor"
@@ -59,8 +71,23 @@ function goToGuide() {
     <!-- Right column -->
     <div class="col-span-2">
       <div class="flex justify-center items-center w-full">
-        <img src="../assets/header.png" alt="Header" class="max-h-screen" />
+        <img src="../assets/header.png" alt="Header" class="max-h-130" />
       </div>
+    </div>
+  </div>
+
+  <div id="skin-container" class="p-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div
+      v-for="disease in skinConditions"
+      :key="disease.name"
+      class="border border-gray-300 rounded-2xl shadow-md p-5 hover:shadow-lg transition"
+    >
+      <img :src="disease.image" :alt="disease.name" class="rounded-xl w-full h-48 object-cover mb-4" />
+      <h2 class="text-2xl font-bold mb-2">{{ disease.name }}</h2>
+      <p class="text-gray-700 mb-2"><strong>Description:</strong> {{ disease.description }}</p>
+      <p class="text-gray-700 mb-2"><strong>Cause:</strong> {{ disease.cause }}</p>
+      <p class="text-gray-700 mb-2"><strong>Symptoms:</strong> {{ disease.symptoms.join(', ') }}</p>
+      <p class="text-gray-700"><strong>When to Seek Help:</strong> {{ disease.should_seek_professional }}</p>
     </div>
   </div>
 </template>

@@ -1,0 +1,107 @@
+{
+  "skinConditions": [
+    {
+      "name": "Normal Skin",
+      "description": "Healthy skin with no pathological changes; intact barrier, proper hydration, normal tone and texture.",
+      "cause": "No disease process; normal physiological state.",
+      "symptoms": [
+        "No lesions, rashes or abnormalities",
+        "Even color and texture",
+        "Normal sensation"
+      ],
+      "should_seek_professional": "If you notice unusual changes such as new growths, persistent itching, or color changes, consult a dermatologist for assessment.",
+      "image": "/img/NormalSkin.jpg"
+    },
+    {
+      "name": "Acne",
+      "description": "A common chronic inflammatory condition of the pilosebaceous unit, producing comedones, papules, pustules, nodules or cysts.",
+      "cause": "Follicular hyperkeratinization, excess sebum production, colonization by *Cutibacterium acnes*, and inflammation. Influenced by hormones, genetics, diet, and stress.",
+      "symptoms": [
+        "Blackheads (open comedones)",
+        "Whiteheads (closed comedones)",
+        "Papules, pustules, or cystic lesions",
+        "Scarring or redness"
+      ],
+      "should_seek_professional": "Seek professional care if acne becomes painful, cystic, leaves scars, or does not respond to over-the-counter treatments.",
+      "image": "/img/Acne.jpg"
+    },
+    {
+      "name": "Eczema",
+      "description": "Also called atopic dermatitis; a chronic inflammatory skin condition marked by itchy, red, cracked, and sometimes weeping lesions.",
+      "cause": "Genetic predisposition (e.g., filaggrin mutation), immune dysregulation, environmental triggers, and allergens.",
+      "symptoms": [
+        "Itching and redness",
+        "Dry, scaly skin",
+        "Cracked or oozing patches",
+        "Thickened skin from chronic scratching"
+      ],
+      "should_seek_professional": "Consult a dermatologist if itching disrupts sleep, skin becomes infected, or over-the-counter creams no longer help.",
+      "image": "/img/Eczema.jpg"
+    },
+    {
+      "name": "Moles",
+      "description": "Common benign pigmented lesions (nevi) formed by clusters of melanocytes.",
+      "cause": "Genetic factors and sun exposure influence mole development and appearance.",
+      "symptoms": [
+        "Brown or black spot or patch",
+        "Uniform color and border (in benign types)",
+        "Stable size and shape"
+      ],
+      "should_seek_professional": "Seek medical evaluation if a mole changes in color, shape, border, or size (ABCDE warning signs of melanoma).",
+      "image": "/img/Moles.jpg"
+    },
+    {
+      "name": "Psoriasis",
+      "description": "A chronic, immune-mediated inflammatory skin disease characterized by red, scaly plaques, typically on elbows, knees, and scalp.",
+      "cause": "Autoimmune dysregulation involving T-cells and cytokines such as TNF-α, IL-17, and IL-23, influenced by genetics and triggers.",
+      "symptoms": [
+        "Red, scaly plaques",
+        "Itching or burning sensations",
+        "Cracked or bleeding skin",
+        "Nail changes or joint pain"
+      ],
+      "should_seek_professional": "Seek medical help if the condition spreads rapidly, causes joint pain, or affects quality of life.",
+      "image": "/img/Psoriasis.jpg"
+    },
+    {
+      "name": "Scabies",
+      "description": "A contagious infestation of the skin by the mite *Sarcoptes scabiei*, causing severe itching and characteristic burrows.",
+      "cause": "Infestation by mites that burrow into the upper skin layer, triggering an allergic response.",
+      "symptoms": [
+        "Severe nighttime itching",
+        "Burrows or small raised lines on skin",
+        "Rashes, blisters, or sores from scratching"
+      ],
+      "should_seek_professional": "Immediate medical care is advised for proper diagnosis and prescription treatment to prevent spreading to others.",
+      "image": "/img/Scabies.jpg"
+    },
+    {
+      "name": "Basal Cell Carcinoma",
+      "description": "The most common form of skin cancer arising from basal cells of the epidermis, typically slow-growing and locally invasive.",
+      "cause": "Prolonged exposure to ultraviolet (UV) radiation, genetic predisposition, or immune suppression.",
+      "symptoms": [
+        "Pearly or waxy bump",
+        "Pinkish patch or open sore that doesn't heal",
+        "Raised border with central indentation"
+      ],
+      "should_seek_professional": "Seek professional care immediately if any sore fails to heal or if a lesion bleeds repeatedly or changes appearance.",
+      "image": "/img/BCC.jpg"
+    },
+    {
+      "name": "Vitiligo",
+      "description": "A pigmentary disorder caused by autoimmune destruction of melanocytes, leading to white patches on the skin.",
+      "cause": "Autoimmune response against melanocytes; triggered by genetics, oxidative stress, or certain environmental factors.",
+      "symptoms": [
+        "White or depigmented skin patches",
+        "Loss of color in hair or eyelashes",
+        "Symmetrical appearance of affected areas"
+      ],
+      "should_seek_professional": "Seek dermatologic advice if depigmentation spreads or causes psychological distress; early intervention may help slow progression.",
+      "image": "/img/Vitiligo.jpg.webp"
+    }
+  ],
+  "metadata": {
+    "sourceDisclaimer": "Images are for educational purposes only. Medical information should not replace professional advice.",
+    "lastUpdated": "2025-10-06"
+  }
+}
