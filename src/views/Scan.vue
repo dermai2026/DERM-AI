@@ -21,6 +21,11 @@ let stream = null;
 const predictions = ref(null);
 const selectedFile = ref(null);
 
+// 🆕 Floating camera guidance modal message
+const cameraHint = ref("");
+const hintColor = ref("bg-gray-700");
+let hintInterval = null;
+
 // ================================
 // 🔹 Camera
 // ================================
@@ -33,6 +38,7 @@ const startCamera = async () => {
     });
     if (videoRef.value) videoRef.value.srcObject = stream;
     isCameraOn.value = true;
+    startCameraHint();
   } catch (e) {
     console.error("Camera error:", e);
   }
@@ -45,6 +51,85 @@ const stopCamera = () => {
   }
   if (videoRef.value) videoRef.value.srcObject = null;
   isCameraOn.value = false;
+  stopCameraHint();
+  if (!selectedFile.value) {
+    uploadedImage.value = null;
+  }
+};
+
+// 🆕 Floating Camera Hint Logic
+const startCameraHint = () => {
+  stopCameraHint();
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  hintInterval = setInterval(() => {
+    if (!videoRef.value || videoRef.value.readyState < 2) return;
+    const w = videoRef.value.videoWidth;
+    const h = videoRef.value.videoHeight;
+    if (!w || !h) return;
+
+    canvas.width = w;
+    canvas.height = h;
+    ctx.drawImage(videoRef.value, 0, 0, w, h);
+    const frame = ctx.getImageData(0, 0, w, h);
+    const data = frame.data;
+
+    let brightness = 0;
+    let skinCount = 0;
+
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const gray = (r + g + b) / 3;
+      brightness += gray;
+      const isSkin =
+        r > 90 &&
+        g > 40 &&
+        b > 20 &&
+        r > b &&
+        r - g > 15 &&
+        !(r > 230 && g > 230 && b > 230);
+      if (isSkin) skinCount++;
+    }
+
+    const mean = brightness / (data.length / 4);
+    const skinRatio = (skinCount / (data.length / 4)) * 100;
+    let sumSq = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const gray = (data[i] + data[i + 1] + data[i + 2]) / 3;
+      sumSq += (gray - mean) ** 2;
+    }
+    const contrast = Math.sqrt(sumSq / (data.length / 4));
+
+    if (mean < 60) {
+      cameraHint.value = "Too dark. Move to better lighting.";
+      hintColor.value = "bg-red-600/80";
+    } else if (mean > 200) {
+      cameraHint.value = "Too bright. Reduce glare or light.";
+      hintColor.value = "bg-yellow-500/80";
+    } else if (contrast < 20) {
+      cameraHint.value = "Blurry image. Hold steady and refocus.";
+      hintColor.value = "bg-red-600/80";
+    } else if (skinRatio < 90) {
+      cameraHint.value = "Too far. Move closer until skin fills view.";
+      hintColor.value = "bg-yellow-500/80";
+    } else if (skinRatio > 98) {
+      cameraHint.value = "Too close. Move camera back slightly.";
+      hintColor.value = "bg-yellow-500/80";
+    } else {
+      cameraHint.value = "Good image. Keep steady.";
+      hintColor.value = "bg-green-600/80";
+    }
+  }, 100);
+};
+
+const stopCameraHint = () => {
+  if (hintInterval) clearInterval(hintInterval);
+  hintInterval = null;
+  cameraHint.value = "";
+  hintColor.value = "bg-gray-700";
 };
 
 const captureFrame = () => {
@@ -56,19 +141,14 @@ const captureFrame = () => {
   ctx.drawImage(videoRef.value, 0, 0, canvas.width, canvas.height);
 
   return new Promise((resolve) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          const file = new File([blob], "camera_snapshot.png", {
-            type: "image/png",
-          });
-          resolve(file);
-        } else {
-          resolve(null);
-        }
-      },
-      "image/png"
-    );
+    canvas.toBlob((blob) => {
+      if (blob) {
+        const file = new File([blob], "camera_snapshot.png", {
+          type: "image/png",
+        });
+        resolve(file);
+      } else resolve(null);
+    }, "image/png");
   });
 };
 
@@ -117,7 +197,6 @@ const confirmCrop = () => {
     maxWidth: 800,
     maxHeight: 800,
   });
-
   canvas.toBlob((blob) => {
     if (blob) {
       selectedFile.value = new File([blob], "cropped.png", {
@@ -162,12 +241,10 @@ const canPredict = computed(() => {
 
 const sendToBackend = async () => {
   let fileToSend = selectedFile.value;
-
   if (isCameraOn.value) {
     fileToSend = await captureFrame();
     uploadedImage.value = URL.createObjectURL(fileToSend);
   }
-
   if (!fileToSend) return;
 
   const formData = new FormData();
@@ -176,11 +253,9 @@ const sendToBackend = async () => {
   try {
     isLoading.value = true;
     showResults.value = false;
-
     const res = await axios.post("http://127.0.0.1:8000/predict", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
-
     predictions.value = res.data;
 
     setTimeout(() => {
@@ -195,17 +270,14 @@ const sendToBackend = async () => {
       console.error("User not logged in!");
       return;
     }
-
     const filePath = `${user.id}/${Date.now()}_${fileToSend.name}`;
     const { error: storageError } = await supabase.storage
       .from("user-images")
       .upload(filePath, fileToSend);
-
     if (storageError) {
       console.error("Storage upload error:", storageError.message);
       return;
     }
-
     await supabase.from("images").insert({
       user_id: user.id,
       file_path: filePath,
@@ -218,47 +290,67 @@ const sendToBackend = async () => {
   }
 };
 
-// ================================
-// 🔹 Mount / Unmount
-// ================================
 onMounted(() => {
   setTimeout(() => (showCard.value = true), 300);
 });
 onBeforeUnmount(() => {
   stopCamera();
+  stopCameraHint();
   if (cropperInstance) cropperInstance.destroy();
   document.body.style.overflow = "";
 });
 </script>
 
 <template>
-  <!-- 🔹 Main Content -->
+  <!-- ========================= -->
+  <!--    DermAI Scan Page       -->
+  <!-- ========================= -->
   <div
-    class="flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 overflow-hidden px-1 pt-0 pb-10 relative"
+    class="relative flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 overflow-hidden px-4 sm:px-6 py-10"
   >
-    <!-- 🔹 Floating Info Boxes (Outside Scanner Card) -->
-    <div class="absolute top-6 right-6 flex flex-col space-y-3 z-50">
+    <!-- 🔵 Background Blur Circles -->
+    <div
+      class="absolute top-10 left-10 w-40 h-40 bg-blue-200/30 rounded-full blur-3xl"
+    ></div>
+    <div
+      class="absolute bottom-12 right-12 w-48 h-48 bg-blue-300/20 rounded-full blur-3xl"
+    ></div>
+
+    <!-- 🔹 Floating Info Buttons -->
+    <div class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info">
       <!-- How to Use -->
       <div class="relative group">
         <button
-          class="w-10 h-10 bg-[#0e67f6] text-white rounded-xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-blue-400/50 transition"
+          class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-blue-400/50 transition"
           title="How to Use"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
         </button>
         <!-- Tooltip -->
         <div
-          class="absolute hidden group-hover:flex flex-col bg-white text-gray-800 text-base border border-gray-300 rounded-xl shadow-2xl p-5 w-80 right-12 top-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
+          class="absolute hidden group-hover:flex flex-col bg-white text-gray-800 text-sm sm:text-base border border-gray-200 rounded-2xl shadow-2xl p-5 w-80 right-12 top-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
         >
-          <h3 class="text-[#0e67f6] font-bold text-lg mb-2">📘 How to Use Derm-AI</h3>
-          <p class="leading-relaxed">
-            1️⃣ Click <b>Start Camera</b> to capture your skin.<br />
-            2️⃣ Or click <b>Choose File</b> to upload an image.<br />
-            3️⃣ Then click <b>Predict Image</b> to analyze your results.<br /><br />
-            💡 For best accuracy, use clear and well-lit photos.
+          <h3 class="text-blue-600 font-bold text-lg mb-2">
+            How to Use Derm-AI
+          </h3>
+          <p class="leading-relaxed text-gray-700">
+            1. Click <b>Start Camera</b> to capture your skin.<br />
+            2. Or click <b>Choose File</b> to upload an image.<br />
+            3. Then click <b>Predict Image</b> to analyze your results.<br /><br />
+            For best accuracy, use clear and well-lit photos.
           </p>
         </div>
       </div>
@@ -266,73 +358,90 @@ onBeforeUnmount(() => {
       <!-- Disclaimer -->
       <div class="relative group">
         <button
-          class="w-10 h-10 bg-red-500 text-white rounded-xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-red-400/50 transition"
+          class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-red-400/50 transition"
           title="Disclaimer"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
         </button>
         <!-- Tooltip -->
         <div
-          class="absolute hidden group-hover:flex flex-col bg-white text-gray-800 text-base border border-gray-300 rounded-xl shadow-2xl p-5 w-96 right-12 top-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
+          class="absolute hidden group-hover:flex flex-col bg-white text-gray-800 text-sm sm:text-base border border-gray-200 rounded-2xl shadow-2xl p-5 w-96 right-12 top-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
         >
-          <h3 class="text-red-600 font-bold text-lg mb-2">⚠ Important Notice</h3>
-          <p class="leading-relaxed">
-            Derm-AI is designed for educational and early awareness purposes only.<br />
-            It is <b>not a substitute</b> for consultation, diagnosis, or treatment from a licensed dermatologist.
+          <h3 class="text-red-600 font-bold text-lg mb-2">Important Notice</h3>
+          <p class="leading-relaxed text-gray-700">
+            Derm-AI is for educational and awareness purposes only. It is not a
+            replacement for diagnosis or treatment by a licensed dermatologist.
           </p>
         </div>
       </div>
     </div>
-    <div class="w-full flex flex-col items-center pb-10">
+
+    <!-- ========================= -->
+    <!-- 🔹 Main Content -->
+    <!-- ========================= -->
+    <div class="w-full flex flex-col items-center pb-10 z-10 overflow-hidden">
       <div
-        class="w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-stretch justify-center gap-6"
+        class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-stretch justify-center gap-8 transition duration-300"
+        :class="{ 'blur-sm opacity-70': showCropper }"
       >
-        <!-- 🔹 Scanner Card -->
+        <!-- ========================= -->
+        <!-- 🧠 Scanner Card -->
+        <!-- ========================= -->
         <transition name="fade-slide" appear>
           <div
             v-if="showCard"
-            class="relative shrink-0 w-full sm:w-[480px] bg-white/80 backdrop-blur-md rounded-2xl shadow-xl flex flex-col items-center justify-between p-5 sm:p-8 space-y-6 border border-white/40"
+            class="relative shrink-0 w-full sm:w-[480px] bg-white rounded-2xl shadow-xl border border-blue-100/50 p-6 sm:p-8 flex flex-col items-center justify-between space-y-6 hover:scale-[1.01] hover:shadow-2xl transition-all duration-300"
           >
-            <!-- 🔹 Logo -->
-            <div class="flex items-center space-x-1 mb-4">
+            <!-- Logo -->
+            <div class="flex items-center space-x-1 mb-2">
               <span
-                class="text-3xl sm:text-4xl font-extrabold text-[#0e67f6] border-b-4 border-[#0e67f6] pr-1"
+                class="text-3xl sm:text-4xl font-extrabold text-blue-700 border-b-4 border-blue-700 pr-1"
               >
                 Derm
               </span>
-              <span class="text-3xl sm:text-4xl font-extrabold text-black">
+              <span class="text-3xl sm:text-4xl font-extrabold text-gray-800">
                 AI
               </span>
             </div>
 
-            <!-- 🔹 Title -->
+            <!-- Title -->
             <div class="text-center space-y-1">
-              <h2 class="text-lg sm:text-2xl font-extrabold text-gray-900">
+              <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
                 AI-Powered Skin Analysis
               </h2>
-              <p class="text-xs sm:text-sm text-gray-600">
-                Use your camera or upload an image to begin
+              <p class="text-sm sm:text-base text-gray-600">
+                Use your camera or upload a photo to begin
               </p>
             </div>
 
-            <!-- 🔹 Action Buttons -->
+            <!-- Camera & Upload Buttons -->
             <div
-              class="flex flex-col sm:flex-row justify-center items-center gap-3 w-full"
+              class="flex flex-row flex-wrap justify-center items-center gap-4 w-full mt-3"
             >
               <!-- Start/Stop Camera -->
               <button
                 @click="isCameraOn ? stopCamera() : startCamera()"
                 :disabled="isLoading"
                 :class="[
-                  'flex-1 flex items-center justify-center space-x-2 py-2 rounded shadow-md transition font-medium text-sm sm:text-base',
+                  'w-full sm:w-[48%] py-2 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
                   isLoading
                     ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     : isCameraOn
-                      ? 'bg-gradient-to-r from-red-500 to-red-700 text-white hover:scale-105 hover:shadow-red-400/50'
-                      : 'bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white hover:scale-105 hover:shadow-blue-400/50',
+                    ? 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50'
+                    : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
                 ]"
               >
                 <svg
@@ -349,13 +458,7 @@ onBeforeUnmount(() => {
                     stroke-width="2"
                     d="M3 7h2l2-3h10l2 3h2a1 1 0 011 1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V8a1 1 0 011-1z"
                   />
-                  <circle
-                    cx="12"
-                    cy="13"
-                    r="4"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  />
+                  <circle cx="12" cy="13" r="4" stroke-width="2" />
                 </svg>
                 <svg
                   v-else
@@ -369,14 +472,14 @@ onBeforeUnmount(() => {
                 <span>{{ isCameraOn ? "Stop Camera" : "Start Camera" }}</span>
               </button>
 
-              <!-- Upload File -->
+              <!-- Upload Button -->
               <label
                 for="fileInput"
                 :class="[
-                  'flex-1 flex items-center justify-center space-x-2 py-2 rounded shadow-md font-medium text-sm sm:text-base cursor-pointer',
+                  'w-full sm:w-[48%] py-2 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300 cursor-pointer',
                   isLoading
                     ? 'bg-gray-300 text-gray-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white hover:scale-105 hover:shadow-blue-400/50',
+                    : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
                 ]"
               >
                 <svg
@@ -395,7 +498,6 @@ onBeforeUnmount(() => {
                 </svg>
                 <span>Choose File</span>
               </label>
-
               <input
                 ref="fileInputRef"
                 type="file"
@@ -407,9 +509,9 @@ onBeforeUnmount(() => {
               />
             </div>
 
-            <!-- 🔹 Camera / Image Preview -->
+            <!-- Camera or Image Preview -->
             <div
-              class="w-full h-[250px] sm:h-[280px] border-2 border-dashed border-gray-300 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden"
+              class="relative w-full h-[220px] sm:h-[240px] border-2 border-dashed border-blue-200 rounded-2xl bg-blue-50 flex items-center justify-center overflow-hidden shadow-inner mt-4"
             >
               <video
                 v-show="isCameraOn"
@@ -417,33 +519,48 @@ onBeforeUnmount(() => {
                 autoplay
                 playsinline
                 muted
-                class="w-full h-full object-cover rounded-xl"
+                class="w-full h-full object-cover rounded-2xl"
               ></video>
+
+              <!-- Floating Hint -->
+              <div
+                v-if="isCameraOn && cameraHint"
+                class="absolute inset-0 flex items-center justify-center pointer-events-none"
+              >
+                <div
+                  :class="[
+                    'text-white px-4 py-2 rounded-full text-sm sm:text-base font-medium shadow-lg transition-all duration-300',
+                    hintColor,
+                  ]"
+                >
+                  {{ cameraHint }}
+                </div>
+              </div>
 
               <img
                 v-if="uploadedImage && !isCameraOn"
                 :src="uploadedImage"
                 alt="Uploaded Preview"
-                class="w-full h-full object-contain rounded-xl"
+                class="w-full h-full object-contain rounded-2xl"
               />
 
               <div
                 v-show="!isCameraOn && !uploadedImage"
-                class="text-gray-400 italic"
+                class="text-gray-400 italic text-sm"
               >
                 📷 Ready
               </div>
             </div>
 
-            <!-- 🔹 Predict Button -->
+            <!-- Predict Button -->
             <button
               @click="sendToBackend"
               :disabled="!canPredict || isLoading"
               :class="[
-                'w-full sm:w-2/3 py-2 rounded-xl font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base',
-                (!canPredict || isLoading)
+                'w-full sm:w-2/3 py-2 mt-4 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base',
+                !canPredict || isLoading
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white hover:scale-110 hover:shadow-blue-500/50',
+                  : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
               ]"
             >
               <svg
@@ -465,56 +582,66 @@ onBeforeUnmount(() => {
           </div>
         </transition>
 
-        <!-- 🔹 Loading Animation -->
+        <!-- ========================= -->
+        <!-- ⏳ Loading Section -->
+        <!-- ========================= -->
         <transition name="fade-slide" appear>
           <div
             v-if="isLoading"
-            class="flex-1 flex flex-col items-center justify-center bg-white/80 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/40"
+            class="flex-1 flex flex-col items-center justify-center bg-white rounded-2xl shadow-xl border border-blue-100/50 p-8 backdrop-blur-md"
           >
             <div class="loader-dots mb-4"></div>
-            <p class="text-gray-700 font-medium">
-              Analyzing your image...
-            </p>
+            <p class="text-blue-700 font-medium">Analyzing your image...</p>
           </div>
         </transition>
 
-        <!-- 🔹 Results Section -->
+        <!-- ========================= -->
+        <!-- 📊 Results Section -->
+        <!-- ========================= -->
         <transition name="fade-slide" appear>
           <div
             v-if="showResults && predictions"
-            class="flex-1 bg-white/80 backdrop-blur-md rounded-2xl shadow-xl flex flex-col justify-between p-5 sm:p-8 space-y-6 border border-white/40"
+            class="flex-[1.2] bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300"
           >
             <div class="text-left space-y-1">
-              <h2 class="text-lg sm:text-2xl font-extrabold text-gray-900">
+              <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
                 Results & Analysis
               </h2>
               <p class="text-xs sm:text-sm text-gray-600">
-                YOLO + EffNet Fusion (Top 3)
+                YOLO + EfficientNet Fusion (Top 3)
               </p>
             </div>
 
+            <!-- Results Boxes -->
             <div class="space-y-4 flex-1">
               <!-- Top 1 -->
-              <div class="border rounded-lg p-3 bg-white shadow-sm">
-                <div class="text-sm font-semibold text-gray-800 mb-1">TOP 1</div>
-                <div class="text-sm text-gray-700">
-                  <strong>YOLO:</strong> {{ predictions.top1.yolo.label }}
-                  ({{ (predictions.top1.yolo.confidence * 100).toFixed(1) }}%)
+              <div
+                class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-lg shadow-inner"
+              >
+                <div class="text-sm font-semibold text-gray-800 mb-1">
+                  TOP 1
                 </div>
                 <div class="text-sm text-gray-700">
-                  <strong>EffNet:</strong> {{ predictions.top1.effnet.label }}
+                  <strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{
+                    (predictions.top1.yolo.confidence * 100).toFixed(1)
+                  }}%)
+                </div>
+                <div class="text-sm text-gray-700">
+                  <strong>EffNet:</strong>
+                  {{ predictions.top1.effnet.label }}
                   ({{ (predictions.top1.effnet.confidence * 100).toFixed(1) }}%)
                 </div>
-                <div class="text-sm text-indigo-700 font-bold">
-                  <strong>Fused:</strong> {{ predictions.top1.fused.label }}
-                  ({{ (predictions.top1.fused.confidence * 100).toFixed(1) }}%)
+                <div class="text-sm text-blue-700 font-bold">
+                  <strong>Fused:</strong> {{ predictions.top1.fused.label }} ({{
+                    (predictions.top1.fused.confidence * 100).toFixed(1)
+                  }}%)
                 </div>
               </div>
 
               <!-- Top 2 -->
               <div
                 v-if="predictions.top2"
-                class="border rounded-lg p-3 bg-white shadow-sm"
+                class="border-l-4 border-blue-400 bg-blue-50 p-4 rounded-lg shadow-inner"
               >
                 <div class="text-sm font-semibold text-gray-800">TOP 2</div>
                 {{ predictions.top2.label }}
@@ -524,7 +651,7 @@ onBeforeUnmount(() => {
               <!-- Top 3 -->
               <div
                 v-if="predictions.top3"
-                class="border rounded-lg p-3 bg-white shadow-sm"
+                class="border-l-4 border-blue-300 bg-blue-50 p-4 rounded-lg shadow-inner"
               >
                 <div class="text-sm font-semibold text-gray-800">TOP 3</div>
                 {{ predictions.top3.label }}
@@ -534,31 +661,30 @@ onBeforeUnmount(() => {
 
             <!-- Disclaimer -->
             <div
-              class="text-xs border border-gray-300 bg-white rounded-md px-3 py-2"
+              class="text-xs border border-blue-100 bg-blue-50 rounded-xl px-3 py-2 text-gray-700"
             >
-              <span class="font-semibold text-red-600">⚠ DISCLAIMER:</span>
-              <span class="text-gray-700">
-                This app assists in identifying possible skin conditions but is
-                not a substitute for professional medical advice.
-              </span>
+              <span class="font-semibold text-red-600">DISCLAIMER:</span>
+              Derm-AI assists in identifying possible skin conditions but is not
+              a substitute for professional medical advice.
             </div>
           </div>
         </transition>
       </div>
     </div>
 
-    <!-- 🔹 Crop Modal -->
+    <!-- ========================= -->
+    <!-- ✂️ Crop Modal -->
+    <!-- ========================= -->
     <transition name="scale-fade">
       <div
         v-if="showCropper"
         class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3"
       >
         <div
-          class="relative bg-white rounded-2xl shadow-2xl border w-full max-w-[600px] max-h-[80vh] flex flex-col items-center p-5 sm:p-8 space-y-5"
+          class="relative bg-white rounded-2xl shadow-2xl border border-blue-100 w-full max-w-[600px] max-h-[80vh] flex flex-col items-center p-6 sm:p-8 space-y-5"
         >
-          <!-- Header -->
           <div class="w-full flex justify-between items-center">
-            <h2 class="font-extrabold text-lg sm:text-xl text-gray-800">
+            <h2 class="font-extrabold text-lg sm:text-xl text-blue-700">
               Crop Your Image
             </h2>
             <button
@@ -570,9 +696,8 @@ onBeforeUnmount(() => {
             </button>
           </div>
 
-          <!-- Cropper Image -->
           <div
-            class="w-full flex-1 flex justify-center items-center overflow-hidden rounded-xl bg-gray-100 border"
+            class="w-full flex-1 flex justify-center items-center overflow-hidden rounded-xl bg-blue-50 border border-blue-200 shadow-inner"
           >
             <img
               id="cropperImage"
@@ -581,19 +706,18 @@ onBeforeUnmount(() => {
             />
           </div>
 
-          <!-- Footer Buttons -->
           <div class="flex w-full justify-end space-x-3">
             <button
               @click="cancelCrop"
               :disabled="isLoading"
-              class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg disabled:opacity-50"
+              class="px-5 py-2 bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               @click="confirmCrop"
               :disabled="isLoading"
-              class="px-5 py-2 bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white rounded-lg disabled:opacity-50"
+              class="px-5 py-2 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-full hover:opacity-90 active:scale-95 transition disabled:opacity-50"
             >
               Confirm
             </button>
@@ -604,24 +728,23 @@ onBeforeUnmount(() => {
   </div>
 </template>
 
-
 <style scoped>
-.group:hover .group-hover\:flex {
-  display: flex !important;
-  animation: fadeSlideIn 0.25s ease-out;
+.scale-fade-enter-active,
+.scale-fade-leave-active {
+  transition: all 0.4s ease;
 }
-@keyframes fadeSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.scale-fade-enter-from,
+.scale-fade-leave-to {
+  opacity: 0;
+  transform: scale(0.9);
 }
-
-/* Loader */
+.fade-slide-enter-active {
+  transition: all 0.6s ease;
+}
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
 .loader-dots {
   display: flex;
   justify-content: center;
@@ -654,4 +777,37 @@ onBeforeUnmount(() => {
     opacity: 1;
   }
 }
+
+@media (max-width: 950px) {
+  .floating-info {
+    top: auto !important;
+    bottom: 20px !important;
+    right: 20px !important;
+    flex-direction: row !important;
+    space-y: 0 !important;
+    gap: 12px !important;
+  }
+
+  /* 🧭 Fix tooltip direction for bottom placement */
+  .floating-info .group:hover > div {
+    top: auto !important;
+    bottom: 60px !important;
+    right: 0 !important;
+    left: auto !important;
+    transform: translateY(0);
+  }
+
+  .floating-info .group:hover > div::before {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    right: 24px;
+    border-width: 8px;
+    border-style: solid;
+    border-color: white transparent transparent transparent;
+  }
+}
+
+
+
 </style>
