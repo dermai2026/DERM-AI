@@ -1,6 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import AOS from 'aos'
+import 'aos/dist/aos.css'
 
 const router = useRouter()
 const skinConditions = ref([])
@@ -26,6 +28,12 @@ onMounted(async () => {
   } catch (err) {
     console.error('Error loading JSON:', err)
   }
+
+  AOS.init({
+    duration: 600,
+    easing: 'ease-in-out',
+    once: true,
+  })
 })
 </script>
 
@@ -33,7 +41,7 @@ onMounted(async () => {
   <!-- For Lg and Md screen only -->
   <div class="grid grid-cols-3 hidden md:grid border-b-10 border-b-blue-400">
     <!-- Left column -->
-    <div class="justify-center lg:py-15 md:py-5">
+    <div class="justify-center lg:mt-16 min-md:mt-17">
       <div class="flex justify-center xl:text-8xl lg:text-7xl md:text-5xl font-extrabold">
         <p class="text-[#0E67F6]">Derm</p>
         <p class="text-black">AI</p>
@@ -80,65 +88,114 @@ onMounted(async () => {
     <!-- Right column -->
     <div class="col-span-2">
       <div class="flex justify-center items-center">
-        <img src="../assets/header.png" alt="Header" class=" max-h-[85vh]" />
+        <img src="../assets/header.png" alt="Header" class="h-[90vh]" />
       </div>
     </div>
   </div>
 
-  <div class="text-center justify-center align-middle mt-15 mb-10 z-10 flex">
-    <h1 class="text-5xl w-4xl rounded-3xl font-bold bg-gradient-to-r from-blue-600 to-blue-400 text-white p-4">
-      Skin Deseases
+  <!-- For small screens only -->
+  <div class="relative flex justify-center sm:hidden border-b-10 border-b-blue-400">
+    <img src="../assets/header.png" alt="Header" class="max-h-[85vh]" />
+    <div class="absolute bottom-[2vh] right-[5vw] bg-white/20 backdrop-blur-lg rounded-2xl px-3 py-1 z-30">
+      <div class="flex justify-center text-[7vw] font-extrabold">
+        <p class="text-[#0E67F6]">Derm</p>
+        <p class="text-black">AI</p> 
+      </div>
+
+      <div class="text-right justify-end mt-1 font-bold text-[#0E67F6] text-[4vw]">
+        <p>AI that cares for your skin</p>
+      </div>
+
+      <div class="flex justify-center items-center mt-1">
+        <button
+          @click="goToGuide"
+          class="flex justify-center items-center gap-2 bg-[#3F86F9] text-white font-semibold py-1 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors cursor-pointer w-[35vw]"
+        >
+          <span class="text-center text-[3vw]">Scan My Skin</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+               stroke-width="1.5" stroke="currentColor"
+               class="bg-blue-600 rounded-4xl p-2 size-[8vw]">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex justify-center items-center pt-2 text-[3vw]">
+        <a href="/guide" class="text-gray-700 hover:text-black">
+          Learn How it Works
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section Header -->
+  <div class="text-center justify-center align-middle mt-[7vh] mb-10 flex">
+    <h1 class="xl:w-5xl lg:text-5xl lg:w-3xl md:w-lg md:text-2xl max-sm:text-xl max-sm:w-[90vw] min-xs:w-90 rounded-3xl font-bold bg-[#00296B] text-white p-4 backdrop-blur-sm">
+      Skin Diseases
     </h1>
   </div>
-   <div class="flex justify-center px-4 mb-10 z-10">
-  <div class="max-w-7xl w-full bg-transparent border-2 rounded-2xl p-8 text-justify text-lg">
-    <p>
-      The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Scabies, Basal Cell Carcinoma (BCC), and Vitiligo—conditions that are among the most common and clinically significant in dermatology. These represent a wide range of skin abnormalities, from infectious and inflammatory to pigmentary and neoplastic disorders, making them ideal for image-based detection using deep learning models such as Convolutional Neural Networks (CNN). Chosen for their distinct visual features and high prevalence in the Philippines, these conditions provide a strong foundation for accurate AI-driven classification. Through Derm-AI, we aim to make early skin disease detection more accessible, reliable, and efficient for everyone.
-    </p>
-  </div>
-</div>
-  <!-- Cards -->
-  <div id="skin-container" class="px-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 z-10">
-  <div
-    v-for="(disease, index) in skinConditions"
-    :key="disease.name"
-    class="border border-gray-300 rounded-2xl shadow-cl flex flex-col hover:shadow-lg transition-all"
-  >
-    <!-- Card Body -->
-    <div class="p-5 flex-1">
-      <img
-        :src="disease.image"
-        :alt="disease.name"
-        class="rounded-xl w-full h-48 object-cover mb-4"
-      />
 
-      <h2
-        class="text-2xl font-bold mb-2 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl"
-      >
-        {{ disease.name }}
-      </h2>
-
-      <p class="text-gray-700 text-justify">
-        <span class="text-blue-800 text-lg font-semibold">Description:</span>
-        {{ disease.description }}
+  <!-- Description -->
+  <div class="flex justify-center px-4 mb-10 z-10">
+    <div class="lg:max-w-7xl lg:w-full lg:text-lg md:text-sm md:w-2xl md:p-3 max-sm:text-sm max-sm:p-3 bg-transparent border-2 rounded-2xl p-8 text-justify">
+      <p>
+        The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Scabies,
+        Basal Cell Carcinoma (BCC), and Vitiligo—conditions that are among the most
+        common and clinically significant in dermatology. These represent a wide range
+        of skin abnormalities, from infectious and inflammatory to pigmentary and
+        neoplastic disorders, making them ideal for image-based detection using deep
+        learning models such as Convolutional Neural Networks (CNN). Chosen for their
+        distinct visual features and high prevalence in the Philippines, these
+        conditions provide a strong foundation for accurate AI-driven classification.
+        Through Derm-AI, we aim to make early skin disease detection more accessible,
+        reliable, and efficient for everyone.
       </p>
     </div>
+  </div>
 
-    <!-- Card Footer -->
+  <!-- Cards -->
+  <div id="skin-container" class="px-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 z-10">
     <div
-      class="border-t border-gray-200 px-5 py-3 flex justify-start rounded-b-2xl bg-gray-50"
+      v-for="(disease, index) in skinConditions"
+      :key="disease.name"
+      class="border border-gray-300 rounded-2xl shadow-cl flex flex-col hover:shadow-lg transition-all"
+      :data-aos="index % 3 === 0 ? 'fade-right' : index % 3 === 1 ? 'fade-up' : 'fade-left'"
+      :data-aos-delay="index * 100"
     >
-      <button
-        class="text-blue-600 font-semibold hover:underline"
-        @click="openDetails(disease)"
+      <div class="p-5 flex-1">
+        <img
+          :src="disease.image"
+          :alt="disease.name"
+          class="rounded-xl w-full h-48 object-cover mb-4"
+        />
+
+        <h2
+          class="text-2xl font-bold mb-2 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl"
+        >
+          {{ disease.name }}
+        </h2>
+
+        <p class="text-gray-700 text-justify">
+          <span class="text-blue-800 text-lg font-semibold">Description:</span>
+          {{ disease.description }}
+        </p>
+      </div>
+
+      <div
+        class="border-t border-gray-200 px-5 py-3 flex justify-start rounded-b-2xl bg-gray-50"
       >
-        Show more
-      </button>
+        <button
+          class="text-blue-600 font-semibold hover:underline"
+          @click="openDetails(disease)"
+        >
+          Show more
+        </button>
+      </div>
     </div>
   </div>
-</div>
 
-  <!--  Modal Overlay -->
+  <!-- Modal -->
   <div
     v-if="selectedDisease"
     class="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4"
@@ -146,15 +203,15 @@ onMounted(async () => {
     <div
       class="bg-white rounded-2xl max-w-3xl w-full shadow-lg overflow-y-auto max-h-[90vh] p-6 relative"
     >
-       <!-- Close Button -->
       <div class="flex mt-6 absolute top-4 right-8">
-  <button
-    class="bg-red-500 rounded-2xl text-lg px-4 text-white hover:bg-red-600 transition border-2 border-black opacity-80 hover:opacity-100"
-    @click="closeDetails"
-  >
-    Close
-  </button>
-</div>
+        <button
+          class="bg-red-500 rounded-2xl text-lg px-4 text-white hover:bg-red-600 transition border-2 border-black opacity-80 hover:opacity-100"
+          @click="closeDetails"
+        >
+          Close
+        </button>
+      </div>
+
       <img
         :src="selectedDisease.image"
         :alt="selectedDisease.name"

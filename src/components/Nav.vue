@@ -64,7 +64,7 @@ onUnmounted(() => {
 <template>
   <!-- For md to 2xl screen -->
   <div
-    class="bg-[#00296B] sticky top-0 px-5 flex items-center max-sm:hidden opacity-90 z-50"
+    class="bg-[#00296B] sticky top-0 px-5 flex items-center max-sm:hidden z-50"
   v-if="!newNav"
   >
     <img src="../assets/Logo_4png-removebg-preview.png" alt="DermAI" class="logo" />
@@ -83,14 +83,13 @@ onUnmounted(() => {
       <!-- ✅ Only show Register/Login if allowed -->
       <template v-if="showAuthLinks">
         <RouterLink
-          @click="toggleRegAndLog"
+         
           to="/register"
           class="flex items-center px-3 py-1 text-white hover:text-gray-400 underline-offset-4 hover:underline transition-colors font-sans font-medium leading-normal"
         >
           Register
         </RouterLink>
         <RouterLink
-          @click="toggleRegAndLog"
           to="/login"
           class="flex items-center px-3 py-1 text-white hover:text-gray-400 underline-offset-4 hover:underline transition-colors font-sans font-medium leading-normal"
         >
@@ -111,25 +110,25 @@ onUnmounted(() => {
   </div>
 
   <!-- For small screen -->
-  <div :class="newNav ? 'hidden' : 'flex flex-col'">
-    <div
-      class="bg-[#00296B] sticky top-0 max-sm:flex justify-between items-center px-5 hidden opacity-90 z-50"
->
-      <img src="../assets/Logo_4png-removebg-preview.png" alt="DermAI" class="h-20" />
-      <button
-        @click="toggleMenu"
-        class="sm:hidden text-white text-3xl focus:outline-none"
-      >
-        ☰
-      </button>
-    </div>
+ <div :class="newNav ? 'hidden' : 'flex flex-col'">
+  <div
+    class="fixed top-0 left-0 w-full bg-[#00296B] z-50 flex justify-between items-center px-5 sm:hidden"
+  >
+    <img src="../assets/Logo_4png-removebg-preview.png" alt="DermAI" class="h-20" />
+    <button
+      @click="toggleMenu"
+      class="text-white text-3xl focus:outline-none"
+    >
+      ☰
+    </button>
+  </div>
 
-    <!-- side-nav -->
+  <div class="pt-20">
     <div
-      class="fixed top-0 left-0 w-full h-full bg-[#00296b] text-white transform transition-transform duration-300 z-50 justify-between"
+      class="fixed top-0 left-0 w-full h-full bg-[#00296b] text-white transform transition-transform duration-300 z-[9999] flex flex-col justify-between"
       :class="{
-        'translate-y-0 flex flex-col': isOpen,
-        '-translate-y-full hidden': !isOpen,
+        'translate-y-0': isOpen,
+        '-translate-y-full': !isOpen,
       }"
     >
       <nav class="flex flex-col space-y-7 p-4 items-center py-6">
@@ -138,6 +137,7 @@ onUnmounted(() => {
           <p>skin</p>
           <p class="text-[#0067F6]">now!</p>
         </div>
+
         <RouterLink
           v-for="navLink in navLinks"
           :key="navLink.name"
@@ -148,7 +148,6 @@ onUnmounted(() => {
           {{ navLink.name }}
         </RouterLink>
 
-        <!-- ✅ Show Register/Login if logged out -->
         <template v-if="showAuthLinks">
           <RouterLink
             @click="toggleRegAndLog"
@@ -166,7 +165,6 @@ onUnmounted(() => {
           </RouterLink>
         </template>
 
-        <!-- ✅ Show logout if logged in -->
         <template v-else-if="user">
           <button
             @click="showLogoutModal = true"
@@ -174,36 +172,39 @@ onUnmounted(() => {
           >
             Logout
           </button>
-
         </template>
       </nav>
-       <button
-      v-if="isOpen"
-      @click="toggleMenu"
-      class="mt-5 bg-[#0E67F6]/30 h-15 flex items-center justify-center"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        class="w-7 h-7 text-white"
+
+      <button
+        v-if="isOpen"
+        @click="toggleMenu"
+        class="mt-5 bg-[#0E67F6]/30 h-15 flex items-center justify-center"
       >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="m4.5 18.75 7.5-7.5 7.5 7.5"
-        />
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="m4.5 12.75 7.5-7.5 7.5 7.5"
-        />
-      </svg>
-    </button>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          class="w-7 h-7 text-white"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="m4.5 18.75 7.5-7.5 7.5 7.5"
+          />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="m4.5 12.75 7.5-7.5 7.5 7.5"
+          />
+        </svg>
+      </button>
     </div>
   </div>
+</div>
+
+
 
   <!-- ✅ Logout Confirmation Modal -->
   <div
