@@ -123,7 +123,7 @@ onUnmounted(() => {
     </button>
   </div>
 
-  <div class="pt-20">
+  <div class="max-sm:pt-20 lg:pt-[0.3] md:pt-[0.5]">
     <div
       class="fixed top-0 left-0 w-full h-full bg-[#00296b] text-white transform transition-transform duration-300 z-[9999] flex flex-col justify-between"
       :class="{
