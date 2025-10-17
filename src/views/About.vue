@@ -3,21 +3,6 @@
 </script>
 
 <template>
-  
-  <!-- <img src="/src/assets/About_us.png" alt="About Us Header" class="border-b-10 border-b-[#0051D5] w-screen"/>
-
-<div class="item-center flex justify-center mt-[3vw]">
-  <div class="text-center justtify-center text-[4vw] text-white bg-[#00296b] w-[90vw] font-bold rounded-2xl p-[0.5vw] mt-[2vw] z-50">
-    <p>ABOUT US</p>
-  </div>
-</div>
-
-<div class="w-screen bg-blue-700 p-5 mt-[4vw]">
-  <div class="text-center justtify-center text-[3vw] text-white">
-    <p>DERM-AI: Real-Time Skin Disease</p>
-    <p>Detection and Diagnosis</p>
-  </div>
-</div> -->
 
 <section class="relative w-full bg-blue-800 h-[30vw] flex justify-center items-end">
   <!-- Title -->
@@ -33,27 +18,69 @@
   </div>
 </section>
 
-<section class="mt-[25vw] p-5 max-w-6xl mx-auto">
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 items-center">
+<section class="mt-[25vw] p-2 max-w-6xl mx-auto">
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:gap-10 lg:gap-4 sm:gap-3 items-center md:mb-15 max-sm:mb-10">
     <!-- Image (shows first on small screens) -->
     <div class="flex justify-center order-1 sm:order-2">
       <img
-        src="/src/assets/logo.svg"
+        src="/src/assets/Group_pic_2.jpg"
         alt="Our Mission and Vision"
-        class="rounded-2xl shadow-lg w-full max-w-md object-cover"
+        class="rounded-2xl shadow-lg lg:w-[40vw] max-sm:w-[70vw] object-cover"
       />
     </div>
-
     <!-- Text (shows second on small screens) -->
-    <div class="text-justify bg-white/20 backdrop-blur-lg border border-white/30 shadow-lg z-40 rounded-2xl p-8 order-2 sm:order-1">
-      <h2 class="text-3xl text-center font-bold mb-4 text-blue-900">History</h2>
-      <p class="text-lg mb-6 text-gray-800">
-        At DERM-AI, our mission is to revolutionize skin disease detection and diagnosis through cutting-edge AI technology. We are committed to providing accurate, real-time analysis to empower individuals and healthcare professionals alike.
-      </p>
+    <div class="text-justify bg-white/20 backdrop-blur-lg border border-white/30 shadow-lg z-40 rounded-2xl p-[3vh] order-2 sm:order-1">
+      <h2 class="max-sm:text-[5vw] md:text-[3vw] lg:text-[3vw] text-center font-bold mb-3 text-blue-900">History</h2>
+      <p class="max-sm:text-[3vw] md:text-[2vw] lg:text-[1.5vw] text-gray-800 font-semibold">
+DERM-AI began as a thesis project by a group of Computer Engineering students from the University of Rizal System – Antipolo Campus. Motivated by the growing role of artificial intelligence in healthcare, the team sought to develop a system that could assist dermatologists in identifying common skin diseases through image analysis. The idea was born from a shared vision to make early skin assessment more accessible and efficient, especially in areas with limited access to specialists.      </p>
     </div>
   </div>
 </section>
 
+<section class="hidden md:flex relative items-center justify-center">
+  <div class="w-screen">
+    <img src="/src/assets/URS_2.jpg" alt="URS image" class="h-auto w-full object-cover" />
+  </div>
+
+  <div class="text-justify bg-white/50 backdrop-blur-lg border border-white/30 shadow-lg z-40 rounded-2xl absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center p-[3vw] w-[70vw]">
+    <h2 class="max-sm:text-[6vw] md:text-[3vw] text-center font-bold mb-3 text-blue-900">Mission</h2>
+    <p class="max-sm:text-[4vw] md:text-[2vw] text-black font-semibold">
+      Our mission is to create an AI-powered dermatologic analysis tool that supports medical professionals in making faster, data-driven preliminary assessments. We aim to enhance healthcare delivery through technology—bridging the gap between patients and dermatologists while upholding accuracy, safety, and ethical data use.
+    </p>
+  </div>
+</section>
+
+<section class="flex sm:hidden relative items-center justify-center">
+  <div class="w-screen">
+    <img src="/src/assets/URS_3.jpg" alt="URS image" class="h-auto w-full object-cover" />
+  </div>
+
+  <div class="text-justify bg-white/50 backdrop-blur-sm border border-white/30 shadow-lg z-40 rounded-2xl absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center p-[3vw] w-[70vw]">
+    <h2 class="max-sm:text-[5vw] md:text-[3vw] text-center font-bold mb-3 text-blue-900">Mission</h2>
+    <p class="max-sm:text-[3vw] md:text-[2vw] text-black font-semibold">
+      Our mission is to create an AI-powered dermatologic analysis tool that supports medical professionals in making faster, data-driven preliminary assessments. We aim to enhance healthcare delivery through technology—bridging the gap between patients and dermatologists while upholding accuracy, safety, and ethical data use.
+    </p>
+  </div>
+</section>
+
+<section class="mt-[8vw] p-2 max-w-6xl mx-auto">
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:gap-10 lg:gap-4 sm:gap-3 items-center md:mb-15 max-sm:mb-10">
+    <!-- Image (shows first on small screens) -->
+    <div class="flex justify-center order-2 sm:order-1">
+      <img
+        src="/src/assets/Group_pic_2.jpg"
+        alt="Our Mission and Vision"
+        class="rounded-2xl shadow-lg lg:w-[40vw] max-sm:w-[70vw] object-cover"
+      />
+    </div>
+    <!-- Text (shows second on small screens) -->
+    <div class="text-justify bg-white/20 backdrop-blur-lg border border-white/30 shadow-lg z-40 rounded-2xl p-[3vh] order-1 sm:order-2">
+      <h2 class="max-sm:text-[5vw] md:text-[3vw] lg:text-[3vw] text-center font-bold mb-3 text-blue-900">History</h2>
+      <p class="max-sm:text-[3vw] md:text-[2vw] lg:text-[1.5vw] text-gray-800 font-semibold">
+DERM-AI began as a thesis project by a group of Computer Engineering students from the University of Rizal System – Antipolo Campus. Motivated by the growing role of artificial intelligence in healthcare, the team sought to develop a system that could assist dermatologists in identifying common skin diseases through image analysis. The idea was born from a shared vision to make early skin assessment more accessible and efficient, especially in areas with limited access to specialists.      </p>
+    </div>
+  </div>
+</section>
 
 </template>
 
