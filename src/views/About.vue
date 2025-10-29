@@ -63,21 +63,35 @@ DERM-AI began as a thesis project by a group of Computer Engineering students fr
   </div>
 </section>
 
-<section class="mt-[8vw] p-2 max-w-6xl mx-auto">
+<section class="mt-[5vw] p-2 max-w-6xl mx-auto">
   <div class="grid grid-cols-1 sm:grid-cols-2 xl:gap-10 lg:gap-4 sm:gap-3 items-center md:mb-15 max-sm:mb-10">
     <!-- Image (shows first on small screens) -->
-    <div class="flex justify-center order-2 sm:order-1">
+    <div class="flex justify-center">
       <img
-        src="/src/assets/Group_pic_2.jpg"
+        src="/src/assets/Title_Defense.jpg"
         alt="Our Mission and Vision"
-        class="rounded-2xl shadow-lg lg:w-[40vw] max-sm:w-[70vw] object-cover"
+        class="rounded-2xl shadow-lg lg:w-[80vh]  max-sm:w-[70vw] object-cover"
       />
     </div>
     <!-- Text (shows second on small screens) -->
-    <div class="text-justify bg-white/20 backdrop-blur-lg border border-white/30 shadow-lg z-40 rounded-2xl p-[3vh] order-1 sm:order-2">
-      <h2 class="max-sm:text-[5vw] md:text-[3vw] lg:text-[3vw] text-center font-bold mb-3 text-blue-900">History</h2>
-      <p class="max-sm:text-[3vw] md:text-[2vw] lg:text-[1.5vw] text-gray-800 font-semibold">
-DERM-AI began as a thesis project by a group of Computer Engineering students from the University of Rizal System – Antipolo Campus. Motivated by the growing role of artificial intelligence in healthcare, the team sought to develop a system that could assist dermatologists in identifying common skin diseases through image analysis. The idea was born from a shared vision to make early skin assessment more accessible and efficient, especially in areas with limited access to specialists.      </p>
+    <div class="text-justify bg-white/20 backdrop-blur-lg border border-white/30 shadow-lg z-40 rounded-2xl p-[3vh]">
+      <h2 class="max-sm:text-[5vw] md:text-[3vw] lg:text-[3vw] text-center font-bold mb-3 text-blue-900">Project Values</h2>
+
+<p class="max-sm:text-[3vw] md:text-[2vw] lg:text-[1.5vw] text-gray-800 font-semibold m-3">
+  <span class="font-bold text-blue-700">Integrity:</span> We ensure all data is handled responsibly and in compliance with the Data Privacy Act of 2012.
+</p>
+
+<p class="max-sm:text-[3vw] md:text-[2vw] lg:text-[1.5vw] text-gray-800 font-semibold m-3">
+<span class="font-bold text-blue-700">Innovation:</span> We continuously explore new AI technologies to improve skin disease detection.
+</p>
+
+<p class="max-sm:text-[3vw] md:text-[2vw] lg:text-[1.5vw] text-gray-800 font-semibold m-3">
+<span class="font-bold text-blue-700">Collaboration:</span> We value partnerships with clinics, medical experts, and research institutions to ensure clinical relevance.
+</p>
+
+<p class="max-sm:text-[3vw] md:text-[2vw] lg:text-[1.5vw] text-gray-800 font-semibold m-3">
+<span class="font-bold text-blue-700">Accessibility:</span> We strive to make dermatological screening tools more accessible to the Filipino community.
+</p>
     </div>
   </div>
 </section>
