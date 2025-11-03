@@ -14,6 +14,8 @@ const uploadedImage = ref(null);
 const tempImage = ref(null);
 const showCropper = ref(false);
 const isLoading = ref(false);
+const skinConditions = ref([])
+const selectedDisease = ref(null)
 
 let cropperInstance = null;
 let stream = null;
@@ -299,6 +301,37 @@ onBeforeUnmount(() => {
   if (cropperInstance) cropperInstance.destroy();
   document.body.style.overflow = "";
 });
+
+// Load your JSON data
+onMounted(async () => {
+  try {
+    const res = await fetch("/data.json");
+    const data = await res.json();
+    skinConditions.value = data.skinConditions;
+    console.log("✅ Skin conditions loaded:", skinConditions.value);
+  } catch (err) {
+    console.error("❌ Error loading JSON:", err);
+  }
+});
+
+// Function to open modal with correct disease info
+function openDetails(diseaseLabel) {
+  // Match label from prediction with your JSON condition
+  const match = skinConditions.value.find(
+    (d) => d.name.toLowerCase() == diseaseLabel.toLowerCase()
+  );
+
+  if (match) {
+    selectedDisease.value = match;
+  } else {
+    console.warn("⚠️ No match found for:", diseaseLabel);
+  }
+}
+
+// Function to close modal
+function closeDetails() {
+  selectedDisease.value = null;
+}
 </script>
 
 <template>
@@ -392,7 +425,7 @@ onBeforeUnmount(() => {
     <!-- ========================= -->
     <!-- 🔹 Main Content -->
     <!-- ========================= -->
-    <div class="w-full flex flex-col items-center pb-10 z-10 overflow-hidden">
+    <div class="w-full flex flex-col items-center pb-10 z-5 overflow-hidden">
       <div
         class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-stretch justify-center gap-8 transition duration-300"
         :class="{ 'blur-sm opacity-70': showCropper }"
@@ -406,7 +439,7 @@ onBeforeUnmount(() => {
             class="relative shrink-0 w-full sm:w-[480px] bg-white rounded-2xl shadow-xl border border-blue-100/50 p-6 sm:p-8 flex flex-col items-center justify-between space-y-6 hover:scale-[1.01] hover:shadow-2xl transition-all duration-300"
           >
             <!-- Logo -->
-            <div class="flex items-center space-x-1 mb-2">
+            <div class="flex items-center space-x-1 mb-0.5">
               <span
                 class="text-3xl sm:text-4xl font-extrabold text-blue-700 border-b-4 border-blue-700 pr-1"
               >
@@ -429,7 +462,7 @@ onBeforeUnmount(() => {
 
             <!-- Camera & Upload Buttons -->
             <div
-              class="flex flex-row flex-wrap justify-center items-center gap-4 w-full mt-3"
+              class="flex flex-row flex-wrap justify-center items-center gap-4 w-full mt-1"
             >
               <!-- Start/Stop Camera -->
               <button
@@ -598,77 +631,128 @@ onBeforeUnmount(() => {
         <!-- ========================= -->
         <!-- 📊 Results Section -->
         <!-- ========================= -->
-        <transition name="fade-slide" appear>
-          <div
-            v-if="showResults && predictions"
-            class="flex-[1.2] bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300"
-          >
-            <div class="text-left space-y-1">
-              <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
-                Results & Analysis
-              </h2>
-              <p class="text-xs sm:text-sm text-gray-600">
-                YOLO + EfficientNet Fusion (Top 3)
-              </p>
-            </div>
+<transition name="fade-slide" appear>
+  <div
+    v-if="showResults && predictions"
+    class="flex-[1.2] bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300"
+  >
+<div class="flex items-center justify-between">
+  <!-- Left: Title and Subtitle -->
+  <div class="text-left space-y-1">
+    <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
+      Results & Analysis
+    </h2>
+    <p class="text-xs sm:text-sm text-gray-600">
+      YOLO + EfficientNet Fusion (Top 3)
+    </p>
+  </div>
 
-            <!-- Results Boxes -->
-            <div class="space-y-4 flex-1">
-              <!-- Top 1 -->
-              <div
-                class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-lg shadow-inner"
-              >
-                <div class="text-sm font-semibold text-gray-800 mb-1">
-                  TOP 1
-                </div>
-                <div class="text-sm text-gray-700">
-                  <strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{
-                    (predictions.top1.yolo.confidence * 100).toFixed(1)
-                  }}%)
-                </div>
-                <div class="text-sm text-gray-700">
-                  <strong>EffNet:</strong>
-                  {{ predictions.top1.effnet.label }}
-                  ({{ (predictions.top1.effnet.confidence * 100).toFixed(1) }}%)
-                </div>
-                <div class="text-sm text-blue-700 font-bold">
-                  <strong>Fused:</strong> {{ predictions.top1.fused.label }} ({{
-                    (predictions.top1.fused.confidence * 100).toFixed(1)
-                  }}%)
-                </div>
-              </div>
+  <!-- Right: Print Button -->
+  <button
+    @click="printResults"
+    class="text-sm sm:text-base font-semibold text-white bg-blue-700 px-4 py-2 rounded-lg shadow hover:bg-blue-800 transition-all duration-200"
+  >
+    Print Result
+  </button>
+</div>
 
-              <!-- Top 2 -->
-              <div
-                v-if="predictions.top2"
-                class="border-l-4 border-blue-400 bg-blue-50 p-4 rounded-lg shadow-inner"
-              >
-                <div class="text-sm font-semibold text-gray-800">TOP 2</div>
-                {{ predictions.top2.label }}
-                ({{ (predictions.top2.confidence * 100).toFixed(1) }}%)
-              </div>
+    <!-- Results Cards -->
+<div class="flex flex-col gap-4 flex-1">
+  <!-- Top 1 Card -->
+  <div
+    class="flex flex-col justify-between border-blue-500 border-5 bg-blue-50 p-4 rounded-xl shadow-lg h-50"
+  >
+    <div>
+      <div class="text-lg font-bold text-blue-800 mb-2">TOP 1</div>
+      <div class="text-sm text-gray-700 mb-1">
+        <strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{
+          (predictions.top1.yolo.confidence * 100).toFixed(1)
+        }}%)
+      </div>
+      <div class="text-sm text-gray-700 mb-1">
+        <strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{
+          (predictions.top1.effnet.confidence * 100).toFixed(1)
+        }}%)
+      </div>
+      <div class="text-sm text-blue-700 font-bold">
+        <strong>Fused:</strong> {{ predictions.top1.fused.label }} ({{
+          (predictions.top1.fused.confidence * 100).toFixed(1)
+        }}%)
+      </div>
+    </div>
 
-              <!-- Top 3 -->
-              <div
-                v-if="predictions.top3"
-                class="border-l-4 border-blue-300 bg-blue-50 p-4 rounded-lg shadow-inner"
-              >
-                <div class="text-sm font-semibold text-gray-800">TOP 3</div>
-                {{ predictions.top3.label }}
-                ({{ (predictions.top3.confidence * 100).toFixed(1) }}%)
-              </div>
-            </div>
+    <!-- Footer Button -->
+    <div class="mt-4 flex justify-end border-t border-blue-200 pt-2 ">
+      <button
+        @click="openDetails(predictions.top1.yolo.label)"
+        class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
+      >
+        View Details
+      </button>
+    </div>
+  </div>
 
-            <!-- Disclaimer -->
-            <div
-              class="text-xs border border-blue-100 bg-blue-50 rounded-xl px-3 py-2 text-gray-700"
-            >
-              <span class="font-semibold text-red-600">DISCLAIMER:</span>
-              Derm-AI assists in identifying possible skin conditions but is not
-              a substitute for professional medical advice.
-            </div>
-          </div>
-        </transition>
+  <!-- Top 2 Card -->
+  <div
+    v-if="predictions.top2"
+    class="flex flex-col justify-between border-3 border-blue-400 bg-blue-50 p-4 rounded-xl shadow-md h-40"
+  >
+    <div>
+      <div class="text-md font-bold text-blue-700 mb-2">TOP 2</div>
+      <div class="text-sm text-gray-700">
+        {{ predictions.top2.label }}
+        ({{ (predictions.top2.confidence * 100).toFixed(1) }}%)
+      </div>
+    </div>
+
+    <!-- Footer Button -->
+    <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
+      <button
+        @click="openDetails(predictions.top2.label)"
+        class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
+      >
+        View Details
+      </button>
+    </div>
+  </div>
+
+  <!-- Top 3 Card -->
+  <div
+    v-if="predictions.top3"
+    class="flex flex-col justify-between border-2 border-blue-300 bg-blue-50 p-4 rounded-xl shadow-sm h-35"
+  >
+    <div>
+      <div class="text-md font-bold text-blue-600 mb-2">TOP 3</div>
+      <div class="text-sm text-gray-700">
+        {{ predictions.top3.label }}
+        ({{ (predictions.top3.confidence * 100).toFixed(1) }}%)
+      </div>
+    </div>
+
+    <!-- Footer Button -->
+    <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
+      <button
+        @click="openDetails(predictions.top3.label)"
+        class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
+      >
+        View Details
+      </button>
+    </div>
+  </div>
+</div>
+
+
+    <!-- Disclaimer -->
+    <div
+      class="text-xs border border-blue-100 bg-blue-50 rounded-xl px-3 py-2 text-gray-700"
+    >
+      <span class="font-semibold text-red-600">DISCLAIMER:</span>
+      Derm-AI assists in identifying possible skin conditions but is not a
+      substitute for professional medical advice.
+    </div>
+  </div>
+</transition>
+
       </div>
     </div>
 
@@ -725,6 +809,54 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </transition>
+  </div>
+
+    <!-- Modal -->
+  <div
+    v-if="selectedDisease"
+    class="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-3xl w-full shadow-lg overflow-y-auto max-h-[90vh] p-6 relative"
+    >
+      <div class="flex mt-6 absolute top-4 right-8">
+        <button
+          class="bg-red-500 rounded-2xl text-lg px-4 text-white hover:bg-red-600 transition border-2 border-black opacity-80 hover:opacity-100"
+          @click="closeDetails"
+        >
+          Close
+        </button>
+      </div>
+
+      <img
+        :src="selectedDisease.image"
+        :alt="selectedDisease.name"
+        class="rounded-xl w-full h-64 object-cover mb-4"
+      />
+
+      <h2
+        class="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl p-2"
+      >
+        {{ selectedDisease.name }}
+      </h2>
+
+      <p class="text-gray-700 mb-3 text-justify">
+        <span class="text-blue-800 text-lg font-semibold">Description:</span>
+        {{ selectedDisease.description }}
+      </p>
+      <p class="text-gray-700 mb-3 text-justify">
+        <span class="text-blue-800 text-lg font-semibold">Cause:</span>
+        {{ selectedDisease.cause }}
+      </p>
+      <p class="text-gray-700 mb-3 text-justify">
+        <span class="text-blue-800 text-lg font-semibold">Symptoms:</span>
+        {{ selectedDisease.symptoms.join(', ') }}
+      </p>
+      <p class="text-gray-700 text-justify">
+        <span class="text-blue-800 text-lg font-semibold">When to Seek Help:</span>
+        {{ selectedDisease.should_seek_professional }}
+      </p>
+    </div>
   </div>
 </template>
 

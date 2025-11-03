@@ -140,7 +140,7 @@ onMounted(async () => {
   <div class="flex justify-center px-4 mb-10 z-10">
     <div class="lg:max-w-7xl lg:w-full lg:text-lg md:text-sm md:w-2xl md:p-3 max-sm:text-sm max-sm:p-3 bg-transparent border-2 rounded-2xl p-8 text-justify">
       <p>
-        The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Scabies,
+        The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis,
         Basal Cell Carcinoma (BCC), and Vitiligo—conditions that are among the most
         common and clinically significant in dermatology. These represent a wide range
         of skin abnormalities, from infectious and inflammatory to pigmentary and

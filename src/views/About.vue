@@ -1,5 +1,6 @@
 <script setup>
-
+import { RouterView } from 'vue-router'
+import BottomNav from '../components/Footer.vue'
 </script>
 
 <template>
@@ -95,6 +96,51 @@ DERM-AI began as a thesis project by a group of Computer Engineering students fr
     </div>
   </div>
 </section>
+
+<section class="w-full bg-blue-900 py-10 mb-[8vw]">
+  <div class="text-white text-center lg:text-5xl md:text-4xl max-sm:text-2xl font-extrabold mb-8">
+    OUR TEAM
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-5 lg:grid-cols-5 gap-4 w-full px-4">
+    <!-- Team member -->
+    <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
+      <img src="/img/menju.png" alt="Image 1" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40"/>
+      <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
+        James Patrick Medina
+      </div>
+    </div>
+
+    <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
+      <img src="/img/menju.png" alt="Image 2" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40" />
+      <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
+        Keith Ashley Vallestero
+      </div>
+    </div>
+
+    <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
+      <img src="/img/menju.png" alt="Image 3" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40 " />
+      <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
+        John Menju Cordial
+      </div>
+    </div>
+
+    <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
+      <img src="/img/menju.png" alt="Image 4" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40" />
+      <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
+        Earnest Vincent Lato
+      </div>
+    </div>
+
+    <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
+      <img src="/img/menju.png" alt="Image 5" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40 " />
+      <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
+        Steven Louis Balais
+      </div>
+    </div>
+  </div>
+</section>
+<BottomNav/>
 
 </template>
 

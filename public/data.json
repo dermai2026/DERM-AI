@@ -1,7 +1,7 @@
 {
   "skinConditions": [
     {
-      "name": "Normal Skin",
+      "name": "Normal",
       "description": "Healthy skin with no pathological changes; intact barrier, proper hydration, normal tone and texture.",
       "cause": "No disease process; normal physiological state.",
       "symptoms": [
@@ -62,18 +62,6 @@
       ],
       "should_seek_professional": "Seek medical help if the condition spreads rapidly, causes joint pain, or affects quality of life.",
       "image": "/img/Psoriasis.jpg"
-    },
-    {
-      "name": "Scabies",
-      "description": "A contagious infestation of the skin by the mite *Sarcoptes scabiei*, causing severe itching and characteristic burrows.",
-      "cause": "Infestation by mites that burrow into the upper skin layer, triggering an allergic response.",
-      "symptoms": [
-        "Severe nighttime itching",
-        "Burrows or small raised lines on skin",
-        "Rashes, blisters, or sores from scratching"
-      ],
-      "should_seek_professional": "Immediate medical care is advised for proper diagnosis and prescription treatment to prevent spreading to others.",
-      "image": "/img/Scabies.jpg"
     },
     {
       "name": "Basal Cell Carcinoma",
