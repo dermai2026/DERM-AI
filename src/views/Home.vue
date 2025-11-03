@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AOS from 'aos'
 import 'aos/dist/aos.css'
+import BottomNav from '../components/Footer.vue'
 
 const router = useRouter()
 const skinConditions = ref([])
@@ -242,4 +243,6 @@ onMounted(async () => {
       </p>
     </div>
   </div>
+
+<bottom-nav/>
 </template>

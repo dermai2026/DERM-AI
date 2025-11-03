@@ -19,6 +19,9 @@
     "autoprefixer": "^10.4.21",
     "axios": "^1.12.2",
     "cropperjs": "^1.5.13",
+    "html2canvas": "^1.4.1",
+    "html2canvas-pro": "^1.5.12",
+    "jspdf": "^3.0.3",
     "tailwindcss": "^4.1.12",
     "vue": "^3.5.18",
     "vue-router": "^4.5.1"

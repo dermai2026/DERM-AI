@@ -4,6 +4,7 @@ import Cropper from "cropperjs";
 import "cropperjs/dist/cropper.min.css";
 import axios from "axios";
 import { supabase } from "@/supabase";
+import jsPDF from "jspdf";
 
 const showCard = ref(false);
 const showResults = ref(false);
@@ -332,6 +333,186 @@ function openDetails(diseaseLabel) {
 function closeDetails() {
   selectedDisease.value = null;
 }
+
+const printResults = () => {
+  if (!predictions.value) {
+    alert("No results available to print!");
+    return;
+  }
+
+  const pdf = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+  });
+
+  let y = 20;
+
+  // ====== Title Section ======
+  const logo = new Image();
+  logo.src = "src/assets/Logo(BlackAi).jpg";
+
+  logo.onload = () => {
+    const logoWidth = 55;
+    const logoHeight = 25;
+    const logoX = 20;
+    const logoY = y - 8;
+
+    // Add logo on the left
+    pdf.addImage(logo, "PNG", logoX, logoY, logoWidth, logoHeight);
+
+    // ====== Title (right side) ======
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(0, 51, 153);
+    pdf.setFontSize(18);
+
+    const title = "DermAI Results & Analysis";
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const textWidth = pdf.getTextWidth(title);
+    const titleX = pageWidth - textWidth - 20;
+
+    pdf.text(title, titleX, y);
+
+    y += 10;
+
+    // ====== Date (right side, below title) ======
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(12);
+    pdf.setTextColor(0, 0, 0);
+
+    const date = new Date().toLocaleString();
+    const dateWidth = pdf.getTextWidth(`Generated on: ${date}`);
+    const dateX = pageWidth - dateWidth - 20;
+
+    pdf.text(`Generated on: ${date}`, dateX, y);
+    y += 10;
+
+    // ====== Divider line ======
+    pdf.setDrawColor(100, 149, 237);
+    pdf.line(20, y, 190, y);
+    y += 10;
+
+    // ====== Model Info ======
+    pdf.setFont("helvetica", "italic");
+    pdf.text("Model: YOLO + EfficientNet Fusion (Top 3 Predictions)", 20, y);
+    y += 12;
+
+    // ====== Image Section ======
+    if (uploadedImage.value) {
+      try {
+        const img = new Image();
+        img.src = uploadedImage.value;
+        img.onload = () => {
+          const imgWidth = 90;
+          const imgHeight = 90;
+          const x = (210 - imgWidth) / 2; // center horizontally
+          pdf.addImage(img, "PNG", x, y, imgWidth, imgHeight);
+          y += imgHeight + 10;
+          addResultsSection(pdf, y);
+        };
+        return;
+      } catch (error) {
+        console.error("Image failed to load:", error);
+        addResultsSection(pdf, y);
+      }
+    } else {
+      addResultsSection(pdf, y);
+    }
+  };
+
+  // ====== Results Section ======
+  function addResultsSection(pdf, yStart) {
+    let y = yStart;
+
+    // ====== Results Title ======
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(0, 51, 153); // dark blue
+    pdf.text("Top Predictions:", 20, y);
+    y += 8;
+
+    // --- TOP 1 ---
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(0, 51, 153);
+    pdf.text(`TOP 1: ${predictions.value.top1.fused.label}`, 25, y);
+    y += 6;
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setTextColor(0, 0, 0);
+    pdf.text(
+      `YOLO: ${predictions.value.top1.yolo.label} (${(
+        predictions.value.top1.yolo.confidence * 100
+      ).toFixed(1)}%)`,
+      30,
+      y
+    );
+    y += 6;
+    pdf.text(
+      `EffNet: ${predictions.value.top1.effnet.label} (${(
+        predictions.value.top1.effnet.confidence * 100
+      ).toFixed(1)}%)`,
+      30,
+      y
+    );
+    y += 6;
+    pdf.text(
+      `Fused: ${predictions.value.top1.fused.label} (${(
+        predictions.value.top1.fused.confidence * 100
+      ).toFixed(1)}%)`,
+      30,
+      y
+    );
+    y += 10;
+
+    // --- TOP 2 ---
+    if (predictions.value.top2) {
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(0, 51, 153);
+      pdf.text(`TOP 2: ${predictions.value.top2.label}`, 25, y);
+      y += 6;
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(0, 0, 0);
+      pdf.text(
+        `Confidence: ${(predictions.value.top2.confidence * 100).toFixed(1)}%`,
+        30,
+        y
+      );
+      y += 10;
+    }
+
+    // --- TOP 3 ---
+    if (predictions.value.top3) {
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(0, 51, 153);
+      pdf.text(`TOP 3: ${predictions.value.top3.label}`, 25, y);
+      y += 6;
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(0, 0, 0);
+      pdf.text(
+        `Confidence: ${(predictions.value.top3.confidence * 100).toFixed(1)}%`,
+        30,
+        y
+      );
+      y += 10;
+    }
+
+    // ====== Disclaimer ======
+    pdf.setDrawColor(200, 200, 200);
+    pdf.line(20, y, 190, y);
+    y += 10;
+    pdf.setFont("helvetica", "italic");
+    pdf.setTextColor(150, 0, 0);
+    pdf.text(
+      "Disclaimer: Derm-AI assists in identifying possible skin conditions but is not a substitute for medical advice.",
+      20,
+      y,
+      { maxWidth: 170 }
+    );
+
+    pdf.save(`DermAI_Results_${Date.now()}.pdf`);
+  }
+};
+
+
 </script>
 
 <template>
@@ -657,7 +838,7 @@ function closeDetails() {
 </div>
 
     <!-- Results Cards -->
-<div class="flex flex-col gap-4 flex-1">
+<div id="results-section"class="flex flex-col gap-4 flex-1">
   <!-- Top 1 Card -->
   <div
     class="flex flex-col justify-between border-blue-500 border-5 bg-blue-50 p-4 rounded-xl shadow-lg h-50"
