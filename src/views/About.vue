@@ -104,42 +104,114 @@ DERM-AI began as a thesis project by a group of Computer Engineering students fr
 
   <div class="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-5 lg:grid-cols-5 gap-4 w-full px-4">
     <!-- Team member -->
+     <a  href="https://www.linkedin.com/in/james-patrick-medina-8685b0368"
+  target="_blank"
+  rel="noopener noreferrer">
     <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
-      <img src="/img/menju.png" alt="Image 1" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40"/>
+      <img src="/img/menju.png" alt="Image 1" class="object-cover w-full h-110 min-lg:h-90 md:h-60 max-sm:h-40"/>
       <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
         James Patrick Medina
       </div>
     </div>
+    </a>
 
+    <a  href="https://www.linkedin.com/in/keith-vallestero-3875aa368"
+  target="_blank"
+  rel="noopener noreferrer">
     <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
-      <img src="/img/menju.png" alt="Image 2" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40" />
+      <img src="/img/menju.png" alt="Image 2" class="object-cover w-full h-110 min-lg:h-90 md:h-60 max-sm:h-40" />
       <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
         Keith Ashley Vallestero
       </div>
     </div>
+    </a>
 
+      <a  href="https://www.linkedin.com/in/john-menju-cordial?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"
+  target="_blank"
+  rel="noopener noreferrer">
     <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
-      <img src="/img/menju.png" alt="Image 3" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40 " />
+      <img src="/img/menju.png" alt="Image 3" class="object-cover w-full h-110 min-lg:h-90 md:h-60 max-sm:h-40 " />
       <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
         John Menju Cordial
       </div>
     </div>
+    </a>
 
+    <a  href="https://www.linkedin.com/in/ernest-vincent-lato-575937385?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"
+  target="_blank"
+  rel="noopener noreferrer">
     <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
-      <img src="/img/menju.png" alt="Image 4" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40" />
+      <img src="/img/menju.png" alt="Image 4" class="object-cover w-full h-110 min-lg:h-90 md:h-60 max-sm:h-40" />
       <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
         Earnest Vincent Lato
       </div>
     </div>
+    </a>
 
     <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
-      <img src="/img/menju.png" alt="Image 5" class="object-cover w-full h-110 min-lg:h-90 md:h-70 max-sm:h-40 " />
+      <img src="/img/menju.png" alt="Image 5" class="object-cover w-full h-110 min-lg:h-90 md:h-60 max-sm:h-40 " />
       <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
         Steven Louis Balais
       </div>
     </div>
   </div>
 </section>
+
+<div
+    v-if="selectedDisease"
+    class="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-3xl w-full shadow-lg overflow-y-auto max-h-[90vh] p-6 relative"
+    >
+      <div class="flex mt-6 absolute top-4 right-8">
+        <button
+          class="bg-red-500 rounded-2xl text-lg px-4 text-white hover:bg-red-600 transition border-2 border-black opacity-80 hover:opacity-100"
+          @click="closeDetails"
+        >
+          Close
+        </button>
+      </div>
+
+      <img
+        :src="selectedDisease.image"
+        :alt="selectedDisease.name"
+        class="rounded-xl w-full h-64 object-cover mb-4"
+      />
+
+      <h2
+        class="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl p-2"
+      >
+        {{ selectedDisease.name }}
+      </h2>
+
+       <!-- Divider line -->
+  <div class="w-full h-1 bg-blue-500 mx-auto my-3 rounded-full"></div>
+
+<div class="space-y-5">
+       <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Description:</span>
+        {{ selectedDisease.description }}
+      </p>
+      <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Cause:</span>
+        {{ selectedDisease.cause }}
+      </p>
+      <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Symptoms:</span>
+        {{ selectedDisease.symptoms.join(', ') }}
+      </p>
+      <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">When to Seek Help:</span>
+        {{ selectedDisease.should_seek_professional }}
+      </p>
+      <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Reference</span>
+        {{ selectedDisease.references}}
+      </p>
+</div>
+    </div>
+  </div>
 <BottomNav/>
 
 </template>

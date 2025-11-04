@@ -141,7 +141,7 @@ const registerWithGoogle = async () => {
     <div class="flex justify-center text-center pt-5 max-sm:pt-4 sm:pt-4">
       <router-link 
         to="/login" 
-        class="px-8 py-2 w-70 font-bold bg-gray-100 text-gray-700 text-lg border-2 border-gray-500 rounded-full hover:bg-gray-300 max-sm:text-base max-sm:w-45 max-sm:p-3 min-sm:text-base min-sm:w-50 min-sm:p-3">
+        class="px-8 py-2 w-80 font-bold bg-gray-100 text-gray-700 text-lg border-2 border-gray-500 rounded-full hover:bg-gray-300 max-sm:text-base max-sm:w-45 max-sm:p-3 min-sm:text-base min-sm:w-50 min-sm:p-3">
         I Have An Account
       </router-link>
     </div>

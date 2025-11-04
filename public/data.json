@@ -2,94 +2,118 @@
   "skinConditions": [
     {
       "name": "Normal",
-      "description": "Healthy skin with no pathological changes; intact barrier, proper hydration, normal tone and texture.",
-      "cause": "No disease process; normal physiological state.",
+      "description": "Normal skin refers to a well-balanced and healthy skin type characterized by optimal moisture and sebum production. It is neither excessively dry nor oily and has fine pores, smooth texture, and even pigmentation. The skin barrier functions efficiently, providing natural protection against bacteria, irritants, and environmental stressors. Normal skin maintains good elasticity and circulation, which contribute to its radiant and youthful appearance.",
+      "cause": "Normal skin is typically maintained by balanced hormonal activity and healthy epidermal function. Adequate hydration, regular cell turnover, and stable lipid production allow the skin to remain soft and resilient. Proper nutrition, consistent sleep, and limited exposure to stress or pollutants are also important factors.",
       "symptoms": [
-        "No lesions, rashes or abnormalities",
-        "Even color and texture",
-        "Normal sensation"
+        "Soft and smooth texture",
+        "even tone",
+        "small pores",
+        "and minimal sensitivity or blemishes"
       ],
-      "should_seek_professional": "If you notice unusual changes such as new growths, persistent itching, or color changes, consult a dermatologist for assessment.",
-      "image": "/img/NormalSkin.jpg"
+      "should_seek_professional": "Although generally healthy, normal skin can still develop temporary dryness, acne, or sensitivity due to environmental changes or product reactions. Regular dermatological evaluation ensures continued skin health.",
+      "image": "/img/NormalSkin.jpg",
+      "references": 
+        "American Academy of Dermatology (2023). Skin care basics: Normal skin type.Mayo Clinic. (2022). Healthy skin: The basics."
     },
+
+
     {
       "name": "Acne",
-      "description": "A common chronic inflammatory condition of the pilosebaceous unit, producing comedones, papules, pustules, nodules or cysts.",
-      "cause": "Follicular hyperkeratinization, excess sebum production, colonization by *Cutibacterium acnes*, and inflammation. Influenced by hormones, genetics, diet, and stress.",
+      "description": "Acne is a chronic inflammatory skin disorder involving blockage and inflammation of the pilosebaceous units (hair follicles and oil glands). It manifests as comedones (blackheads and whiteheads), papules, pustules, nodules, or cysts, typically on the face, chest, shoulders, and back. This condition is most common during adolescence but can persist into adulthood.",
+      "cause": "The development of acne is multifactorial. It involves follicular hyperkeratinization, increased sebum production, colonization by Cutibacterium acnes, and subsequent inflammation. Hormonal changes (particularly androgens), stress, diet, and genetic predisposition also play a major role. Environmental pollutants, comedogenic cosmetics, and certain medications may aggravate the condition.",
       "symptoms": [
-        "Blackheads (open comedones)",
-        "Whiteheads (closed comedones)",
-        "Papules, pustules, or cystic lesions",
-        "Scarring or redness"
+        "Presence of comedones",
+        "inflamed papules, pustules",
+        "cysts, redness",
+        "and potential scarring",
+        "In severe cases, lesions may cause pain and emotional distress."
       ],
-      "should_seek_professional": "Seek professional care if acne becomes painful, cystic, leaves scars, or does not respond to over-the-counter treatments.",
-      "image": "/img/Acne.jpg"
+      "should_seek_professional": "Medical consultation is necessary when acne becomes painful, cystic, or leaves scars, or when it does not respond to over-the-counter treatments. Dermatologists may recommend topical retinoids, antibiotics, or hormonal therapy depending on severity.",
+      "image": "/img/Acne.jpg",
+      "references": 
+        "Zaenglein, A. L., et al. (2016). Guidelines of care for the management of acne vulgaris. Journal of the American Academy of Dermatology, 74(5), 945–973.Mayo Clinic. (2023). Acne: Symptoms and causes."
     },
+
+
     {
       "name": "Eczema",
-      "description": "Also called atopic dermatitis; a chronic inflammatory skin condition marked by itchy, red, cracked, and sometimes weeping lesions.",
-      "cause": "Genetic predisposition (e.g., filaggrin mutation), immune dysregulation, environmental triggers, and allergens.",
+      "description": "Eczema, or atopic dermatitis, is a chronic, relapsing inflammatory skin condition marked by dry, itchy, and red patches. It often begins in childhood and may persist into adulthood. The disease is non-contagious but can cause significant physical discomfort and psychological stress.",
+      "cause": "Eczema arises from a complex interaction of genetic, immunologic, and environmental factors. Defects in the skin barrier allow moisture loss and make the skin more susceptible to irritants and allergens. Triggers include soaps, detergents, dust mites, stress, and temperature changes.",
       "symptoms": [
-        "Itching and redness",
-        "Dry, scaly skin",
-        "Cracked or oozing patches",
-        "Thickened skin from chronic scratching"
+        "Persistent itching",
+        "redness, thickened or scaly patches",
+        "oozing lesions, and skin dryness.",
+        "Scratching can worsen inflammation and lead to secondary bacterial infection."
       ],
-      "should_seek_professional": "Consult a dermatologist if itching disrupts sleep, skin becomes infected, or over-the-counter creams no longer help.",
-      "image": "/img/Eczema.jpg"
+      "should_seek_professional": "If itching disrupts sleep, lesions become infected, or symptoms interfere with daily activities, medical evaluation is needed. Management includes topical corticosteroids, moisturizers, and lifestyle modifications to minimize flare-ups.",
+      "image": "/img/Eczema.jpg",
+      "references": 
+        "Eichenfield, L. F., et al. (2014). Guidelines of care for the management of atopic dermatitis. Pediatrics, 134(6), e1735–e1744.National Eczema Association. (2022). Understanding eczema."
     },
+
+
     {
       "name": "Moles",
-      "description": "Common benign pigmented lesions (nevi) formed by clusters of melanocytes.",
-      "cause": "Genetic factors and sun exposure influence mole development and appearance.",
+      "description": "Moles, medically known as nevi, are common benign skin growths composed of clusters of melanocytes, the pigment-producing cells of the skin. Moles can vary in color, size, and elevation, ranging from light brown to dark black. Most are harmless and stable over time, but some may develop atypical characteristics that require medical evaluation.",
+      "cause": "Moles develop due to genetic factors and sun exposure, which stimulate melanocyte activity. Hormonal changes during puberty and pregnancy can also influence their appearance.",
       "symptoms": [
-        "Brown or black spot or patch",
-        "Uniform color and border (in benign types)",
-        "Stable size and shape"
+        "Most moles are symmetrical",
+        "evenly colored, and round or oval-shaped. Warning signs of malignancy include asymmetry",
+        "irregular borders, color variation",
+        "diameter greater than 6 mm, and evolving features (ABCDE rule)."
       ],
-      "should_seek_professional": "Seek medical evaluation if a mole changes in color, shape, border, or size (ABCDE warning signs of melanoma).",
-      "image": "/img/Moles.jpg"
+      "should_seek_professional": "Dermatologic consultation is essential for moles that change in color, size, or texture, or if they itch, bleed, or develop irregular borders.",
+      "image": "/img/Moles.jpg",
+      "references": 
+        "Skin Cancer Foundation. (2023). Common moles and atypical moles.Mayo Clinic. (2022). Moles: Overview and care."
     },
+
+
     {
       "name": "Psoriasis",
-      "description": "A chronic, immune-mediated inflammatory skin disease characterized by red, scaly plaques, typically on elbows, knees, and scalp.",
-      "cause": "Autoimmune dysregulation involving T-cells and cytokines such as TNF-α, IL-17, and IL-23, influenced by genetics and triggers.",
+      "description": "Psoriasis is a chronic autoimmune disorder that accelerates the skin cell life cycle, causing rapid buildup of skin cells on the surface. This leads to the formation of thick, red plaques covered with silvery scales. The condition can occur on any part of the body, commonly affecting the elbows, knees, scalp, and lower back.,",
+      "cause": "The disease results from an overactive immune system that mistakenly attacks healthy skin cells. Genetic predisposition, stress, infections, and certain medications can trigger or worsen symptoms.",
       "symptoms": [
-        "Red, scaly plaques",
-        "Itching or burning sensations",
+        "Red, raised patches with silvery scales",
+        "dry and cracked skin, itching",
         "Cracked or bleeding skin",
-        "Nail changes or joint pain"
+        "itching, and joint pain (in psoriatic arthritis)."
       ],
-      "should_seek_professional": "Seek medical help if the condition spreads rapidly, causes joint pain, or affects quality of life.",
-      "image": "/img/Psoriasis.jpg"
+      "should_seek_professional": "Seek medical attention if psoriasis affects large portions of the body, causes pain or itching that disrupts sleep, or is associated with swollen or stiff joints (possible psoriatic arthritis). Severe cases may require biologic therapies, phototherapy, or systemic medications under medical supervision.",
+      "image": "/img/Psoriasis.jpg",
+      "references": 
+        "National Psoriasis Foundation. (2023). Understanding Psoriasis.Mayo Clinic. (2022). Psoriasis: Symptoms and causes."
     },
+
+
     {
       "name": "Basal Cell Carcinoma",
-      "description": "The most common form of skin cancer arising from basal cells of the epidermis, typically slow-growing and locally invasive.",
-      "cause": "Prolonged exposure to ultraviolet (UV) radiation, genetic predisposition, or immune suppression.",
+      "description": "Basal Cell Carcinoma (BCC) is the most common type of skin cancer, originating from the basal cells in the epidermis. It is characterized by slow growth and minimal risk of metastasis but can cause extensive local tissue damage if left untreated. BCC typically appears on sun-exposed areas such as the face, ears, and neck, and is more common in fair-skinned individuals.",
+      "cause": "The primary cause of BCC is prolonged exposure to ultraviolet (UV) radiation from the sun or tanning beds. Other risk factors include fair complexion, history of sunburns, radiation therapy, and genetic predisposition (e.g., basal cell nevus syndrome).",
       "symptoms": [
         "Pearly or waxy bump",
-        "Pinkish patch or open sore that doesn't heal",
-        "Raised border with central indentation"
+        "flat scar-like lesion",
+        "bleeding sore that does not heal, or translucent growth with visible blood vessels.",
+        "Some lesions may crust or form ulcers over time."
       ],
-      "should_seek_professional": "Seek professional care immediately if any sore fails to heal or if a lesion bleeds repeatedly or changes appearance.",
-      "image": "/img/BCC.jpg"
+      "should_seek_professional": "Early dermatologic evaluation is essential for any persistent or unusual skin lesion. Treatment options include surgical excision, cryotherapy, topical medications, or photodynamic therapy, depending on lesion size and location.",
+      "image": "/img/BCC.jpg",
+      "references"
+        : "American Cancer Society. (2023). Basal and Squamous Cell Skin Cancers. Skin Cancer Foundation. (2022). Basal Cell Carcinoma Overview."
     },
+
+
     {
       "name": "Vitiligo",
-      "description": "A pigmentary disorder caused by autoimmune destruction of melanocytes, leading to white patches on the skin.",
-      "cause": "Autoimmune response against melanocytes; triggered by genetics, oxidative stress, or certain environmental factors.",
+      "description": "Vitiligo is a chronic pigmentary disorder characterized by the progressive loss of skin color due to the destruction of melanocytes, the cells responsible for producing melanin. It manifests as well-defined white patches on the skin and may also affect hair and mucous membranes. While not contagious or life-threatening, vitiligo can have significant psychosocial impacts due to its visible nature.",
+      "cause": "The exact cause remains unclear, but autoimmune mechanisms are strongly implicated. The body’s immune system mistakenly targets melanocytes, leading to depigmentation. Genetic susceptibility, oxidative stress, and environmental triggers such as sunburn or emotional stress may contribute to disease onset.",
       "symptoms": [
-        "White or depigmented skin patches",
-        "Loss of color in hair or eyelashes",
-        "Symmetrical appearance of affected areas"
+        "White or depigmented patches of skin, often appearing symmetrically on the hands, face, or around body openings. Hair within affected areas may turn white or gray. The condition is usually asymptomatic but may increase sun sensitivity."
       ],
-      "should_seek_professional": "Seek dermatologic advice if depigmentation spreads or causes psychological distress; early intervention may help slow progression.",
-      "image": "/img/Vitiligo.jpg.webp"
+      "should_seek_professional": "SConsultation with a dermatologist is recommended for diagnosis and treatment options such as topical corticosteroids, phototherapy, or depigmentation therapy in widespread cases. Psychological support or counseling may also be beneficial.",
+      "image": "/img/Vitiligo.jpg.webp",
+      "references": 
+        "National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIAMS). (2023). Vitiligo: Overview. World Health Organization (WHO). (2022). Vitiligo Fact Sheet."
     }
-  ],
-  "metadata": {
-    "sourceDisclaimer": "Images are for educational purposes only. Medical information should not replace professional advice.",
-    "lastUpdated": "2025-10-06"
-  }
+  ]
 }

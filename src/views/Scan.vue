@@ -1021,22 +1021,31 @@ const printResults = () => {
         {{ selectedDisease.name }}
       </h2>
 
-      <p class="text-gray-700 mb-3 text-justify">
-        <span class="text-blue-800 text-lg font-semibold">Description:</span>
+       <!-- Divider line -->
+  <div class="w-full h-1 bg-blue-500 mx-auto my-3 rounded-full"></div>
+
+<div class="space-y-5">
+       <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Description:</span>
         {{ selectedDisease.description }}
       </p>
-      <p class="text-gray-700 mb-3 text-justify">
-        <span class="text-blue-800 text-lg font-semibold">Cause:</span>
+      <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Cause:</span>
         {{ selectedDisease.cause }}
       </p>
-      <p class="text-gray-700 mb-3 text-justify">
-        <span class="text-blue-800 text-lg font-semibold">Symptoms:</span>
+      <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Symptoms:</span>
         {{ selectedDisease.symptoms.join(', ') }}
       </p>
-      <p class="text-gray-700 text-justify">
-        <span class="text-blue-800 text-lg font-semibold">When to Seek Help:</span>
+      <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">When to Seek Help:</span>
         {{ selectedDisease.should_seek_professional }}
       </p>
+      <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Reference</span>
+        {{ selectedDisease.references}}
+      </p>
+</div>
     </div>
   </div>
 </template>
