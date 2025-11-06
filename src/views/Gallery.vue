@@ -1,16 +1,16 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { supabase } from "@/supabase";
-import BottomNav from '../components/Footer.vue'
+import BottomNav from "../components/Footer.vue";
 
-const images = ref([]);
-const loading = ref(true);
-const errorMessage = ref("");
-const deleting = ref(null);
-const selectedImage = ref(null);
-const loadedImages = ref({}); // track image load state
+const images = ref([]); // Array to hold fetched images
+const loading = ref(true); // Loading state
+const errorMessage = ref(""); // Error message state
+const deleting = ref(null); // ID of image being deleted
+const selectedImage = ref(null); // Image selected for fullscreen view
+const loadedImages = ref({}); // Track loaded images for fade-in effect
 
-const fetchImages = async () => {
+const fetchImages = async () => { //  Fetch images from Supabase
   loading.value = true;
   errorMessage.value = "";
 
@@ -18,6 +18,7 @@ const fetchImages = async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
+
     if (!user) {
       errorMessage.value = "You must be logged in to view your gallery.";
       loading.value = false;
@@ -32,7 +33,6 @@ const fetchImages = async () => {
 
     if (error) throw error;
 
-    // Generate signed URLs
     const withUrls = await Promise.all(
       (data || []).map(async (item) => {
         if (item.file_path) {
@@ -44,6 +44,7 @@ const fetchImages = async () => {
         return item;
       })
     );
+
     images.value = withUrls;
   } catch (err) {
     errorMessage.value = err.message;
@@ -53,12 +54,14 @@ const fetchImages = async () => {
   }
 };
 
-const deleteImage = async (img) => {
+const deleteImage = async (img) => { // Delete image from Supabase
   deleting.value = img.id;
+
   try {
     const {
       data: { user },
     } = await supabase.auth.getUser();
+
     if (!user) return alert("Not logged in.");
 
     await supabase.storage.from("user-images").remove([img.file_path]);
@@ -77,33 +80,32 @@ const deleteImage = async (img) => {
   }
 };
 
-const openImage = (img) => {
+const openImage = (img) => { // Open image in fullscreen modal
   selectedImage.value = img;
 };
-const closeImage = () => {
+
+const closeImage = () => { // Close fullscreen modal
   selectedImage.value = null;
 };
 
-const markImageLoaded = (id) => {
+const markImageLoaded = (id) => { // Mark image as loaded for fade-in effect
   loadedImages.value[id] = true;
 };
 
-onMounted(fetchImages);
+onMounted(fetchImages); // Fetch images when component is mounted
 </script>
 
 <template>
   <div
     class="relative flex flex-col items-center justify-center min-h-[90vh] bg-gradient-to-b from-white via-black-50 to-black-100 px-4 py-5 overflow-hidden"
   >
-    <div
-      class="w-full max-w-7xl flex flex-col items-center space-y-4 relative z-10"
-    >
+    <div class="w-full max-w-7xl flex flex-col items-center space-y-4 relative z-10">
       <!-- Title -->
       <div class="text-center space-y-1">
         <h1
           class="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-[#0e67f6ff] to-indigo-600 bg-clip-text text-transparent"
         >
-          📂 My Gallery
+          My Gallery
         </h1>
         <div
           class="w-20 h-1 bg-gradient-to-r from-[#0e67f6] to-indigo-600 rounded-full mx-auto mb-1"
@@ -118,6 +120,7 @@ onMounted(fetchImages);
         <div class="loader-dots"></div>
         <p class="text-gray-600 font-medium">Loading your gallery...</p>
       </div>
+
       <div v-else-if="errorMessage" class="text-red-500">
         {{ errorMessage }}
       </div>
@@ -127,7 +130,6 @@ onMounted(fetchImages);
         v-else-if="images.length === 0"
         class="flex flex-col items-center justify-center py-16 px-6 text-center bg-white/90 rounded-2xl shadow-lg border border-gray-200 max-w-md mx-auto"
       >
-        <!-- Folder Icon -->
         <div class="text-6xl mb-4 animate-bounce">📂</div>
         <h2 class="text-xl font-bold text-gray-700 mb-2">No Uploads Yet</h2>
         <p class="text-sm text-gray-500 mb-4">
@@ -137,7 +139,7 @@ onMounted(fetchImages);
           to="/guide"
           class="bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white px-5 py-2 rounded-full font-medium shadow-md hover:scale-105 hover:shadow-lg transition"
         >
-          ➕ Upload a Scan
+          Upload a Scan
         </router-link>
       </div>
 
@@ -152,7 +154,6 @@ onMounted(fetchImages);
           :key="img.id"
           class="bg-white/95 backdrop-blur-md border border-gray-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden hover:scale-[1.05] hover:shadow-gray-400/60 transition-all duration-300 max-w-sm mx-auto"
         >
-          <!-- Image with loader -->
           <div
             class="relative w-full h-44 border-b border-black-100 bg-gray-100 flex items-center justify-center"
           >
@@ -183,7 +184,6 @@ onMounted(fetchImages);
             </p>
 
             <div v-if="img.prediction" class="space-y-3">
-              <!-- Top 1 -->
               <div
                 v-if="img.prediction.top1"
                 class="border border-blue-300 rounded-lg p-3 bg-gradient-to-r from-blue-50 to-blue-100 shadow-md"
@@ -209,7 +209,6 @@ onMounted(fetchImages);
                 </div>
               </div>
 
-              <!-- Top 2 -->
               <div
                 v-if="img.prediction.top2"
                 class="border border-blue-100 rounded-lg p-2 bg-white/80"
@@ -222,7 +221,6 @@ onMounted(fetchImages);
                 </p>
               </div>
 
-              <!-- Top 3 -->
               <div
                 v-if="img.prediction.top3"
                 class="border border-blue-100 rounded-lg p-2 bg-white/80"
@@ -236,17 +234,15 @@ onMounted(fetchImages);
               </div>
             </div>
 
-            <!-- Disclaimer -->
             <div
               class="text-[11px] border border-gray-200 bg-white rounded-md px-2 py-1 mt-2 shadow-sm"
             >
-              <span class="font-semibold text-red-600">⚠ DISCLAIMER:</span>
+              <span class="font-semibold text-red-600">DISCLAIMER:</span>
               <span class="text-gray-600">
                 DermAI is not a substitute for professional medical advice.
               </span>
             </div>
 
-            <!-- Delete button -->
             <button
               @click="deleteImage(img)"
               :disabled="deleting === img.id"
@@ -274,7 +270,6 @@ onMounted(fetchImages);
         <div
           class="relative max-w-5xl w-full h-full flex items-center justify-center"
         >
-          <!-- Close Button -->
           <button
             @click="closeImage"
             class="absolute top-4 right-4 text-white text-3xl font-bold hover:text-red-400 transition"
@@ -290,11 +285,11 @@ onMounted(fetchImages);
       </div>
     </transition>
   </div>
-<bottom-nav/>
+
+  <BottomNav />
 </template>
 
 <style scoped>
-/* Transitions */
 .scale-fade-enter-active,
 .scale-fade-leave-active {
   transition: all 0.4s ease;
@@ -312,7 +307,6 @@ onMounted(fetchImages);
   transform: translateY(20px);
 }
 
-/* Loader (same as Scan.vue) */
 .loader-dots {
   display: flex;
   justify-content: center;
@@ -346,7 +340,6 @@ onMounted(fetchImages);
   }
 }
 
-/* Floating background animation */
 @keyframes float {
   0%,
   100% {

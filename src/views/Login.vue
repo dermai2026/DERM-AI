@@ -1,13 +1,13 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { supabase } from "@/supabase"; // ✅ Supabase client
+import { supabase } from "@/supabase";
 
-const email = ref("");
-const password = ref("");
-const router = useRouter();
+const email = ref(""); // User email
+const password = ref(""); // User password
+const router = useRouter(); // Vue Router instance
 
-// Email + Password Login
+// Email & Password Login
 const login = async () => {
   try {
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -18,7 +18,7 @@ const login = async () => {
     if (error) throw error;
 
     alert("Logged in successfully!");
-    router.push("/home"); // or /dashboard
+    router.push("/home");
   } catch (error) {
     console.error("Login error:", error.message);
     alert(error.message);
@@ -31,13 +31,12 @@ const loginWithGoogle = async () => {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: "http://localhost:5173/home", // update for production
+        redirectTo: "http://localhost:5173/home",
       },
     });
 
     if (error) throw error;
 
-    // Supabase will redirect automatically after Google OAuth
     console.log("Google login started:", data);
   } catch (error) {
     console.error("Google login error:", error.message);
@@ -47,7 +46,6 @@ const loginWithGoogle = async () => {
 </script>
 
 <template>
-  <!-- Log In -->
   <div>
     <!-- Title -->
     <div class="flex flex-col space-y-7 items-center justify-between py-5 xl:py-10">
@@ -57,33 +55,34 @@ const loginWithGoogle = async () => {
       </div>
     </div>
 
-    <!-- Email -->
+    <!-- Email input -->
     <div class="flex justify-center">
-      <input 
+      <input
         v-model="email"
-        type="email" 
+        type="email"
         placeholder="Email Address"
-        class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full 
+        class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full
                shadow-[0_5px_5px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-4 focus:ring-blue-400 max-sm:text-base max-sm:w-70"
       />
     </div>
 
-    <!-- Password -->
+    <!-- Password input -->
     <div class="flex justify-center py-10">
-      <input 
+      <input
         v-model="password"
-        type="password" 
+        type="password"
         placeholder="Password"
-        class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full 
+        class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full
                shadow-[0_5px_5px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-4 focus:ring-blue-400 max-sm:text-base max-sm:w-70"
       />
     </div>
 
-    <!-- Log In Button -->
+    <!-- Login button -->
     <div class="flex justify-center py-2">
-      <button 
+      <button
         @click="login"
-        class="w-30 py-2 px-2 font-bold bg-blue-500 hover:bg-blue-700 text-white text-lg border-3 border-blue-700 rounded-full max-sm:text-base">
+        class="w-30 py-2 px-2 font-bold bg-blue-500 hover:bg-blue-700 text-white text-lg border-3 border-blue-700 rounded-full max-sm:text-base"
+      >
         Log In
       </button>
     </div>
@@ -97,23 +96,25 @@ const loginWithGoogle = async () => {
       </div>
     </div>
 
-    <!-- Register Button -->
+    <!-- Register button -->
     <div class="flex justify-center py-2">
       <router-link
         to="/register"
-        class="text-center w-60 py-2 font-bold text-lg bg-gray-100 hover:bg-gray-300 text-gray-700 border-2 border-gray-700 rounded-full max-sm:text-base max-sm:w-50">
+        class="text-center w-60 py-2 font-bold text-lg bg-gray-100 hover:bg-gray-300 text-gray-700 border-2 border-gray-700 rounded-full max-sm:text-base max-sm:w-50"
+      >
         Register Now
       </router-link>
     </div>
 
-    <!-- Google Button -->
+    <!-- Google button -->
     <div class="flex justify-center py-3">
-      <button 
+      <button
         @click="loginWithGoogle"
-        class="flex items-center gap-2 w-60 py-2 justify-center bg-gray-100 hover:bg-gray-300 font-bold text-lg text-gray-700 border-2 border-gray-700 rounded-full max-sm:text-base max-sm:w-50">
-        <img 
-          src="/src/components/icons/google_logo.svg" 
-          alt="Google Logo" 
+        class="flex items-center gap-2 w-60 py-2 justify-center bg-gray-100 hover:bg-gray-300 font-bold text-lg text-gray-700 border-2 border-gray-700 rounded-full max-sm:text-base max-sm:w-50"
+      >
+        <img
+          src="/src/components/icons/google_logo.svg"
+          alt="Google Logo"
           class="w-6 h-6"
         />
         Sign In with Google

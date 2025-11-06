@@ -33,13 +33,19 @@
           </h3>
           <p>
             DERM-AI is an
-            <span class="font-medium text-gray-100">AI-powered diagnostic assistance tool</span>
+            <span class="font-medium text-gray-100">
+              AI-powered diagnostic assistance tool
+            </span>
             created to provide preliminary insights on common dermatological
             conditions including acne, eczema, psoriasis, vitiligo, atopic dermatitis,
             moles, and normal/unknown skin. It is intended strictly for
-            <span class="font-medium text-gray-100">educational and informational purposes</span>
+            <span class="font-medium text-gray-100">
+              educational and informational purposes
+            </span>
             and
-            <span class="text-red-400 font-semibold">does not constitute professional medical advice, diagnosis, or treatment</span>.
+            <span class="text-red-400 font-semibold">
+              does not constitute professional medical advice, diagnosis, or treatment
+            </span>.
           </p>
         </div>
 
@@ -261,7 +267,6 @@ const handleDecline = () => {
 </script>
 
 <style scoped>
-/* Popup animation */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -276,7 +281,6 @@ const handleDecline = () => {
   animation: fadeIn 0.4s ease-out;
 }
 
-/* Check animation */
 @keyframes checkPop {
   0% {
     transform: scale(0.2);
@@ -294,7 +298,6 @@ const handleDecline = () => {
   animation: checkPop 0.3s ease-out forwards;
 }
 
-/* Loader animation */
 .loader {
   border: 3px solid rgba(255, 255, 255, 0.3);
   border-top: 3px solid white;
@@ -312,7 +315,6 @@ const handleDecline = () => {
   }
 }
 
-/* Custom Scrollbar */
 .custom-scroll::-webkit-scrollbar {
   width: 6px;
 }

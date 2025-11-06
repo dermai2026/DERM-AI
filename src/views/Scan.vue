@@ -15,8 +15,8 @@ const uploadedImage = ref(null);
 const tempImage = ref(null);
 const showCropper = ref(false);
 const isLoading = ref(false);
-const skinConditions = ref([])
-const selectedDisease = ref(null)
+const skinConditions = ref([]);
+const selectedDisease = ref(null);
 
 let cropperInstance = null;
 let stream = null;
@@ -24,7 +24,7 @@ let stream = null;
 const predictions = ref(null);
 const selectedFile = ref(null);
 
-// 🆕 Floating camera guidance modal message
+// Floating camera guidance modal message
 const cameraHint = ref("");
 const hintColor = ref("bg-gray-700");
 let hintInterval = null;
@@ -60,7 +60,7 @@ const stopCamera = () => {
   }
 };
 
-// 🆕 Floating Camera Hint Logic
+// Floating Camera Hint Logic
 const startCameraHint = () => {
   stopCameraHint();
   const canvas = document.createElement("canvas");
@@ -156,7 +156,7 @@ const captureFrame = () => {
 };
 
 // ================================
-// 🔹 Upload + Cropper
+// Upload + Cropper
 // ================================
 const handleFileUpload = async (event) => {
   const file = event.target.files?.[0];
@@ -236,7 +236,7 @@ const cancelCrop = () => {
 };
 
 // ================================
-// 🔹 Predict + Save
+// Predict + Save
 // ================================
 const canPredict = computed(() => {
   return (isCameraOn.value || uploadedImage.value !== null) && !isLoading.value;
@@ -311,13 +311,12 @@ onMounted(async () => {
     skinConditions.value = data.skinConditions;
     console.log("✅ Skin conditions loaded:", skinConditions.value);
   } catch (err) {
-    console.error("❌ Error loading JSON:", err);
+    console.error("Error loading JSON:", err);
   }
 });
 
 // Function to open modal with correct disease info
 function openDetails(diseaseLabel) {
-  // Match label from prediction with your JSON condition
   const match = skinConditions.value.find(
     (d) => d.name.toLowerCase() == diseaseLabel.toLowerCase()
   );
@@ -325,7 +324,7 @@ function openDetails(diseaseLabel) {
   if (match) {
     selectedDisease.value = match;
   } else {
-    console.warn("⚠️ No match found for:", diseaseLabel);
+    console.warn("No match found for:", diseaseLabel);
   }
 }
 
@@ -348,7 +347,6 @@ const printResults = () => {
 
   let y = 20;
 
-  // ====== Title Section ======
   const logo = new Image();
   logo.src = "src/assets/Logo(BlackAi).jpg";
 
@@ -358,10 +356,8 @@ const printResults = () => {
     const logoX = 20;
     const logoY = y - 8;
 
-    // Add logo on the left
     pdf.addImage(logo, "PNG", logoX, logoY, logoWidth, logoHeight);
 
-    // ====== Title (right side) ======
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(0, 51, 153);
     pdf.setFontSize(18);
@@ -375,7 +371,6 @@ const printResults = () => {
 
     y += 10;
 
-    // ====== Date (right side, below title) ======
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(12);
     pdf.setTextColor(0, 0, 0);
@@ -387,17 +382,14 @@ const printResults = () => {
     pdf.text(`Generated on: ${date}`, dateX, y);
     y += 10;
 
-    // ====== Divider line ======
     pdf.setDrawColor(100, 149, 237);
     pdf.line(20, y, 190, y);
     y += 10;
 
-    // ====== Model Info ======
     pdf.setFont("helvetica", "italic");
     pdf.text("Model: YOLO + EfficientNet Fusion (Top 3 Predictions)", 20, y);
     y += 12;
 
-    // ====== Image Section ======
     if (uploadedImage.value) {
       try {
         const img = new Image();
@@ -405,7 +397,7 @@ const printResults = () => {
         img.onload = () => {
           const imgWidth = 90;
           const imgHeight = 90;
-          const x = (210 - imgWidth) / 2; // center horizontally
+          const x = (210 - imgWidth) / 2;
           pdf.addImage(img, "PNG", x, y, imgWidth, imgHeight);
           y += imgHeight + 10;
           addResultsSection(pdf, y);
@@ -420,17 +412,14 @@ const printResults = () => {
     }
   };
 
-  // ====== Results Section ======
   function addResultsSection(pdf, yStart) {
     let y = yStart;
 
-    // ====== Results Title ======
     pdf.setFont("helvetica", "bold");
-    pdf.setTextColor(0, 51, 153); // dark blue
+    pdf.setTextColor(0, 51, 153);
     pdf.text("Top Predictions:", 20, y);
     y += 8;
 
-    // --- TOP 1 ---
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(0, 51, 153);
     pdf.text(`TOP 1: ${predictions.value.top1.fused.label}`, 25, y);
@@ -463,7 +452,6 @@ const printResults = () => {
     );
     y += 10;
 
-    // --- TOP 2 ---
     if (predictions.value.top2) {
       pdf.setFont("helvetica", "bold");
       pdf.setTextColor(0, 51, 153);
@@ -479,7 +467,6 @@ const printResults = () => {
       y += 10;
     }
 
-    // --- TOP 3 ---
     if (predictions.value.top3) {
       pdf.setFont("helvetica", "bold");
       pdf.setTextColor(0, 51, 153);
@@ -495,7 +482,6 @@ const printResults = () => {
       y += 10;
     }
 
-    // ====== Disclaimer ======
     pdf.setDrawColor(200, 200, 200);
     pdf.line(20, y, 190, y);
     y += 10;
@@ -511,18 +497,15 @@ const printResults = () => {
     pdf.save(`DermAI_Results_${Date.now()}.pdf`);
   }
 };
-
-
 </script>
 
+
 <template>
-  <!-- ========================= -->
-  <!--    DermAI Scan Page       -->
-  <!-- ========================= -->
+  <!-- DermAI Scan Page -->
   <div
     class="relative flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 overflow-hidden px-4 sm:px-6 py-10"
   >
-    <!-- 🔵 Background Blur Circles -->
+    <!-- Background Blur Circles -->
     <div
       class="absolute top-10 left-10 w-40 h-40 bg-blue-200/30 rounded-full blur-3xl"
     ></div>
@@ -530,7 +513,7 @@ const printResults = () => {
       class="absolute bottom-12 right-12 w-48 h-48 bg-blue-300/20 rounded-full blur-3xl"
     ></div>
 
-    <!-- 🔹 Floating Info Buttons -->
+    <!-- Floating Info Buttons -->
     <div class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info">
       <!-- How to Use -->
       <div class="relative group">
@@ -603,17 +586,16 @@ const printResults = () => {
       </div>
     </div>
 
-    <!-- ========================= -->
-    <!-- 🔹 Main Content -->
-    <!-- ========================= -->
+
+    <!-- Main Content -->
     <div class="w-full flex flex-col items-center pb-10 z-5 overflow-hidden">
       <div
         class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-stretch justify-center gap-8 transition duration-300"
         :class="{ 'blur-sm opacity-70': showCropper }"
       >
-        <!-- ========================= -->
-        <!-- 🧠 Scanner Card -->
-        <!-- ========================= -->
+
+        <!-- Scanner Card -->
+
         <transition name="fade-slide" appear>
           <div
             v-if="showCard"
@@ -796,9 +778,9 @@ const printResults = () => {
           </div>
         </transition>
 
-        <!-- ========================= -->
-        <!-- ⏳ Loading Section -->
-        <!-- ========================= -->
+ 
+        <!-- Loading Section -->
+
         <transition name="fade-slide" appear>
           <div
             v-if="isLoading"
@@ -809,9 +791,9 @@ const printResults = () => {
           </div>
         </transition>
 
-        <!-- ========================= -->
-        <!-- 📊 Results Section -->
-        <!-- ========================= -->
+
+        <!-- Results Section -->
+
 <transition name="fade-slide" appear>
   <div
     v-if="showResults && predictions"
@@ -937,9 +919,9 @@ const printResults = () => {
       </div>
     </div>
 
-    <!-- ========================= -->
-    <!-- ✂️ Crop Modal -->
-    <!-- ========================= -->
+
+    <!-- Crop Modal -->
+
     <transition name="scale-fade">
       <div
         v-if="showCropper"
