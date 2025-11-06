@@ -29,9 +29,7 @@ const cameraHint = ref("");
 const hintColor = ref("bg-gray-700");
 let hintInterval = null;
 
-// ================================
-// 🔹 Camera
-// ================================
+// Camera
 const startCamera = async () => {
   try {
     uploadedImage.value = null;
@@ -235,9 +233,8 @@ const cancelCrop = () => {
   if (fileInputRef.value) fileInputRef.value.value = "";
 };
 
-// ================================
+
 // Predict + Save
-// ================================
 const canPredict = computed(() => {
   return (isCameraOn.value || uploadedImage.value !== null) && !isLoading.value;
 });
@@ -975,19 +972,17 @@ const printResults = () => {
   </div>
 
     <!-- Modal -->
-  <div
+    <div
     v-if="selectedDisease"
     class="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4"
   >
-    <div
-      class="bg-white rounded-2xl max-w-3xl w-full shadow-lg overflow-y-auto max-h-[90vh] p-6 relative"
-    >
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-lg overflow-y-auto max-h-[90vh] p-6 relative">
       <div class="flex mt-6 absolute top-4 right-8">
         <button
-          class="bg-red-500 rounded-2xl text-lg px-4 text-white hover:bg-red-600 transition border-2 border-black opacity-80 hover:opacity-100"
+          class="bg-red-500 rounded-4xl font-bold text-lg px-4 text-white hover:bg-red-600 transition border-3 border-black opacity-80 hover:opacity-100"
           @click="closeDetails"
         >
-          Close
+          X
         </button>
       </div>
 
@@ -1003,31 +998,30 @@ const printResults = () => {
         {{ selectedDisease.name }}
       </h2>
 
-       <!-- Divider line -->
-  <div class="w-full h-1 bg-blue-500 mx-auto my-3 rounded-full"></div>
+      <div class="w-full h-1 bg-blue-500 mx-auto my-3 rounded-full"></div>
 
-<div class="space-y-5">
-       <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
-        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Description:</span>
-        {{ selectedDisease.description }}
-      </p>
-      <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
-        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Cause:</span>
-        {{ selectedDisease.cause }}
-      </p>
-      <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
-        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Symptoms:</span>
-        {{ selectedDisease.symptoms.join(', ') }}
-      </p>
-      <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
-        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">When to Seek Help:</span>
-        {{ selectedDisease.should_seek_professional }}
-      </p>
-      <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
-        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Reference</span>
-        {{ selectedDisease.references}}
-      </p>
-</div>
+      <div class="space-y-5">
+        <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Description:</span>
+          {{ selectedDisease.description }}
+        </p>
+        <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Cause:</span>
+          {{ selectedDisease.cause }}
+        </p>
+        <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Symptoms:</span>
+          {{ selectedDisease.symptoms.join(', ') }}
+        </p>
+        <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
+          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">When to Seek Help:</span>
+          {{ selectedDisease.should_seek_professional }}
+        </p>
+        <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md font-semibold italic">
+          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Reference:</span>
+          {{ selectedDisease.references }}
+        </p>
+      </div>
     </div>
   </div>
 </template>
@@ -1111,7 +1105,4 @@ const printResults = () => {
     border-color: white transparent transparent transparent;
   }
 }
-
-
-
 </style>
