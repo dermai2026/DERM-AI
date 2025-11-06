@@ -139,7 +139,7 @@ import BottomNav from '../components/Footer.vue'
         <div class="relative rounded-xl overflow-hidden shadow-lg transform transition duration-300 hover:scale-105 hover:-translate-y-2">
           <img src="/img/menju.png" alt="Image 4" class="object-cover w-full h-110 min-lg:h-90 md:h-60 max-sm:h-40" />
           <div class="absolute bottom-0 w-full bg-black/60 text-white text-center text-lg font-semibold py-2">
-            Earnest Vincent Lato
+            Ernest Vincent Lato
           </div>
         </div>
       </a>
