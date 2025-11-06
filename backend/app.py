@@ -87,6 +87,13 @@ CLASS_NAMES = [
 IMG_SIZE = (600, 600)
 
 # ================================
+# 🔹 Label formatting helper
+# ================================
+def format_label(label: str) -> str:
+    """Convert 'basal_cell_carcinoma' -> 'Basal Cell Carcinoma'"""
+    return label.replace("_", " ").title()
+
+# ================================
 # 🔹 Image preprocessing
 # ================================
 def enhance_image(image: Image.Image) -> Image.Image:
@@ -128,7 +135,7 @@ def effnet_infer(image: Image.Image) -> np.ndarray:
 def topk_from_probs(probs: np.ndarray, k: int = 3):
     k = min(k, len(CLASS_NAMES))
     idx = probs.argsort()[-k:][::-1]
-    return [{"label": CLASS_NAMES[i], "confidence": float(np.round(probs[i], 3))} for i in idx]
+    return [{"label": format_label(CLASS_NAMES[i]), "confidence": float(np.round(probs[i], 3))} for i in idx]
 
 # ================================
 # 🔹 FastAPI setup
@@ -173,6 +180,7 @@ async def predict(file: UploadFile = File(...)):
             if isinstance(yolo_model.names, dict)
             else str(cls_id)
         )
+        yolo_label = format_label(yolo_label)
 
         x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
         crop = img.crop((x1, y1, x2, y2))
@@ -205,7 +213,7 @@ async def predict(file: UploadFile = File(...)):
         yolo_weight = 1.0 - eff_weight
 
         final_conf = float(np.round(eff_weight * eff_conf + yolo_weight * yolo_conf, 3))
-        final_label = eff_label
+        final_label = format_label(eff_label)
 
         log.info(
             f"Fusion → effnet={eff_label}({eff_conf:.2f}) "
