@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { supabase } from "@/supabase";
+import BottomNav from '../components/Footer.vue'
 
 const images = ref([]);
 const loading = ref(true);
@@ -289,6 +290,7 @@ onMounted(fetchImages);
       </div>
     </transition>
   </div>
+<bottom-nav/>
 </template>
 
 <style scoped>

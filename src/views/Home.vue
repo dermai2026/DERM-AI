@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AOS from 'aos'
 import 'aos/dist/aos.css'
+import BottomNav from '../components/Footer.vue'
 
 const router = useRouter()
 const skinConditions = ref([])
@@ -38,8 +39,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <!-- For Lg and Md screen only -->
-  <div class="grid grid-cols-3 hidden md:grid border-b-10 border-b-blue-400">
+<!-- For Lg and Md screen only -->
+<div class="hidden md:block">
+  <div class="grid grid-cols-3 md:grid">
     <!-- Left column -->
     <div class="justify-center lg:mt-16 min-md:mt-17">
       <div class="flex justify-center xl:text-8xl lg:text-7xl md:text-5xl font-extrabold">
@@ -69,11 +71,19 @@ onMounted(async () => {
           class="bg-[#3F86F9] text-white px-4 py-3 md:py-1 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors flex items-center gap-2 xl:text-2xl lg:text-xl cursor-pointer"
         >
           Scan My Skin
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-               stroke-width="1.5" stroke="currentColor"
-               class="xl:size-12 lg:size-8 bg-blue-600 rounded-4xl p-2 md:size-8">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="xl:size-12 lg:size-8 bg-blue-600 rounded-4xl p-2 md:size-8"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
+            />
           </svg>
         </button>
       </div>
@@ -93,13 +103,20 @@ onMounted(async () => {
     </div>
   </div>
 
+  <div class="w-full h-3 bg-blue-500 mx-auto my-3 rounded-full mt-10"></div>
+</div>
+
   <!-- For small screens only -->
-  <div class="relative flex justify-center sm:hidden border-b-10 border-b-blue-400">
+<div class="block md:hidden">
+  <div class="relative flex justify-center sm:block">
     <img src="../assets/header.png" alt="Header" class="max-h-[85vh]" />
-    <div class="absolute bottom-[2vh] right-[5vw] bg-white/20 backdrop-blur-lg rounded-2xl px-3 py-1 z-30">
+
+    <div
+      class="absolute bottom-[2vh] right-[5vw] bg-white/20 backdrop-blur-lg rounded-2xl px-3 py-1 z-30"
+    >
       <div class="flex justify-center text-[7vw] font-extrabold">
         <p class="text-[#0E67F6]">Derm</p>
-        <p class="text-black">AI</p> 
+        <p class="text-black">AI</p>
       </div>
 
       <div class="text-right justify-end mt-1 font-bold text-[#0E67F6] text-[4vw]">
@@ -112,11 +129,19 @@ onMounted(async () => {
           class="flex justify-center items-center gap-2 bg-[#3F86F9] text-white font-semibold py-1 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors cursor-pointer w-[35vw]"
         >
           <span class="text-center text-[3vw]">Scan My Skin</span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-               stroke-width="1.5" stroke="currentColor"
-               class="bg-blue-600 rounded-4xl p-2 size-[8vw]">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="bg-blue-600 rounded-4xl p-2 size-[8vw]"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
+            />
           </svg>
         </button>
       </div>
@@ -129,8 +154,11 @@ onMounted(async () => {
     </div>
   </div>
 
+  <div class="w-full h-2 bg-blue-500 mx-auto my-3 rounded-full mt-10"></div>
+</div>
+
   <!-- Section Header -->
-  <div class="text-center justify-center align-middle mt-[7vh] mb-10 flex">
+  <div class="text-center justify-center align-middle mt-[5vh] mb-10 flex">
     <h1 class="xl:w-5xl lg:text-5xl lg:w-3xl md:w-lg md:text-2xl max-sm:text-xl max-sm:w-[90vw] min-xs:w-90 rounded-3xl font-bold bg-[#00296B] text-white p-4 backdrop-blur-sm">
       Skin Diseases
     </h1>
@@ -140,7 +168,7 @@ onMounted(async () => {
   <div class="flex justify-center px-4 mb-10 z-10">
     <div class="lg:max-w-7xl lg:w-full lg:text-lg md:text-sm md:w-2xl md:p-3 max-sm:text-sm max-sm:p-3 bg-transparent border-2 rounded-2xl p-8 text-justify">
       <p>
-        The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Scabies,
+        The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis,
         Basal Cell Carcinoma (BCC), and Vitiligo—conditions that are among the most
         common and clinically significant in dermatology. These represent a wide range
         of skin abnormalities, from infectious and inflammatory to pigmentary and
@@ -176,8 +204,10 @@ onMounted(async () => {
           {{ disease.name }}
         </h2>
 
-        <p class="text-gray-700 text-justify">
-          <span class="text-blue-800 text-lg font-semibold">Description:</span>
+          <div class="w-full h-1 bg-blue-500 mx-auto my-3 rounded-full"></div>
+
+        <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
+          <span class="text-blue-800 max-sm:text-md lg:text-xl2 md:text-lg font-bold">Description:</span>
           {{ disease.description }}
         </p>
       </div>
@@ -186,7 +216,7 @@ onMounted(async () => {
         class="border-t border-gray-200 px-5 py-3 flex justify-start rounded-b-2xl bg-gray-50"
       >
         <button
-          class="text-blue-600 font-semibold hover:underline"
+          class="text-blue-600 font-semibold hover:underline cursor-pointer"
           @click="openDetails(disease)"
         >
           Show more
@@ -205,10 +235,10 @@ onMounted(async () => {
     >
       <div class="flex mt-6 absolute top-4 right-8">
         <button
-          class="bg-red-500 rounded-2xl text-lg px-4 text-white hover:bg-red-600 transition border-2 border-black opacity-80 hover:opacity-100"
+          class="bg-red-500 rounded-4xl font-bold text-lg px-4 text-white hover:bg-red-600 transition border-3 border-black opacity-80 hover:opacity-100"
           @click="closeDetails"
         >
-          Close
+          X
         </button>
       </div>
 
@@ -224,22 +254,33 @@ onMounted(async () => {
         {{ selectedDisease.name }}
       </h2>
 
-      <p class="text-gray-700 mb-3 text-justify">
-        <span class="text-blue-800 text-lg font-semibold">Description:</span>
+       <!-- Divider line -->
+  <div class="w-full h-1 bg-blue-500 mx-auto my-3 rounded-full"></div>
+
+<div class="space-y-5">
+       <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Description:</span>
         {{ selectedDisease.description }}
       </p>
-      <p class="text-gray-700 mb-3 text-justify">
-        <span class="text-blue-800 text-lg font-semibold">Cause:</span>
+      <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Cause:</span>
         {{ selectedDisease.cause }}
       </p>
-      <p class="text-gray-700 mb-3 text-justify">
-        <span class="text-blue-800 text-lg font-semibold">Symptoms:</span>
+      <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Symptoms:</span>
         {{ selectedDisease.symptoms.join(', ') }}
       </p>
-      <p class="text-gray-700 text-justify">
-        <span class="text-blue-800 text-lg font-semibold">When to Seek Help:</span>
+      <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">When to Seek Help:</span>
         {{ selectedDisease.should_seek_professional }}
       </p>
+      <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
+        <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Reference</span>
+        {{ selectedDisease.references}}
+      </p>
+</div>
     </div>
   </div>
+
+<bottom-nav/>
 </template>
