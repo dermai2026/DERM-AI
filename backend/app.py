@@ -1,4 +1,4 @@
-# app.py — YOLO + EfficientNet API with robust model loading (TFLite → Keras(patched) → SavedModel)
+# app.py — YOLO + EfficientNet API optimized for Render deployment
 from fastapi import FastAPI, File, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -236,13 +236,45 @@ def topk_from_probs(probs: np.ndarray, k: int = 3) -> List[Dict[str, Any]]:
 # =====================================
 app = FastAPI(title="Skin Disease Detection API (YOLO + EfficientNet)")
 
+# ⚠️ IMPORTANT: Update CORS origins for production
+# Replace with your actual Vercel frontend URL
+ALLOWED_ORIGINS = [
+    "http://localhost:5173",          # Local development
+    "http://localhost:3000",          # Alternative local port
+    "derm-lzqzjhuz5-ernests-projects-68bbd7e6.vercel.app",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# =====================================
+# 🔹 Health Check Endpoint (for UptimeRobot)
+# =====================================
+@app.get("/")
+async def root():
+    """Root endpoint - shows API is running"""
+    return {
+        "status": "online",
+        "message": "Skin Disease Detection API",
+        "version": "1.0.0"
+    }
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for monitoring services"""
+    return {
+        "status": "healthy",
+        "models_loaded": {
+            "yolo": yolo_model is not None,
+            "efficientnet": effnet is not None
+        },
+        "timestamp": time.time()
+    }
 
 # =====================================
 # 🔹 Prediction Endpoint
@@ -347,7 +379,11 @@ async def predict(file: UploadFile = File(...)):
             pass
 
 # =====================================
-# 🔹 Run server (local)
+# 🔹 Run server
 # =====================================
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8000, reload=True)
+    # Get port from environment variable (Render will set this)
+    port = int(os.environ.get("PORT", 8000))
+    
+    # Bind to 0.0.0.0 for production (required by Render)
+    uvicorn.run(app, host="0.0.0.0", port=port)
