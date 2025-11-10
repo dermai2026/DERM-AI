@@ -53,7 +53,8 @@ YOLO_PATHS = [
 ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:3000",
-    "https://your-frontend-domain.com",
+    "https://dermai-woad.vercel.app",
+    "https://derm-ai-hosting.onrender.com",
 ]
 
 # Utility: find first existing file in list
