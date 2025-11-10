@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 import shutil
-import io
 import time
 import logging
 from typing import Tuple, List, Dict, Any, Optional
@@ -55,7 +54,6 @@ ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:3000",
     "https://dermai-woad.vercel.app",
-    "https://derm-ai-hosting.onrender.com",
 ]
 
 # Utility: find first existing file in list
@@ -97,11 +95,13 @@ def _input_hw_from_tflite(interpreter) -> Tuple[int, int]:
 
 # Load EfficientNet model (TFLite preferred, then keras, then savedmodel)
 def load_effnet() -> EffnetWrapper:
-    tflite_path = _first_existing(EFFNET_TFLITE_CANDIDATES)
-    if not tflite_path:
-        raise FileNotFoundError("No EfficientNet TFLite model found.")
-    log.info(f"Loaded EfficientNet TFLite: {tflite_path.name}")
-    return EffnetWrapper(tflite_path)
+    for tflite_path in EFFNET_TFLITE_CANDIDATES:
+        if tflite_path.exists():
+            interpreter = tf.lite.Interpreter(model_path=str(tflite_path))
+            interpreter.allocate_tensors()
+            h, w = _input_hw_from_tflite(interpreter)
+            log.info(f"Loaded EfficientNet TFLite: {tflite_path.name} with input size {h}x{w}")
+            return EffnetWrapper(tflite_interpreter=interpreter, input_size=(h, w))
 
     for keras_path in EFFNET_KERAS_CANDIDATES:
         if keras_path.exists():
@@ -130,21 +130,32 @@ def load_effnet() -> EffnetWrapper:
     raise FileNotFoundError("No EfficientNet model found.")
 
 # Lazy load models with caching
-# --- Lazy load EffNet ---
 from functools import lru_cache
 @lru_cache(maxsize=1)
 def get_models():
-    # from ultralytics import YOLO # REMOVE: No longer needed
-    # yolo_ckpt = _first_existing(YOLO_PATHS) # REMOVE: No longer needed
-    # if yolo_ckpt: # REMOVE: No longer needed
-    #     yolo_model = YOLO(str(yolo_ckpt)) # REMOVE: No longer needed
-    #     log.info(f"Loaded YOLO model: {yolo_ckpt.name}") # REMOVE: No longer needed
-    # else: # REMOVE: No longer needed
-    #     yolo_model = YOLO("yolov8n.pt") # REMOVE: No longer needed
-    #     log.info("Loaded fallback YOLOv8n model") # REMOVE: No longer needed
-    effnet = load_effnet()
-    # return yolo_model, effnet # REMOVE: Return only effnet
-    return effnet
+    from ultralytics import YOLO
+    yolo_model = None
+    effnet = None
+
+    try:
+        yolo_ckpt = _first_existing(YOLO_PATHS)
+        if yolo_ckpt:
+            yolo_model = YOLO(str(yolo_ckpt))
+            log.info(f"Loaded YOLO model: {yolo_ckpt.name}")
+        else:
+            raise FileNotFoundError("No YOLO checkpoint found.")
+    except Exception as e:
+        log.warning(f"Failed to load YOLO checkpoint: {e}, falling back to yolov8n.pt")
+        yolo_model = YOLO("yolov8n.pt")
+        log.info("Loaded fallback YOLOv8n model")
+
+    try:
+        effnet = load_effnet()
+    except Exception as e:
+        log.warning(f"Failed to load EfficientNet; continuing with YOLO only: {e}")
+        effnet = None
+
+    return yolo_model, effnet
 
 # Preprocessing and enhancement utils
 RAW_CLASS_NAMES = [
@@ -208,16 +219,11 @@ app = FastAPI(title="Skin Disease Detection API")
 # CORS Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://dermai-woad.vercel.app",
-        "http://localhost:3000",
-        "http://localhost:5173"
-    ],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 @app.get("/")
 async def root():
@@ -231,48 +237,101 @@ async def health_check():
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
+    img_path = UPLOAD_DIR / file.filename
     try:
-        img_bytes = await file.read()
-        # The full image is now the input for EffNet
-        img = Image.open(io.BytesIO(img_bytes)).convert("RGB") 
-        # yolo_model, effnet = get_models() # REMOVE: Get only effnet
-        effnet = get_models()
-        t_start = time.time()
+        with open(img_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        img = Image.open(img_path).convert("RGB")
 
-        # REMOVE: YOLO detection logic
-        # results = yolo_model.predict(source=np.array(img), save=False, conf=0.25, iou=0.55, imgsz=320)
-        # if not results or len(results[0].boxes) == 0:
-        #     return JSONResponse(content={"error": "No skin region detected"})
-        # ... and all subsequent YOLO/cropping/fusion logic
+        yolo_model, effnet = get_models()
 
-        # Use the full, enhanced image for EffNet (the "crop" variable is no longer needed)
-        enhanced_img = enhance_image(img) 
+        t_start_total = time.time()
 
-        # EfficientNet TFLite inference
-        probs = effnet_infer(enhanced_img, effnet)
-        effnet_top3 = topk_from_probs(probs, k=3)
-        eff_label = effnet_top3[0]["label"]
-        eff_conf = effnet_top3[0]["confidence"]
+        # YOLO detection
+        t0 = time.time()
+        results = yolo_model.predict(source=str(img_path), save=False, conf=0.25, iou=0.55, imgsz=640)
+        yolo_time = time.time() - t0
 
-        # The final result is simply the EffNet result
-        final_label = eff_label
-        final_conf = eff_conf 
+        if not results or len(results[0].boxes) == 0:
+            return JSONResponse(content={"error": "No skin region detected"})
 
-        total_time = time.time() - t_start
-        return JSONResponse({
+        r = results[0]
+        best_idx = int(r.boxes.conf.argmax())
+        box = r.boxes[best_idx]
+        cls_id = int(box.cls[0])
+        yolo_conf = float(box.conf[0])
+        yolo_label_raw = yolo_model.names.get(cls_id, str(cls_id)) if isinstance(yolo_model.names, dict) else str(cls_id)
+        yolo_label = yolo_label_raw.replace("_", " ").title()
+
+        x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
+        crop = img.crop((x1, y1, x2, y2))
+        crop = enhance_image(crop)
+
+        effnet_time = 0.0
+        if effnet is not None:
+            t1 = time.time()
+            probs = effnet_infer(crop, effnet)
+            effnet_time = time.time() - t1
+
+            eps = 1e-9
+            entropy = -np.sum(probs * np.log(probs + eps))
+            entropy_norm = np.clip(1 - entropy / np.log(len(CLASS_NAMES)), 0.0, 1.0)
+            effnet_top3 = topk_from_probs(probs, k=3)
+
+            if entropy_norm < 0.25:
+                weighted = np.zeros_like(probs)
+                weights = np.array([1.0, 0.7, 0.5])
+                idx = probs.argsort()[-3:][::-1]
+                for w, i in zip(weights, idx):
+                    weighted[i] += probs[i] * w
+                probs = weighted / weighted.sum()
+                effnet_top3 = topk_from_probs(probs, k=3)
+                log.info("Entropy high — applied top-3 weighted fallback")
+
+            eff_label = effnet_top3[0]["label"]
+            eff_conf = effnet_top3[0]["confidence"]
+
+            eff_weight = 0.75 + 0.15 * entropy_norm
+            yolo_weight = 1.0 - eff_weight
+            final_conf = float(np.round(eff_weight * eff_conf + yolo_weight * yolo_conf, 3))
+            final_label = eff_label
+
+            top2 = effnet_top3[1] if len(effnet_top3) > 1 else None
+            top3 = effnet_top3[2] if len(effnet_top3) > 2 else None
+            effnet_section = effnet_top3[0]
+        else:
+            final_label = yolo_label
+            final_conf = float(np.round(yolo_conf, 3))
+            top2 = None
+            top3 = None
+            effnet_section = None
+            log.warning("EfficientNet model not loaded; returning YOLO-only results")
+
+        total_time = time.time() - t_start_total
+
+        log.info(f"Fusion result: {final_label}({final_conf:.2f}) | YOLO time: {yolo_time:.3f}s, Effnet time: {effnet_time:.3f}s, Total: {total_time:.3f}s")
+
+        return JSONResponse(content={
             "top1": {
-                # "yolo": {"label": yolo_label, "confidence": round(yolo_conf, 3)}, # REMOVE
-                "effnet": effnet_top3[0],
-                "fused": {"label": final_label, "confidence": final_conf}, # 'fused' now just represents the EffNet result
+                "yolo": {"label": yolo_label, "confidence": round(yolo_conf, 3)},
+                "effnet": effnet_section,
+                "fused": {"label": final_label, "confidence": final_conf},
             },
-            "top2": effnet_top3[1] if len(effnet_top3) > 1 else None,
-            "top3": effnet_top3[2] if len(effnet_top3) > 2 else None,
-            "timing": {"total_seconds": round(total_time, 3)}
+            "top2": top2,
+            "top3": top3,
+            "timing": {"yolo_seconds": round(yolo_time, 3), "effnet_seconds": round(effnet_time, 3), "total_seconds": round(total_time, 3)},
         })
 
     except Exception as e:
         log.exception("Prediction error")
         return JSONResponse(status_code=500, content={"error": str(e)})
+
+    finally:
+        try:
+            if img_path.exists():
+                os.remove(img_path)
+        except Exception:
+            pass
 
 if __name__ == "__main__":
     import uvicorn
