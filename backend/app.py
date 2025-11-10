@@ -216,6 +216,7 @@ ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:3000",
     "derm-lzqzjhuz5-ernests-projects-68bbd7e6.vercel.app",
+    "https://derm-ai-frontend.vercel.app"
 ]
 
 app.add_middleware(
