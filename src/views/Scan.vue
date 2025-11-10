@@ -241,7 +241,6 @@ const canPredict = computed(() => {
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-
 const sendToBackend = async () => {
   let fileToSend = selectedFile.value;
   if (isCameraOn.value) {
@@ -254,12 +253,12 @@ const sendToBackend = async () => {
   formData.append("file", fileToSend);
 
   try {
-    isLoading.value = true;
-    showResults.value = false;
-    const res = await axios.post(`${API_BASE_URL}/predict`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-    predictions.value = res.data;
+    isLoading.value = true; 
+    showResults.value = false; 
+    const res = await axios.post(`${API_BASE_URL}/predict`, formData,
+    { 
+      headers: { "Content-Type": "multipart/form-data" }, 
+    }); predictions.value = res.data;
 
     setTimeout(() => {
       isLoading.value = false;
