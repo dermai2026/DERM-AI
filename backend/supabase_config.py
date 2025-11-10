@@ -1,10 +1,11 @@
 import os
 import logging
+from typing import Optional, Dict
 from supabase import create_client, Client
 
 log = logging.getLogger("skin-ai")
 
-# 1. Get credentials from environment variables (MANDATORY for security)
+# 1. Get credentials from environment variables
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 
@@ -26,8 +27,8 @@ def get_supabase_client() -> Optional[Client]:
 def log_prediction_result(
     user_id: str, 
     image_url: str, 
-    results: dict, 
-    timing: dict
+    results: Dict, 
+    timing: Dict
 ) -> None:
     """Inserts a prediction result into a Supabase table (e.g., 'predictions')."""
     client = get_supabase_client()
@@ -41,17 +42,16 @@ def log_prediction_result(
             "image_url": image_url,
             "final_label": results.get("top1", {}).get("fused", {}).get("label"),
             "final_confidence": results.get("top1", {}).get("fused", {}).get("confidence"),
-            "full_results": results, # Store the full JSON output
+            "full_results": results,
             "timing_seconds": timing.get("total_seconds")
         }
-        # Assuming you have a table named 'predictions' in Supabase
+
         response = client.table("predictions").insert(data).execute()
-        
-        # Check for insertion errors
-        if response.get("error"):
-            log.error(f"Supabase insert error: {response['error']}")
+
+        if hasattr(response, "error") and response.error:
+            log.error(f"Supabase insert error: {response.error}")
         else:
             log.info(f"Prediction result logged to Supabase for user: {user_id}")
-            
+
     except Exception as e:
         log.error(f"Error logging prediction to Supabase: {e}")
