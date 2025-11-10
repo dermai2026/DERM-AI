@@ -11,6 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, ImageEnhance, ImageOps, ImageFile
 import numpy as np
 
+from supabase_config import log_prediction_result 
+
 # Set matplotlib cache to tmp to avoid IO issues
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/.cache/matplotlib")
 
@@ -45,6 +47,7 @@ ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://localhost:3000",
     "https://dermai-woad.vercel.app",
+    "https://dermai-api-1026496564603.asia-southeast1.run.app"
 ]
 
 # Utility: find first existing file in list
@@ -360,5 +363,6 @@ async def predict(file: UploadFile = File(...)):
 
 if __name__ == "__main__":
     import uvicorn
-    port = int(os.environ.get("PORT", 8000))
+    # Cloud Run provides PORT environment variable
+    port = int(os.environ.get("PORT", 8080))  # Changed from 8000 to 8080
     uvicorn.run(app, host="0.0.0.0", port=port)
