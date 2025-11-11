@@ -4,7 +4,8 @@ import Cropper from "cropperjs";
 import "cropperjs/dist/cropper.min.css";
 import axios from "axios";
 import { supabase } from "@/supabase";
-import jsPDF from "jspdf";
+import { jsPDF } from "jspdf";
+import logoSrc from "@/assets/Logo(BlackAi).jpg";
 
 const showCard = ref(false);
 const showResults = ref(false);
@@ -347,15 +348,18 @@ const printResults = () => {
   let y = 20;
 
   const logo = new Image();
-  logo.src = "src/assets/Logo(BlackAi).jpg";
-
+  logo.src = logoSrc;
+  logo.onerror = () => {
+    console.error("Logo failed to load, continuing without it.");
+    addResultsSection(pdf, y + 10);
+  
   logo.onload = () => {
     const logoWidth = 55;
     const logoHeight = 25;
     const logoX = 20;
     const logoY = y - 8;
 
-    pdf.addImage(logo, "PNG", logoX, logoY, logoWidth, logoHeight);
+    pdf.addImage(logo, "JPEG", logoX, logoY, logoWidth, logoHeight);
 
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(0, 51, 153);
