@@ -5,6 +5,7 @@ import "cropperjs/dist/cropper.min.css";
 import axios from "axios";
 import { supabase } from "@/supabase";
 import { jsPDF } from "jspdf";
+import { watch } from 'vue'
 import logoSrc from "@/assets/Logo(BlackAi).jpg";
 
 const showCard = ref(false);
