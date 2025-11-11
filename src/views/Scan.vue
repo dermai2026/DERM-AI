@@ -34,11 +34,6 @@ const loadingProgress = ref(0);
 const errorMessage = ref('');
 const showError = ref(false);
 
-// NEW: Session history
-const sessionHistory = ref([]);
-const showHistory = ref(false);
-
-
 // Floating camera guidance modal message
 const cameraHint = ref("");
 const hintColor = ref("bg-gray-700");
@@ -137,55 +132,6 @@ const handleClickOutside = (event) => {
     Object.keys(tooltipStates.value).forEach(key => {
       tooltipStates.value[key] = false;
     });
-  }
-};
-
-// NEW: Load session history
-const loadSessionHistory = () => {
-  const stored = localStorage.getItem('dermAI_session_history');
-  if (stored) {
-    try {
-      sessionHistory.value = JSON.parse(stored);
-    } catch (e) {
-      console.error('Error loading history:', e);
-      sessionHistory.value = [];
-    }
-  }
-};
-
-// NEW: Save to session history
-const saveToHistory = (imageUrl, prediction) => {
-  const historyItem = {
-    id: Date.now(),
-    timestamp: new Date().toISOString(),
-    imageUrl,
-    prediction,
-  };
-  
-  sessionHistory.value.unshift(historyItem);
-  
-  // Keep only last 10
-  if (sessionHistory.value.length > 10) {
-    sessionHistory.value = sessionHistory.value.slice(0, 10);
-  }
-  
-  localStorage.setItem('dermAI_session_history', JSON.stringify(sessionHistory.value));
-};
-
-// NEW: Load history item
-const loadHistoryItem = (item) => {
-  uploadedImage.value = item.imageUrl;
-  predictions.value = item.prediction;
-  showResults.value = true;
-  isCameraOn.value = false;
-  stopCamera();
-};
-
-// NEW: Clear history
-const clearHistory = () => {
-  if (confirm('Clear all scan history?')) {
-    sessionHistory.value = [];
-    localStorage.removeItem('dermAI_session_history');
   }
 };
 
@@ -496,8 +442,6 @@ const sendToBackend = async () => {
       showResults.value = true;
       loadingProgress.value = 100;
       
-      // NEW: Save to history
-      saveToHistory(uploadedImage.value, predictions.value);
     }, 1000);
 
     const {
@@ -595,8 +539,6 @@ onMounted(() => {
   window.addEventListener('resize', handleResize);
 
   
-  // NEW: Load session history
-  loadSessionHistory();
 
   checkFlashAvailability();
 
@@ -893,12 +835,12 @@ const printResults = () => {
 <template>
   <!-- Terms & Conditions Overlay -->
   <transition name="fade">
-    <div v-if="showPrivacyNotice" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
-      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 w-[90%] max-w-md">
-        <h2 class="text-2xl font-bold text-center mb-4 text-blue-700 dark:text-blue-400">
-          Terms & Conditions
-        </h2>
-        <div class="text-gray-600 dark:text-gray-300 mb-6">
+      <div v-if="showPrivacyNotice" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 w-[90%] max-w-md border border-gray-200 dark:border-gray-700">
+          <h2 class="text-2xl font-bold text-center mb-4 text-blue-700 dark:text-blue-400">
+            Terms & Conditions
+          </h2>
+          <div class="text-gray-600 dark:text-gray-300 mb-6">
           <p class="mb-4">
             By using Derm-AI, you acknowledge that this application is for educational and awareness purposes only.
             It is not a replacement for professional medical diagnosis or treatment.
@@ -910,13 +852,13 @@ const printResults = () => {
         <div class="flex justify-end space-x-4">
           <button
             @click="onDeclined"
-            class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+            class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
           >
             Decline
           </button>
           <button
             @click="onAccepted"
-            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
           >
             Accept
           </button>
@@ -952,7 +894,7 @@ const printResults = () => {
       </div>
     </transition>
 
-    <div class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info">
+    <div class="fixed z-[99999] md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info">
       <!-- How to Use -->
       <div class="relative group">
         <button
@@ -1050,8 +992,10 @@ const printResults = () => {
         <transition name="fade-slide" appear>
           <div
             v-if="showCard"
-            class="relative shrink-0 w-full sm:w-[480px] bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-blue-100/50 dark:border-gray-700 p-6 sm:p-8 flex flex-col items-center justify-between space-y-6 hover:scale-[1.01] hover:shadow-2xl transition-all duration-300"
-          >
+            class="relative shrink-0 w-full sm:w-[480px] bg-white dark:bg-gray-800
+              rounded-2xl shadow-xl border border-blue-100 dark:border-gray-700
+              p-6 sm:p-8 flex flex-col items-center space-y-6 transition"
+            >
             <!-- Logo -->
             <div class="flex items-center space-x-1 mb-0.5">
               <span
@@ -1158,7 +1102,9 @@ const printResults = () => {
 
             <!-- Camera or Image Preview -->
             <div
-              class="relative w-full h-[220px] sm:h-[240px] border-2 border-dashed border-blue-200 dark:border-gray-600 rounded-2xl bg-blue-50 dark:bg-gray-700 flex items-center justify-center overflow-hidden shadow-inner mt-4"
+              class="relative w-full h-[220px] border-2 border-dashed border-blue-200
+              dark:border-gray-600 rounded-2xl bg-blue-50 dark:bg-gray-700
+              flex items-center justify-center overflow-hidden shadow-inner mt-4"
             >
               <video
                 v-show="isCameraOn"
@@ -1239,31 +1185,6 @@ const printResults = () => {
               </svg>
               <span>Predict Image</span>
             </button>
-              
-              <transition name="slide-down">
-                <div v-show="showHistory" class="mt-3 space-y-2 max-h-64 overflow-y-auto">
-                  <div v-for="item in sessionHistory" :key="item.id" 
-                       @click="loadHistoryItem(item)"
-                       class="flex items-center space-x-3 p-2 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer transition">
-                    <img :src="item.imageUrl" class="w-12 h-12 rounded object-cover" />
-                    <div class="flex-1 min-w-0">
-                      <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
-                        {{ item.prediction.top1.fused.label }}
-                      </p>
-                      <p class="text-xs text-gray-500 dark:text-gray-400">
-                        {{ new Date(item.timestamp).toLocaleString() }}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <button 
-                    @click.stop="clearHistory"
-                    class="w-full text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium py-2"
-                  >
-                    Clear History
-                  </button>
-                </div>
-              </transition>
             </div>
         </transition>
 
@@ -1320,7 +1241,7 @@ const printResults = () => {
               >
                 <div>
                   <div class="text-lg font-bold text-blue-800 dark:text-blue-300 mb-2">TOP 1</div>
-                  <div class="text-sm text-blue-700 dark:text-blue-400 font-bold mb-3">
+                  <div class="text-sm text-gray-700 dark:text-gray-300 mb-2">
                     <strong>Fused:</strong> {{ predictions.top1.fused.label }}
                   </div>
                   
@@ -1436,9 +1357,7 @@ const printResults = () => {
             </div>
 
             <!-- Disclaimer -->
-            <div
-              class="text-xs border border-blue-100 dark:border-gray-700 bg-blue-50 dark:bg-gray-700 rounded-xl px-3 py-2 text-gray-700 dark:text-gray-300"
-            >
+            <div class="text-xs border border-blue-100 dark:border-gray-700 bg-blue-50 dark:bg-gray-700 rounded-xl px-3 py-2 text-gray-700 dark:text-gray-300">
               <span class="font-semibold text-red-600 dark:text-red-400">DISCLAIMER:</span>
               Derm-AI assists in identifying possible skin conditions but is not a
               substitute for professional medical advice.
@@ -1451,13 +1370,8 @@ const printResults = () => {
 
     <!-- Crop Modal -->
     <transition name="scale-fade">
-      <div
-        v-if="showCropper"
-        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3"
-      >
-        <div
-          class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-blue-100 dark:border-gray-700 w-full max-w-[600px] max-h-[80vh] flex flex-col items-center p-6 sm:p-8 space-y-5"
-        >
+      <div v-if="showCropper" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3">
+        <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-blue-100 dark:border-gray-700 p-6">
           <div class="w-full flex justify-between items-center">
             <h2 class="font-extrabold text-lg sm:text-xl text-blue-700 dark:text-blue-400">
               Crop Your Image
@@ -1503,11 +1417,8 @@ const printResults = () => {
   </div>
 
   <!-- Modal -->
-  <div
-    v-if="selectedDisease"
-    class="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4"
-  >
-    <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-3xl w-full shadow-lg overflow-y-auto max-h-[90vh] p-6 relative">
+  <div class="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
       <div class="flex mt-6 absolute top-4 right-8">
         <button
           class="bg-red-500 rounded-4xl font-bold text-lg px-4 text-white hover:bg-red-600 transition border-3 border-black opacity-80 hover:opacity-100"
@@ -1643,6 +1554,8 @@ const printResults = () => {
     right: 20px !important;
     flex-direction: row !important;
     gap: 12px !important;
+    pointer-events: none;
+    z-index: 99999 !important;
   }
   
   .floating-info .group > div {
@@ -1656,6 +1569,9 @@ const printResults = () => {
     bottom: -8px;
     right: 24px;
     border-color: white transparent transparent transparent;
+  }
+  .floating-info button {
+  pointer-events: auto;
   }
 }
 

@@ -2,7 +2,9 @@
 import { ref, onMounted, onUnmounted, computed } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { supabase } from "@/supabase"
+import { useDarkMode } from '@/composables/useDarkMode';
 
+const { isDarkMode, toggleDarkMode } = useDarkMode();
 const isOpen = ref(false)
 const newNav = ref(false)
 const route = useRoute()
@@ -62,50 +64,55 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- For md to 2xl screen -->
+  <!-- ✅ Desktop Navbar -->
   <div
     class="bg-[#00296B] sticky top-0 px-5 flex items-center max-sm:hidden z-50"
-  v-if="!newNav"
+    v-if="!newNav"
   >
     <img src="../assets/Logo_4png-removebg-preview.png" alt="DermAI" class="logo" />
 
-    <!-- ✅ Container for nav links and logout -->
     <div class="flex items-center space-x-8 ml-auto text-base p-3 sm:space-x-5 sm:text-sm">
-      <RouterLink
-        v-for="link in navLinks"
-        :key="link.name"
-        :to="link.href"
-        class="flex items-center px-3 py-1 text-white hover:text-gray-400 underline-offset-4 hover:underline transition-colors font-sans font-medium leading-normal"
+
+      <!-- existing nav links here -->
+
+      <!-- ✅ Dark Mode Toggle Button -->
+      <button
+        @click="toggleDarkMode"
+        class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center hover:scale-110 transition-all duration-300"
+        title="Toggle Dark Mode"
       >
-        {{ link.name }}
-      </RouterLink>
+        <!-- Sun icon (light mode) -->
+        <svg
+          v-if="!isDarkMode"
+          class="h-5 w-5 text-yellow-500"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+          />
+        </svg>
 
-      <!-- ✅ Only show Register/Login if allowed -->
-      <template v-if="showAuthLinks">
-        <RouterLink
-         
-          to="/register"
-          class="flex items-center px-3 py-1 text-white hover:text-gray-400 underline-offset-4 hover:underline transition-colors font-sans font-medium leading-normal"
+        <!-- Moon icon (dark mode) -->
+        <svg
+          v-else
+          class="h-5 w-5 text-blue-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
         >
-          Register
-        </RouterLink>
-        <RouterLink
-          to="/login"
-          class="flex items-center px-3 py-1 text-white hover:text-gray-400 underline-offset-4 hover:underline transition-colors font-sans font-medium leading-normal"
-        >
-          Login
-        </RouterLink>
-      </template>
-
-      <!-- ✅ Show logout if logged in -->
-      <template v-else-if="user">
-        <button
-          @click="showLogoutModal = true"
-          class="flex items-center px-3 py-1 rounded-md bg-white text-red-500 font-medium leading-normal transition hover:bg-red-500 hover:text-white"
-        >
-          Logout
-        </button>
-      </template>
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+          />
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -115,6 +122,22 @@ onUnmounted(() => {
     class="fixed top-0 left-0 w-full bg-[#00296B] z-50 flex justify-between items-center px-5 sm:hidden"
   >
     <img src="../assets/Logo_4png-removebg-preview.png" alt="DermAI" class="h-20" />
+    <!-- Inside small-screen nav before closing </nav> -->
+    <button
+      @click="toggleDarkMode"
+      class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center hover:scale-110 transition-all duration-300 mx-auto"
+      title="Toggle Dark Mode"
+    >
+      <svg v-if="!isDarkMode" class="h-5 w-5 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+
+      <svg v-else class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+      </svg>
+    </button>
     <button
       @click="toggleMenu"
       class="text-white text-3xl focus:outline-none"

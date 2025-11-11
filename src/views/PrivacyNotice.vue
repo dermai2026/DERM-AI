@@ -1,147 +1,140 @@
 <template>
   <div
     v-if="show"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+    class="fixed inset-0 z-50 flex items-center justify-center
+           bg-black/50 backdrop-blur-sm"
     role="dialog"
     aria-modal="true"
     aria-labelledby="terms-title"
   >
     <div
-      class="relative w-[95%] max-w-3xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl shadow-2xl border border-gray-700 animate-fadeIn"
+      class="relative w-[95%] max-w-3xl
+             rounded-2xl shadow-2xl border
+             animate-fadeIn
+             bg-white border-gray-200
+             text-gray-800
+             dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-900
+             dark:border-gray-700 dark:text-gray-200"
     >
       <!-- Header -->
-      <div class="px-8 py-6 border-b border-gray-700 text-center">
+      <div class="px-8 py-6 border-b border-gray-300 dark:border-gray-700 text-center">
         <h2
           id="terms-title"
-          class="text-2xl font-extrabold text-white tracking-wide drop-shadow-md"
+          class="text-2xl font-extrabold tracking-wide
+                 text-gray-900 dark:text-white"
         >
           Terms & Conditions
         </h2>
-        <p class="text-gray-400 text-sm mt-1">
+        <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">
           DERM-AI: Real-Time Skin Disease Detection
         </p>
       </div>
 
       <!-- Body -->
       <div
-        class="p-8 max-h-[350px] overflow-y-auto space-y-6 text-gray-200 text-sm leading-relaxed custom-scroll text-justify"
+        class="p-8 max-h-[350px] overflow-y-auto space-y-6 text-sm leading-relaxed custom-scroll
+               text-gray-700 dark:text-gray-200 text-justify"
       >
         <!-- Section 1 -->
         <div>
-          <h3 class="text-lg font-semibold text-white mb-2">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             1. Purpose of DERM-AI
           </h3>
           <p>
             DERM-AI is an
-            <span class="font-medium text-gray-100">
+            <span class="font-medium text-gray-900 dark:text-gray-100">
               AI-powered diagnostic assistance tool
             </span>
-            created to provide preliminary insights on common dermatological
-            conditions including acne, eczema, psoriasis, vitiligo, atopic dermatitis,
-            moles, and normal/unknown skin. It is intended strictly for
-            <span class="font-medium text-gray-100">
-              educational and informational purposes
-            </span>
-            and
-            <span class="text-red-400 font-semibold">
-              does not constitute professional medical advice, diagnosis, or treatment
+            … 
+            <span class="text-red-600 dark:text-red-400 font-semibold">
+              does not constitute professional medical advice
             </span>.
           </p>
         </div>
 
         <!-- Section 2 -->
         <div>
-          <h3 class="text-lg font-semibold text-white mb-2">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             2. Medical Disclaimer
           </h3>
           <ul class="list-disc pl-5 space-y-1">
-            <li>Only licensed dermatologists or healthcare providers may provide official medical advice.</li>
-            <li>The platform shall not be relied upon as a substitute for professional consultation.</li>
-            <li>In cases of emergency, the user must immediately contact emergency services or a licensed physician.</li>
+            <li>Only licensed dermatologists may provide medical advice.</li>
+            <li>The platform is not a substitute for consultation.</li>
+            <li>In emergencies, contact a physician immediately.</li>
           </ul>
         </div>
 
         <!-- Section 3 -->
         <div>
-          <h3 class="text-lg font-semibold text-white mb-2">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             3. Accuracy & Limitations
           </h3>
           <ul class="list-disc pl-5 space-y-1">
-            <li>DERM-AI results are probabilistic and not guaranteed to be fully accurate.</li>
-            <li>Environmental factors such as image quality, lighting, and device specifications may affect the output.</li>
-            <li>The possibility of false positives and false negatives is inherent in AI-based analysis.</li>
+            <li>AI results are probabilistic, not guaranteed.</li>
+            <li>Lighting and image quality affect output.</li>
+            <li>False positives/negatives are possible.</li>
           </ul>
         </div>
 
         <!-- Section 4 -->
         <div>
-          <h3 class="text-lg font-semibold text-white mb-2">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             4. User Responsibilities
           </h3>
           <ul class="list-disc pl-5 space-y-1">
-            <li>Users must be at least 18 years of age, or otherwise have verifiable parental or guardian consent.</li>
-            <li>The platform must not be misused for fraudulent, misleading, or harmful purposes.</li>
-            <li>The user assumes full responsibility for decisions and actions made based on the platform’s output.</li>
+            <li>Users must be 18+ or have guardian consent.</li>
+            <li>No fraudulent usage.</li>
+            <li>User assumes responsibility for decisions.</li>
           </ul>
         </div>
 
         <!-- Section 5 -->
         <div>
-          <h3 class="text-lg font-semibold text-white mb-2">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             5. Data & Privacy
           </h3>
           <ul class="list-disc pl-5 space-y-1">
             <li>
-              DERM-AI operates in compliance with
-              <span class="font-medium text-gray-100">
-                Republic Act No. 10173 (Data Privacy Act of 2012)
-              </span>,
-              its Implementing Rules and Regulations, and issuances of the
-              <span class="font-medium text-gray-100">National Privacy Commission (NPC)</span>.
+              Compliant with
+              <span class="font-medium text-gray-900 dark:text-gray-100">Data Privacy Act of 2012</span>.
             </li>
-            <li>Uploaded images are processed temporarily for analysis and are not permanently stored unless explicit consent is granted.</li>
-            <li>No personally identifiable information (PII) is collected beyond operational necessity, nor shared with third parties without user consent, unless required by law.</li>
-            <li>Users retain their legal rights under the Data Privacy Act, including the rights to access, correction, and withdrawal of consent.</li>
-            <li>DERM-AI employs organizational, physical, and technical safeguards to protect sensitive information against unauthorized access or misuse.</li>
-            <li>In the event of a data breach, notifications and remedial actions shall be carried out in accordance with NPC guidelines.</li>
+            <li>Images processed temporarily unless consented.</li>
+            <li>No PII shared without consent unless required by law.</li>
+            <li>Users retain access, correction, and withdrawal rights.</li>
+            <li>Strong safeguards against unauthorized access.</li>
+            <li>Breaches handled per NPC guidelines.</li>
           </ul>
         </div>
 
         <!-- Section 6 -->
         <div>
-          <h3 class="text-lg font-semibold text-white mb-2">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             6. Limitation of Liability
           </h3>
           <p>
-            DERM-AI, including its developers and institutional affiliates such as the
-            University of Rizal System, shall
-            <span class="font-medium text-gray-100">not be held liable</span>
-            for any direct, indirect, incidental, or consequential damages arising
-            from the use or misuse of the platform, except as expressly required by law.
+            DERM-AI and affiliates shall
+            <span class="font-medium">not be held liable</span>
+            for damages arising from use or misuse.
           </p>
         </div>
 
         <!-- Section 7 -->
         <div>
-          <h3 class="text-lg font-semibold text-white mb-2">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             7. Updates & Modifications
           </h3>
           <p>
-            DERM-AI reserves the right to revise, update, or modify these Terms & Conditions
-            at any time in order to comply with evolving laws, improve platform accuracy,
-            or enhance user experience. Continued use of the service shall constitute acceptance of such revisions.
+            Terms may be revised anytime. Continued use means acceptance.
           </p>
         </div>
 
         <!-- Section 8 -->
         <div>
-          <h3 class="text-lg font-semibold text-white mb-2">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             8. Governing Law & Jurisdiction
           </h3>
           <p>
-            These Terms & Conditions shall be governed and interpreted under the laws
-            of the <span class="font-medium text-gray-100">Republic of the Philippines</span>.
-            Any disputes shall be resolved under the exclusive jurisdiction of the competent courts within the Philippines.
+            Governed under laws of the Philippines, jurisdiction applies locally.
           </p>
         </div>
       </div>
@@ -151,7 +144,9 @@
         <label class="flex items-start gap-3 cursor-pointer group">
           <input type="checkbox" v-model="checkbox1" class="peer hidden" />
           <span
-            class="h-5 w-5 flex items-center justify-center rounded-md border border-gray-500 transition-all duration-300 peer-checked:bg-green-500 peer-checked:scale-110"
+            class="h-5 w-5 flex items-center justify-center rounded-md border
+                   border-gray-500 dark:border-gray-400
+                   peer-checked:bg-green-500 peer-checked:scale-110 transition-all"
           >
             <svg
               v-if="checkbox1"
@@ -165,7 +160,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </span>
-          <span class="text-gray-300 group-hover:text-white transition">
+          <span class="text-gray-600 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white transition">
             I have read and understood the Terms and Conditions.
           </span>
         </label>
@@ -173,7 +168,9 @@
         <label class="flex items-start gap-3 cursor-pointer group">
           <input type="checkbox" v-model="checkbox2" class="peer hidden" />
           <span
-            class="h-5 w-5 flex items-center justify-center rounded-md border border-gray-500 transition-all duration-300 peer-checked:bg-green-500 peer-checked:scale-110"
+            class="h-5 w-5 flex items-center justify-center rounded-md border
+                   border-gray-500 dark:border-gray-400
+                   peer-checked:bg-green-500 peer-checked:scale-110 transition-all"
           >
             <svg
               v-if="checkbox2"
@@ -187,14 +184,14 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </span>
-          <span class="text-gray-300 group-hover:text-white transition">
+          <span class="text-gray-600 dark:text-gray-300 group-hover:text-black dark:group-hover:text-white transition">
             I consent to the processing of my data for research purposes.
           </span>
         </label>
       </div>
 
       <!-- Buttons -->
-      <div class="flex justify-center gap-6 px-8 py-6 border-t border-gray-700">
+      <div class="flex justify-center gap-6 px-8 py-6 border-t border-gray-300 dark:border-gray-700">
         <!-- Decline -->
         <button
           type="button"
@@ -211,10 +208,10 @@
           type="button"
           @click="handleAccept"
           :disabled="!checkbox1 || !checkbox2 || loading"
-          :class="[
+          :class="[ 
             'px-6 py-2.5 rounded-lg font-semibold transition transform flex items-center gap-2',
             !checkbox1 || !checkbox2 || loading
-              ? 'bg-gray-500 text-gray-800 cursor-not-allowed'
+              ? 'bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-600 dark:text-gray-400'
               : 'bg-green-500 text-white hover:bg-green-600 hover:scale-105 active:scale-95',
           ]"
         >
