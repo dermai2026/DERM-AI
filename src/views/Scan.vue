@@ -38,8 +38,6 @@ const showError = ref(false);
 const sessionHistory = ref([]);
 const showHistory = ref(false);
 
-// NEW: Dark mode
-const isDarkMode = ref(false);
 
 // Floating camera guidance modal message
 const cameraHint = ref("");
@@ -142,22 +140,6 @@ const handleClickOutside = (event) => {
   }
 };
 
-// NEW: Dark mode functions
-const toggleDarkMode = () => {
-  console.log('Toggling dark mode');
-  isDarkMode.value = !isDarkMode.value;
-  console.log('New dark mode state:', isDarkMode.value);
-  localStorage.setItem('dermAI_darkMode', isDarkMode.value);
-  updateDarkMode();
-  console.log('Dark mode updated');
-};
-const updateDarkMode = () => {
-  if (isDarkMode.value) {
-    document.documentElement.classList.add('dark');
-  } else {
-    document.documentElement.classList.remove('dark');
-  }
-};
 // NEW: Load session history
 const loadSessionHistory = () => {
   const stored = localStorage.getItem('dermAI_session_history');
@@ -611,11 +593,7 @@ onMounted(() => {
   setTimeout(() => (showCard.value = true), 300);
   window.addEventListener('click', handleClickOutside);
   window.addEventListener('resize', handleResize);
-  
-  // NEW: Load dark mode preference
-  const storedDarkMode = localStorage.getItem('dermAI_darkMode');
-  isDarkMode.value = storedDarkMode === 'true';
-  updateDarkMode();
+
   
   // NEW: Load session history
   loadSessionHistory();
@@ -974,20 +952,6 @@ const printResults = () => {
       </div>
     </transition>
 
-    <!-- NEW: Dark Mode Toggle -->
-    <button 
-       @click="toggleDarkMode"
-      class="fixed bottom-4 left-4 w-12 h-12 bg-gray-800 dark:bg-white text-white dark:text-gray-800 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition z-40"
-      title="Toggle Dark Mode"
-    >
-      <svg v-if="!isDarkMode" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
-      </svg>
-      <svg v-else class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>
-      </svg>
-    </button>
-
     <div class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info">
       <!-- How to Use -->
       <div class="relative group">
@@ -1015,7 +979,8 @@ const printResults = () => {
         <!-- Tooltip Content -->
         <div
           :class="[
-            'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 w-80 right-12 top-0 transition-all duration-300 z-30',
+            'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 transition-all duration-300 z-30',
+            isMobile ? 'w-[280px] max-w-[calc(100vw-2rem)] right-0 bottom-14' : 'w-80 right-12 top-0',
             {
               'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
               'tooltip-visible': tooltipStates.howToUse && isMobile
@@ -1058,7 +1023,8 @@ const printResults = () => {
         <!-- Tooltip Content -->
         <div
           :class="[
-            'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 w-96 right-12 top-0 transition-all duration-300 z-30',
+            'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 transition-all duration-300 z-30',
+            isMobile ? 'w-[280px] max-w-[calc(100vw-2rem)] right-0 bottom-14' : 'w-96 right-12 top-0',
             {
               'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
               'tooltip-visible': tooltipStates.disclaimer && isMobile
@@ -1232,16 +1198,16 @@ const printResults = () => {
                 📷 Ready
               </div>
               <button 
-                v-if="hasFlash"
+                v-if="hasFlash && isCameraOn"
                 @click="toggleFlash"
-                :disabled="!isCameraOn"
-                class="absolute bottom-16 right-4 w-12 h-12 bg-gray-800 dark:bg-white text-white dark:text-gray-800 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition z-40"
-                >
-                <svg v-if="!isFlashOn" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 1a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 20h18v2H3v-2zm0-4h18v2H3v-2zm0-4h18v2H3v-2z"/>
+                class="absolute bottom-4 right-4 w-12 h-12 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm text-gray-800 dark:text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition z-40 border-2 border-blue-500 dark:border-blue-400"
+                :class="{ 'ring-4 ring-yellow-400': isFlashOn }"
+              >
+                <svg v-if="!isFlashOn" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                 </svg>
-                <svg v-else class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 1a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 20h18v2H3v-2zm0-4h18v2H3v-2zm0-4h18v2H3v-2z"/>
+                <svg v-else class="w-6 h-6 text-yellow-500" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
                 </svg>
               </button>
             </div>
@@ -1273,18 +1239,6 @@ const printResults = () => {
               </svg>
               <span>Predict Image</span>
             </button>
-
-            <!-- NEW: Session History Section -->
-            <div v-if="sessionHistory.length > 0" class="w-full mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-              <button 
-                @click="showHistory = !showHistory"
-                class="text-blue-700 dark:text-blue-400 font-semibold flex items-center space-x-2 hover:text-blue-800 dark:hover:text-blue-300 transition"
-              >
-                <span>Recent Scans ({{ sessionHistory.length }})</span>
-                <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': showHistory }" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/>
-                </svg>
-              </button>
               
               <transition name="slide-down">
                 <div v-show="showHistory" class="mt-3 space-y-2 max-h-64 overflow-y-auto">
@@ -1311,7 +1265,6 @@ const printResults = () => {
                 </div>
               </transition>
             </div>
-          </div>
         </transition>
 
         <!-- NEW: Enhanced Loading Section -->
@@ -1704,6 +1657,20 @@ const printResults = () => {
     right: 24px;
     border-color: white transparent transparent transparent;
   }
+}
+
+.dark {
+  --bg-color: #1c1065;
+  --text-color: #ffffff;
+  --border-color: #3a2c7f;
+  /* Add other necessary color changes */
+}
+
+.light {
+  --bg-color: #ffffff;
+  --text-color: #000000;
+  --border-color: #e0e0e0;
+  /* Add other necessary color changes */
 }
 
 /* Dark mode scrollbar */
