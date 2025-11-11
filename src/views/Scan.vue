@@ -349,18 +349,24 @@ const printResults = () => {
 
   const logo = new Image();
   logo.src = logoSrc;
+
+  // 🧩 Handle logo load error
   logo.onerror = () => {
     console.error("Logo failed to load, continuing without it.");
     addResultsSection(pdf, y + 10);
-  
+  }; // ✅ <-- this was missing before!
+
+  // 🧩 Handle logo load success
   logo.onload = () => {
     const logoWidth = 55;
     const logoHeight = 25;
     const logoX = 20;
     const logoY = y - 8;
 
+    // 🖼️ Add logo image
     pdf.addImage(logo, "JPEG", logoX, logoY, logoWidth, logoHeight);
 
+    // 🧾 Title and header setup
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(0, 51, 153);
     pdf.setFontSize(18);
@@ -393,28 +399,35 @@ const printResults = () => {
     pdf.text("Model: YOLO + EfficientNet Fusion (Top 3 Predictions)", 20, y);
     y += 12;
 
+    // 🧩 Handle uploaded image
     if (uploadedImage.value) {
-      try {
-        const img = new Image();
-        img.src = uploadedImage.value;
-        img.onload = () => {
+      const img = new Image();
+      img.src = uploadedImage.value;
+
+      img.onload = () => {
+        try {
           const imgWidth = 90;
           const imgHeight = 90;
           const x = (210 - imgWidth) / 2;
           pdf.addImage(img, "PNG", x, y, imgWidth, imgHeight);
           y += imgHeight + 10;
           addResultsSection(pdf, y);
-        };
-        return;
-      } catch (error) {
-        console.error("Image failed to load:", error);
+        } catch (error) {
+          console.error("Failed to add uploaded image:", error);
+          addResultsSection(pdf, y);
+        }
+      };
+
+      img.onerror = (err) => {
+        console.error("Uploaded image failed to load:", err);
         addResultsSection(pdf, y);
-      }
+      };
     } else {
       addResultsSection(pdf, y);
     }
   };
 
+  // 🧩 Function for adding text sections
   function addResultsSection(pdf, yStart) {
     let y = yStart;
 
@@ -488,6 +501,7 @@ const printResults = () => {
     pdf.setDrawColor(200, 200, 200);
     pdf.line(20, y, 190, y);
     y += 10;
+
     pdf.setFont("helvetica", "italic");
     pdf.setTextColor(150, 0, 0);
     pdf.text(
@@ -1088,7 +1102,6 @@ const printResults = () => {
     bottom: 20px !important;
     right: 20px !important;
     flex-direction: row !important;
-    space-y: 0 !important;
     gap: 12px !important;
   }
 
@@ -1111,4 +1124,5 @@ const printResults = () => {
     border-color: white transparent transparent transparent;
   }
 }
+
 </style>
