@@ -30,6 +30,55 @@ const cameraHint = ref("");
 const hintColor = ref("bg-gray-700");
 let hintInterval = null;
 
+// Tooltip states for mobile
+const tooltipStates = ref({
+  howToUse: false,
+  disclaimer: false
+});
+
+const isMobile = ref(window.innerWidth <= 950);
+
+// Toggle tooltip on mobile
+const toggleTooltip = (tooltip) => {
+  if (!isMobile.value) return;
+  tooltipStates.value[tooltip] = !tooltipStates.value[tooltip];
+  // Close other tooltip
+  Object.keys(tooltipStates.value).forEach(key => {
+    if (key !== tooltip) tooltipStates.value[key] = false;
+  });
+};
+
+// Close tooltips when clicking outside
+const handleClickOutside = (event) => {
+  if (!isMobile.value) return;
+  const tooltipButtons = document.querySelectorAll('.floating-info button');
+  const tooltipContents = document.querySelectorAll('.floating-info .group > div');
+  
+  let clickedInside = false;
+  tooltipButtons.forEach(btn => {
+    if (btn.contains(event.target)) clickedInside = true;
+  });
+  tooltipContents.forEach(content => {
+    if (content.contains(event.target)) clickedInside = true;
+  });
+  
+  if (!clickedInside) {
+    Object.keys(tooltipStates.value).forEach(key => {
+      tooltipStates.value[key] = false;
+    });
+  }
+};
+
+// Update isMobile on resize
+const handleResize = () => {
+  isMobile.value = window.innerWidth <= 950;
+  if (!isMobile.value) {
+    Object.keys(tooltipStates.value).forEach(key => {
+      tooltipStates.value[key] = false;
+    });
+  }
+};
+
 // Camera
 const startCamera = async () => {
   try {
@@ -295,12 +344,17 @@ const sendToBackend = async () => {
 
 onMounted(() => {
   setTimeout(() => (showCard.value = true), 300);
+  window.addEventListener('click', handleClickOutside);
+  window.addEventListener('resize', handleResize);
 });
+
 onBeforeUnmount(() => {
   stopCamera();
   stopCameraHint();
   if (cropperInstance) cropperInstance.destroy();
   document.body.style.overflow = "";
+  window.removeEventListener('click', handleClickOutside);
+  window.removeEventListener('resize', handleResize);
 });
 
 // Load your JSON data
@@ -354,7 +408,7 @@ const printResults = () => {
   logo.onerror = () => {
     console.error("Logo failed to load, continuing without it.");
     addResultsSection(pdf, y + 10);
-  }; // ✅ <-- this was missing before!
+  };
 
   // 🧩 Handle logo load success
   logo.onload = () => {
@@ -514,6 +568,8 @@ const printResults = () => {
     pdf.save(`DermAI_Results_${Date.now()}.pdf`);
   }
 };
+
+
 </script>
 
 
@@ -530,10 +586,11 @@ const printResults = () => {
       class="absolute bottom-12 right-12 w-48 h-48 bg-blue-300/20 rounded-full blur-3xl"
     ></div>
 
-    <!-- Floating Info Buttons -->
-    <div class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info">
+    <div
+      class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info"
+    >
       <!-- How to Use -->
-      <div class="relative group">
+      <div class="relative group" @click="toggleTooltip('howToUse')">
         <button
           class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-blue-400/50 transition"
           title="How to Use"
@@ -555,11 +612,12 @@ const printResults = () => {
         </button>
         <!-- Tooltip -->
         <div
-          class="absolute hidden group-hover:flex flex-col bg-white text-gray-800 text-sm sm:text-base border border-gray-200 rounded-2xl shadow-2xl p-5 w-80 right-12 top-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
+          :class="['absolute flex flex-col bg-white text-gray-800 text-sm sm:text-base border border-gray-200 rounded-2xl shadow-2xl p-5 w-80 right-12 top-0 transition-opacity duration-300 z-30', {
+            'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
+            'tooltip-visible': tooltipStates.howToUse && isMobile
+          }]"
         >
-          <h3 class="text-blue-600 font-bold text-lg mb-2">
-            How to Use Derm-AI
-          </h3>
+          <h3 class="text-blue-600 font-bold text-lg mb-2">How to Use Derm-AI</h3>
           <p class="leading-relaxed text-gray-700">
             1. Click <b>Start Camera</b> to capture your skin.<br />
             2. Or click <b>Choose File</b> to upload an image.<br />
@@ -570,7 +628,7 @@ const printResults = () => {
       </div>
 
       <!-- Disclaimer -->
-      <div class="relative group">
+      <div class="relative group" @click="toggleTooltip('disclaimer')">
         <button
           class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-red-400/50 transition"
           title="Disclaimer"
@@ -592,16 +650,19 @@ const printResults = () => {
         </button>
         <!-- Tooltip -->
         <div
-          class="absolute hidden group-hover:flex flex-col bg-white text-gray-800 text-sm sm:text-base border border-gray-200 rounded-2xl shadow-2xl p-5 w-96 right-12 top-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
+          :class="['absolute flex flex-col bg-white text-gray-800 text-sm sm:text-base border border-gray-200 rounded-2xl shadow-2xl p-5 w-96 right-12 top-0 transition-opacity duration-300 z-30', {
+            'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
+            'tooltip-visible': tooltipStates.disclaimer && isMobile
+          }]"
         >
           <h3 class="text-red-600 font-bold text-lg mb-2">Important Notice</h3>
           <p class="leading-relaxed text-gray-700">
-            Derm-AI is for educational and awareness purposes only. It is not a
-            replacement for diagnosis or treatment by a licensed dermatologist.
+            Derm-AI is for educational and awareness purposes only. It is not a replacement for diagnosis or treatment by a licensed dermatologist.
           </p>
         </div>
       </div>
     </div>
+
 
 
     <!-- Main Content -->
@@ -1047,6 +1108,7 @@ const printResults = () => {
 </template>
 
 <style scoped>
+/* Smooth scaling for cropper modal */
 .scale-fade-enter-active,
 .scale-fade-leave-active {
   transition: all 0.4s ease;
@@ -1054,7 +1116,7 @@ const printResults = () => {
 .scale-fade-enter-from,
 .scale-fade-leave-to {
   opacity: 0;
-  transform: scale(0.9);
+  transform: scale(0.95);
 }
 .fade-slide-enter-active {
   transition: all 0.6s ease;
@@ -1068,9 +1130,9 @@ const printResults = () => {
   justify-content: center;
   align-items: center;
 }
+.loader-dots div,
 .loader-dots::before,
-.loader-dots::after,
-.loader-dots div {
+.loader-dots::after {
   content: "";
   width: 10px;
   height: 10px;
@@ -1079,12 +1141,10 @@ const printResults = () => {
   border-radius: 50%;
   animation: bounce 0.6s infinite alternate;
 }
-.loader-dots::after {
-  animation-delay: 0.2s;
-}
-.loader-dots div {
-  animation-delay: 0.4s;
-}
+.loader-dots::before { animation-delay: 0s; }
+.loader-dots div { animation-delay: 0.2s; }
+.loader-dots::after { animation-delay: 0.4s; }
+
 @keyframes bounce {
   from {
     transform: translateY(0);
@@ -1096,6 +1156,12 @@ const printResults = () => {
   }
 }
 
+.tooltip-visible {
+  display: flex !important;
+  opacity: 1 !important;
+  transition: opacity 0.3s ease-in-out;
+}
+
 @media (max-width: 950px) {
   .floating-info {
     top: auto !important;
@@ -1104,25 +1170,16 @@ const printResults = () => {
     flex-direction: row !important;
     gap: 12px !important;
   }
-
-  /* 🧭 Fix tooltip direction for bottom placement */
-  .floating-info .group:hover > div {
-    top: auto !important;
-    bottom: 60px !important;
+  .floating-info .group > div {
+    max-width: 220px;
     right: 0 !important;
+    bottom: 60px !important;
     left: auto !important;
-    transform: translateY(0);
   }
-
-  .floating-info .group:hover > div::before {
-    content: "";
-    position: absolute;
+  .floating-info .group > div::before {
     bottom: -8px;
     right: 24px;
-    border-width: 8px;
-    border-style: solid;
     border-color: white transparent transparent transparent;
   }
 }
-
 </style>
