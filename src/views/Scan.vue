@@ -25,6 +25,21 @@ let stream = null;
 const predictions = ref(null);
 const selectedFile = ref(null);
 
+// NEW: Loading progress
+const loadingStage = ref('');
+const loadingProgress = ref(0);
+
+// NEW: Error handling
+const errorMessage = ref('');
+const showError = ref(false);
+
+// NEW: Session history
+const sessionHistory = ref([]);
+const showHistory = ref(false);
+
+// NEW: Dark mode
+const isDarkMode = ref(false);
+
 // Floating camera guidance modal message
 const cameraHint = ref("");
 const hintColor = ref("bg-gray-700");
@@ -42,7 +57,6 @@ const isMobile = ref(window.innerWidth <= 950);
 const toggleTooltip = (tooltip) => {
   if (!isMobile.value) return;
   tooltipStates.value[tooltip] = !tooltipStates.value[tooltip];
-  // Close other tooltip
   Object.keys(tooltipStates.value).forEach(key => {
     if (key !== tooltip) tooltipStates.value[key] = false;
   });
@@ -79,6 +93,108 @@ const handleResize = () => {
   }
 };
 
+// NEW: Dark mode functions
+const toggleDarkMode = () => {
+  isDarkMode.value = !isDarkMode.value;
+  localStorage.setItem('dermAI_darkMode', isDarkMode.value);
+  updateDarkMode();
+};
+
+const updateDarkMode = () => {
+  if (isDarkMode.value) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+};
+
+// NEW: Load session history
+const loadSessionHistory = () => {
+  const stored = localStorage.getItem('dermAI_session_history');
+  if (stored) {
+    try {
+      sessionHistory.value = JSON.parse(stored);
+    } catch (e) {
+      console.error('Error loading history:', e);
+      sessionHistory.value = [];
+    }
+  }
+};
+
+// NEW: Save to session history
+const saveToHistory = (imageUrl, prediction) => {
+  const historyItem = {
+    id: Date.now(),
+    timestamp: new Date().toISOString(),
+    imageUrl,
+    prediction,
+  };
+  
+  sessionHistory.value.unshift(historyItem);
+  
+  // Keep only last 10
+  if (sessionHistory.value.length > 10) {
+    sessionHistory.value = sessionHistory.value.slice(0, 10);
+  }
+  
+  localStorage.setItem('dermAI_session_history', JSON.stringify(sessionHistory.value));
+};
+
+// NEW: Load history item
+const loadHistoryItem = (item) => {
+  uploadedImage.value = item.imageUrl;
+  predictions.value = item.prediction;
+  showResults.value = true;
+  isCameraOn.value = false;
+  stopCamera();
+};
+
+// NEW: Clear history
+const clearHistory = () => {
+  if (confirm('Clear all scan history?')) {
+    sessionHistory.value = [];
+    localStorage.removeItem('dermAI_session_history');
+  }
+};
+
+// NEW: Image validation
+const validateImage = (file) => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const issues = [];
+      
+      if (img.width < 300 || img.height < 300) {
+        issues.push('Image resolution too low. Use at least 300x300px');
+      }
+      
+      if (file.size > 10 * 1024 * 1024) {
+        issues.push('Image file too large. Please use under 10MB');
+      }
+      
+      if (file.size < 50 * 1024) {
+        issues.push('Image quality may be too low');
+      }
+      
+      resolve({
+        valid: issues.length === 0,
+        issues,
+        dimensions: `${img.width}x${img.height}`,
+        size: (file.size / 1024 / 1024).toFixed(2) + 'MB'
+      });
+    };
+    img.onerror = () => {
+      resolve({
+        valid: false,
+        issues: ['Failed to load image'],
+        dimensions: 'Unknown',
+        size: 'Unknown'
+      });
+    };
+    img.src = URL.createObjectURL(file);
+  });
+};
+
 // Camera
 const startCamera = async () => {
   try {
@@ -92,6 +208,9 @@ const startCamera = async () => {
     startCameraHint();
   } catch (e) {
     console.error("Camera error:", e);
+    errorMessage.value = 'Camera access denied. Please enable camera permissions.';
+    showError.value = true;
+    setTimeout(() => showError.value = false, 5000);
   }
 };
 
@@ -203,9 +322,7 @@ const captureFrame = () => {
   });
 };
 
-// ================================
 // Upload + Cropper
-// ================================
 const handleFileUpload = async (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -283,7 +400,6 @@ const cancelCrop = () => {
   if (fileInputRef.value) fileInputRef.value.value = "";
 };
 
-
 // Predict + Save
 const canPredict = computed(() => {
   return (isCameraOn.value || uploadedImage.value !== null) && !isLoading.value;
@@ -299,21 +415,54 @@ const sendToBackend = async () => {
   }
   if (!fileToSend) return;
 
+  // NEW: Validate image
+  const validation = await validateImage(fileToSend);
+  if (!validation.valid) {
+    errorMessage.value = 'Image Quality Issues:\n' + validation.issues.join('\n');
+    showError.value = true;
+    setTimeout(() => showError.value = false, 5000);
+    return;
+  }
+
   const formData = new FormData();
   formData.append("file", fileToSend);
 
   try {
-    isLoading.value = true; 
-    showResults.value = false; 
-    const res = await axios.post(`${API_BASE_URL}/predict`, formData,
-    { 
-      headers: { "Content-Type": "multipart/form-data" }, 
-    }); predictions.value = res.data;
+    isLoading.value = true;
+    showResults.value = false;
+    
+    // NEW: Loading stages
+    loadingStage.value = 'Preprocessing image...';
+    loadingProgress.value = 25;
+    
+    setTimeout(() => {
+      loadingStage.value = 'Detecting skin regions...';
+      loadingProgress.value = 50;
+    }, 500);
+    
+    setTimeout(() => {
+      loadingStage.value = 'Analyzing patterns...';
+      loadingProgress.value = 75;
+    }, 1500);
+    
+    const res = await axios.post(`${API_BASE_URL}/predict`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 30000
+    });
+    
+    predictions.value = res.data;
+    
+    loadingStage.value = 'Finalizing results...';
+    loadingProgress.value = 90;
 
     setTimeout(() => {
       isLoading.value = false;
       showResults.value = true;
-    }, 3000);
+      loadingProgress.value = 100;
+      
+      // NEW: Save to history
+      saveToHistory(uploadedImage.value, predictions.value);
+    }, 1000);
 
     const {
       data: { user },
@@ -339,6 +488,24 @@ const sendToBackend = async () => {
     console.error("Backend or Supabase error:", err);
     predictions.value = null;
     isLoading.value = false;
+    
+    // NEW: Enhanced error handling
+    errorMessage.value = '';
+    
+    if (!navigator.onLine) {
+      errorMessage.value = 'No internet connection. Please check your network.';
+    } else if (err.response?.status === 413) {
+      errorMessage.value = 'Image file is too large. Please use a smaller image.';
+    } else if (err.response?.status === 500) {
+      errorMessage.value = 'Server error. Please try again in a moment.';
+    } else if (err.code === 'ECONNABORTED') {
+      errorMessage.value = 'Request timeout. Please try again with a smaller image.';
+    } else {
+      errorMessage.value = 'Analysis failed. Please try again or contact support.';
+    }
+    
+    showError.value = true;
+    setTimeout(() => showError.value = false, 5000);
   }
 };
 
@@ -346,6 +513,14 @@ onMounted(() => {
   setTimeout(() => (showCard.value = true), 300);
   window.addEventListener('click', handleClickOutside);
   window.addEventListener('resize', handleResize);
+  
+  // NEW: Load dark mode preference
+  const storedDarkMode = localStorage.getItem('dermAI_darkMode');
+  isDarkMode.value = storedDarkMode === 'true';
+  updateDarkMode();
+  
+  // NEW: Load session history
+  loadSessionHistory();
 });
 
 onBeforeUnmount(() => {
@@ -387,6 +562,7 @@ function closeDetails() {
   selectedDisease.value = null;
 }
 
+// NEW: Enhanced PDF generation
 const printResults = () => {
   if (!predictions.value) {
     alert("No results available to print!");
@@ -404,23 +580,19 @@ const printResults = () => {
   const logo = new Image();
   logo.src = logoSrc;
 
-  // 🧩 Handle logo load error
   logo.onerror = () => {
     console.error("Logo failed to load, continuing without it.");
     addResultsSection(pdf, y + 10);
   };
 
-  // 🧩 Handle logo load success
   logo.onload = () => {
     const logoWidth = 55;
     const logoHeight = 25;
     const logoX = 20;
     const logoY = y - 8;
 
-    // 🖼️ Add logo image
     pdf.addImage(logo, "JPEG", logoX, logoY, logoWidth, logoHeight);
 
-    // 🧾 Title and header setup
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(0, 51, 153);
     pdf.setFontSize(18);
@@ -431,7 +603,6 @@ const printResults = () => {
     const titleX = pageWidth - textWidth - 20;
 
     pdf.text(title, titleX, y);
-
     y += 10;
 
     pdf.setFont("helvetica", "normal");
@@ -453,7 +624,6 @@ const printResults = () => {
     pdf.text("Model: YOLO + EfficientNet Fusion (Top 3 Predictions)", 20, y);
     y += 12;
 
-    // 🧩 Handle uploaded image
     if (uploadedImage.value) {
       const img = new Image();
       img.src = uploadedImage.value;
@@ -481,7 +651,6 @@ const printResults = () => {
     }
   };
 
-  // 🧩 Function for adding text sections
   function addResultsSection(pdf, yStart) {
     let y = yStart;
 
@@ -490,48 +659,82 @@ const printResults = () => {
     pdf.text("Top Predictions:", 20, y);
     y += 8;
 
+    // NEW: Add confidence comparison chart
+    const chartData = [
+      { label: predictions.value.top1.fused.label, value: predictions.value.top1.fused.confidence * 100 },
+      { label: predictions.value.top2?.label || '', value: (predictions.value.top2?.confidence || 0) * 100 },
+      { label: predictions.value.top3?.label || '', value: (predictions.value.top3?.confidence || 0) * 100 },
+    ].filter(d => d.value > 0);
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(12);
+    pdf.text("Confidence Comparison:", 20, y);
+    y += 8;
+
+    chartData.forEach((item) => {
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      pdf.text(item.label, 25, y);
+      
+      const barWidth = (item.value / 100) * 140;
+      pdf.setFillColor(66, 133, 244);
+      pdf.rect(25, y + 2, barWidth, 4, 'F');
+      
+      pdf.setFillColor(220, 220, 220);
+      pdf.rect(25 + barWidth, y + 2, 140 - barWidth, 4, 'F');
+      
+      pdf.text(`${item.value.toFixed(1)}%`, 170, y + 5);
+      y += 10;
+    });
+
+    y += 5;
+
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(0, 51, 153);
-    pdf.text(`TOP 1: ${predictions.value.top1.fused.label}`, 25, y);
+    pdf.setFontSize(12);
+    pdf.text(`TOP 1: ${predictions.value.top1.fused.label}`, 20, y);
     y += 6;
 
     pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
     pdf.setTextColor(0, 0, 0);
     pdf.text(
       `YOLO: ${predictions.value.top1.yolo.label} (${(
         predictions.value.top1.yolo.confidence * 100
       ).toFixed(1)}%)`,
-      30,
+      25,
       y
     );
-    y += 6;
+    y += 5;
     pdf.text(
       `EffNet: ${predictions.value.top1.effnet.label} (${(
         predictions.value.top1.effnet.confidence * 100
       ).toFixed(1)}%)`,
-      30,
+      25,
       y
     );
-    y += 6;
+    y += 5;
     pdf.text(
       `Fused: ${predictions.value.top1.fused.label} (${(
         predictions.value.top1.fused.confidence * 100
       ).toFixed(1)}%)`,
-      30,
+      25,
       y
     );
     y += 10;
 
     if (predictions.value.top2) {
       pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(11);
       pdf.setTextColor(0, 51, 153);
-      pdf.text(`TOP 2: ${predictions.value.top2.label}`, 25, y);
+      pdf.text(`TOP 2: ${predictions.value.top2.label}`, 20, y);
       y += 6;
       pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
       pdf.setTextColor(0, 0, 0);
       pdf.text(
         `Confidence: ${(predictions.value.top2.confidence * 100).toFixed(1)}%`,
-        30,
+        25,
         y
       );
       y += 10;
@@ -539,14 +742,16 @@ const printResults = () => {
 
     if (predictions.value.top3) {
       pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(11);
       pdf.setTextColor(0, 51, 153);
-      pdf.text(`TOP 3: ${predictions.value.top3.label}`, 25, y);
+      pdf.text(`TOP 3: ${predictions.value.top3.label}`, 20, y);
       y += 6;
       pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
       pdf.setTextColor(0, 0, 0);
       pdf.text(
         `Confidence: ${(predictions.value.top3.confidence * 100).toFixed(1)}%`,
-        30,
+        25,
         y
       );
       y += 10;
@@ -554,9 +759,34 @@ const printResults = () => {
 
     pdf.setDrawColor(200, 200, 200);
     pdf.line(20, y, 190, y);
-    y += 10;
+    y += 8;
+
+    // NEW: Add recommendations section
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(12);
+    pdf.setTextColor(0, 51, 153);
+    pdf.text("Recommendations:", 20, y);
+    y += 7;
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+    pdf.setTextColor(0, 0, 0);
+    const recommendations = [
+      "• Consult a dermatologist for professional diagnosis",
+      "• Monitor the condition regularly",
+      "• Avoid self-medication without professional advice",
+      "• Take photos periodically to track changes"
+    ];
+
+    recommendations.forEach(rec => {
+      pdf.text(rec, 25, y);
+      y += 6;
+    });
+
+    y += 5;
 
     pdf.setFont("helvetica", "italic");
+    pdf.setFontSize(9);
     pdf.setTextColor(150, 0, 0);
     pdf.text(
       "Disclaimer: Derm-AI assists in identifying possible skin conditions but is not a substitute for medical advice.",
@@ -569,22 +799,49 @@ const printResults = () => {
   }
 };
 
-
 </script>
-
 
 <template>
   <!-- DermAI Scan Page -->
   <div
-    class="relative flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 overflow-hidden px-4 sm:px-6 py-10"
+    class="relative flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 dark:from-gray-900 dark:to-gray-800 overflow-hidden px-4 sm:px-6 py-10 transition-colors duration-300"
   >
     <!-- Background Blur Circles -->
     <div
-      class="absolute top-10 left-10 w-40 h-40 bg-blue-200/30 rounded-full blur-3xl"
+      class="absolute top-10 left-10 w-40 h-40 bg-blue-200/30 dark:bg-blue-900/20 rounded-full blur-3xl"
     ></div>
     <div
-      class="absolute bottom-12 right-12 w-48 h-48 bg-blue-300/20 rounded-full blur-3xl"
+      class="absolute bottom-12 right-12 w-48 h-48 bg-blue-300/20 dark:bg-blue-800/20 rounded-full blur-3xl"
     ></div>
+
+    <!-- NEW: Error Toast -->
+    <transition name="fade">
+      <div v-if="showError" class="fixed top-4 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-md">
+        <div class="flex items-start space-x-3">
+          <svg class="w-6 h-6 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+          </svg>
+          <div>
+            <p class="font-semibold">Error</p>
+            <p class="text-sm whitespace-pre-line">{{ errorMessage }}</p>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- NEW: Dark Mode Toggle -->
+    <button 
+      @click="toggleDarkMode"
+      class="fixed bottom-4 left-4 w-12 h-12 bg-gray-800 dark:bg-white text-white dark:text-gray-800 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition z-40"
+      title="Toggle Dark Mode"
+    >
+      <svg v-if="!isDarkMode" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+      </svg>
+      <svg v-else class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>
+      </svg>
+    </button>
 
     <div
       class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info"
@@ -612,13 +869,13 @@ const printResults = () => {
         </button>
         <!-- Tooltip -->
         <div
-          :class="['absolute flex flex-col bg-white text-gray-800 text-sm sm:text-base border border-gray-200 rounded-2xl shadow-2xl p-5 w-80 right-12 top-0 transition-opacity duration-300 z-30', {
+          :class="['absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 w-80 right-12 top-0 transition-opacity duration-300 z-30', {
             'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
             'tooltip-visible': tooltipStates.howToUse && isMobile
           }]"
         >
-          <h3 class="text-blue-600 font-bold text-lg mb-2">How to Use Derm-AI</h3>
-          <p class="leading-relaxed text-gray-700">
+          <h3 class="text-blue-600 dark:text-blue-400 font-bold text-lg mb-2">How to Use Derm-AI</h3>
+          <p class="leading-relaxed text-gray-700 dark:text-gray-300">
             1. Click <b>Start Camera</b> to capture your skin.<br />
             2. Or click <b>Choose File</b> to upload an image.<br />
             3. Then click <b>Predict Image</b> to analyze your results.<br /><br />
@@ -650,20 +907,18 @@ const printResults = () => {
         </button>
         <!-- Tooltip -->
         <div
-          :class="['absolute flex flex-col bg-white text-gray-800 text-sm sm:text-base border border-gray-200 rounded-2xl shadow-2xl p-5 w-96 right-12 top-0 transition-opacity duration-300 z-30', {
+          :class="['absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 w-96 right-12 top-0 transition-opacity duration-300 z-30', {
             'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
             'tooltip-visible': tooltipStates.disclaimer && isMobile
           }]"
         >
-          <h3 class="text-red-600 font-bold text-lg mb-2">Important Notice</h3>
-          <p class="leading-relaxed text-gray-700">
+          <h3 class="text-red-600 dark:text-red-400 font-bold text-lg mb-2">Important Notice</h3>
+          <p class="leading-relaxed text-gray-700 dark:text-gray-300">
             Derm-AI is for educational and awareness purposes only. It is not a replacement for diagnosis or treatment by a licensed dermatologist.
           </p>
         </div>
       </div>
     </div>
-
-
 
     <!-- Main Content -->
     <div class="w-full flex flex-col items-center pb-10 z-5 overflow-hidden">
@@ -673,30 +928,29 @@ const printResults = () => {
       >
 
         <!-- Scanner Card -->
-
         <transition name="fade-slide" appear>
           <div
             v-if="showCard"
-            class="relative shrink-0 w-full sm:w-[480px] bg-white rounded-2xl shadow-xl border border-blue-100/50 p-6 sm:p-8 flex flex-col items-center justify-between space-y-6 hover:scale-[1.01] hover:shadow-2xl transition-all duration-300"
+            class="relative shrink-0 w-full sm:w-[480px] bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-blue-100/50 dark:border-gray-700 p-6 sm:p-8 flex flex-col items-center justify-between space-y-6 hover:scale-[1.01] hover:shadow-2xl transition-all duration-300"
           >
             <!-- Logo -->
             <div class="flex items-center space-x-1 mb-0.5">
               <span
-                class="text-3xl sm:text-4xl font-extrabold text-blue-700 border-b-4 border-blue-700 pr-1"
+                class="text-3xl sm:text-4xl font-extrabold text-blue-700 dark:text-blue-400 border-b-4 border-blue-700 dark:border-blue-400 pr-1"
               >
                 Derm
               </span>
-              <span class="text-3xl sm:text-4xl font-extrabold text-gray-800">
+              <span class="text-3xl sm:text-4xl font-extrabold text-gray-800 dark:text-gray-200">
                 AI
               </span>
             </div>
 
             <!-- Title -->
             <div class="text-center space-y-1">
-              <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
+              <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700 dark:text-blue-400">
                 AI-Powered Skin Analysis
               </h2>
-              <p class="text-sm sm:text-base text-gray-600">
+              <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">
                 Use your camera or upload a photo to begin
               </p>
             </div>
@@ -785,7 +1039,7 @@ const printResults = () => {
 
             <!-- Camera or Image Preview -->
             <div
-              class="relative w-full h-[220px] sm:h-[240px] border-2 border-dashed border-blue-200 rounded-2xl bg-blue-50 flex items-center justify-center overflow-hidden shadow-inner mt-4"
+              class="relative w-full h-[220px] sm:h-[240px] border-2 border-dashed border-blue-200 dark:border-gray-600 rounded-2xl bg-blue-50 dark:bg-gray-700 flex items-center justify-center overflow-hidden shadow-inner mt-4"
             >
               <video
                 v-show="isCameraOn"
@@ -820,7 +1074,7 @@ const printResults = () => {
 
               <div
                 v-show="!isCameraOn && !uploadedImage"
-                class="text-gray-400 italic text-sm"
+                class="text-gray-400 dark:text-gray-500 italic text-sm"
               >
                 📷 Ready
               </div>
@@ -853,176 +1107,253 @@ const printResults = () => {
               </svg>
               <span>Predict Image</span>
             </button>
+
+            <!-- NEW: Session History Section -->
+            <div v-if="sessionHistory.length > 0" class="w-full mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+              <button 
+                @click="showHistory = !showHistory"
+                class="text-blue-700 dark:text-blue-400 font-semibold flex items-center space-x-2 hover:text-blue-800 dark:hover:text-blue-300 transition"
+              >
+                <span>Recent Scans ({{ sessionHistory.length }})</span>
+                <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': showHistory }" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/>
+                </svg>
+              </button>
+              
+              <transition name="slide-down">
+                <div v-show="showHistory" class="mt-3 space-y-2 max-h-64 overflow-y-auto">
+                  <div v-for="item in sessionHistory" :key="item.id" 
+                       @click="loadHistoryItem(item)"
+                       class="flex items-center space-x-3 p-2 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer transition">
+                    <img :src="item.imageUrl" class="w-12 h-12 rounded object-cover" />
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
+                        {{ item.prediction.top1.fused.label }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ new Date(item.timestamp).toLocaleString() }}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <button 
+                    @click.stop="clearHistory"
+                    class="w-full text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium py-2"
+                  >
+                    Clear History
+                  </button>
+                </div>
+              </transition>
+            </div>
           </div>
         </transition>
 
- 
-        <!-- Loading Section -->
-
+        <!-- NEW: Enhanced Loading Section -->
         <transition name="fade-slide" appear>
           <div
             v-if="isLoading"
-            class="flex-1 flex flex-col items-center justify-center bg-white rounded-2xl shadow-xl border border-blue-100/50 p-8 backdrop-blur-md"
+            class="flex-1 flex flex-col items-center justify-center bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-blue-100/50 dark:border-gray-700 p-8 backdrop-blur-md space-y-6"
           >
             <div class="loader-dots mb-4"></div>
-            <p class="text-blue-700 font-medium">Analyzing your image...</p>
+            <p class="text-blue-700 dark:text-blue-400 font-medium text-lg">{{ loadingStage }}</p>
+            
+            <!-- Progress Bar -->
+            <div class="w-full max-w-md bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
+              <div 
+                class="bg-gradient-to-r from-blue-600 to-blue-400 h-3 rounded-full transition-all duration-500 ease-out"
+                :style="{ width: loadingProgress + '%' }"
+              ></div>
+            </div>
+            
+            <p class="text-sm text-gray-600 dark:text-gray-400">{{ loadingProgress }}% Complete</p>
           </div>
         </transition>
 
+        <!-- NEW: Enhanced Results Section -->
+        <transition name="fade-slide" appear>
+          <div
+            v-if="showResults && predictions"
+            class="flex-[1.2] bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-blue-100/50 dark:border-gray-700 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300"
+          >
+            <div class="flex items-center justify-between">
+              <div class="text-left space-y-1">
+                <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700 dark:text-blue-400">
+                  Results & Analysis
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                  YOLO + EfficientNet Fusion (Top 3)
+                </p>
+              </div>
 
-        <!-- Results Section -->
+              <button
+                @click="printResults"
+                class="text-sm sm:text-base font-semibold text-white bg-blue-700 dark:bg-blue-600 px-4 py-2 rounded-lg shadow hover:bg-blue-800 dark:hover:bg-blue-700 transition-all duration-200"
+              >
+                Print Result
+              </button>
+            </div>
 
-<transition name="fade-slide" appear>
-  <div
-    v-if="showResults && predictions"
-    class="flex-[1.2] bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300"
-  >
-<div class="flex items-center justify-between">
-  <!-- Left: Title and Subtitle -->
-  <div class="text-left space-y-1">
-    <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
-      Results & Analysis
-    </h2>
-    <p class="text-xs sm:text-sm text-gray-600">
-      YOLO + EfficientNet Fusion (Top 3)
-    </p>
-  </div>
+            <!-- NEW: Results Cards with Visual Confidence Meters -->
+            <div class="flex flex-col gap-4 flex-1">
+              <!-- Top 1 Card -->
+              <div
+                class="flex flex-col justify-between border-4 border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-gray-700 p-4 rounded-xl shadow-lg"
+              >
+                <div>
+                  <div class="text-lg font-bold text-blue-800 dark:text-blue-300 mb-2">TOP 1</div>
+                  <div class="text-sm text-blue-700 dark:text-blue-400 font-bold mb-3">
+                    <strong>Fused:</strong> {{ predictions.top1.fused.label }}
+                  </div>
+                  
+                  <!-- NEW: Visual Confidence Bar -->
+                  <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3 overflow-hidden mb-2">
+                    <div 
+                      class="h-3 rounded-full transition-all duration-1000 ease-out"
+                      :class="[
+                        predictions.top1.fused.confidence > 0.7 ? 'bg-green-500' : 
+                        predictions.top1.fused.confidence > 0.5 ? 'bg-yellow-500' : 'bg-orange-500'
+                      ]"
+                      :style="{ width: (predictions.top1.fused.confidence * 100) + '%' }"
+                    ></div>
+                  </div>
+                  
+                  <p class="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                    {{ (predictions.top1.fused.confidence * 100).toFixed(1) }}% - 
+                    {{ predictions.top1.fused.confidence > 0.7 ? 'High confidence' : 
+                       predictions.top1.fused.confidence > 0.5 ? 'Moderate confidence' : 'Low confidence' }}
+                  </p>
+                  
+                  <div class="text-xs text-gray-700 dark:text-gray-300 space-y-1">
+                    <div><strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{ (predictions.top1.effnet.confidence * 100).toFixed(1) }}%)</div>
+                    <div><strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{ (predictions.top1.yolo.confidence * 100).toFixed(1) }}%)</div>
+                  </div>
+                </div>
 
-  <!-- Right: Print Button -->
-  <button
-    @click="printResults"
-    class="text-sm sm:text-base font-semibold text-white bg-blue-700 px-4 py-2 rounded-lg shadow hover:bg-blue-800 transition-all duration-200"
-  >
-    Print Result
-  </button>
-</div>
+                <div class="mt-4 flex justify-end border-t border-blue-200 dark:border-gray-600 pt-2">
+                  <button
+                    @click="openDetails(predictions.top1.fused.label)"
+                    class="text-sm font-semibold text-blue-800 dark:text-blue-300 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
+                  >
+                    View Details
+                  </button>
+                </div>
+              </div>
 
-    <!-- Results Cards -->
-<div id="results-section"class="flex flex-col gap-4 flex-1">
-  <!-- Top 1 Card -->
-  <div
-    class="flex flex-col justify-between border-blue-500 border-5 bg-blue-50 p-4 rounded-xl shadow-lg h-50"
-  >
-    <div>
-      <div class="text-lg font-bold text-blue-800 mb-2">TOP 1</div>
-      <div class="text-sm text-blue-700 font-bold">
-        <strong>Fused:</strong> {{ predictions.top1.fused.label }} ({{
-          (predictions.top1.fused.confidence * 100).toFixed(1)
-        }}%)
-      </div>  
-      <div class="text-sm text-gray-700 mb-1">
-        <strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{
-          (predictions.top1.effnet.confidence * 100).toFixed(1)
-        }}%)
+              <!-- Top 2 Card -->
+              <div
+                v-if="predictions.top2"
+                class="flex flex-col justify-between border-3 border-blue-400 dark:border-blue-500 bg-blue-50 dark:bg-gray-700 p-4 rounded-xl shadow-md"
+              >
+                <div>
+                  <div class="text-md font-bold text-blue-700 dark:text-blue-300 mb-2">TOP 2</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    {{ predictions.top2.label }}
+                  </div>
+                  
+                  <!-- NEW: Visual Confidence Bar -->
+                  <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2.5 overflow-hidden mb-2">
+                    <div 
+                      class="h-2.5 rounded-full transition-all duration-1000 ease-out"
+                      :class="[
+                        predictions.top2.confidence > 0.7 ? 'bg-green-500' : 
+                        predictions.top2.confidence > 0.5 ? 'bg-yellow-500' : 'bg-orange-500'
+                      ]"
+                      :style="{ width: (predictions.top2.confidence * 100) + '%' }"
+                    ></div>
+                  </div>
+                  
+                  <p class="text-xs text-gray-600 dark:text-gray-400">
+                    {{ (predictions.top2.confidence * 100).toFixed(1) }}%
+                  </p>
+                </div>
+
+                <div class="mt-4 flex justify-end border-t border-blue-200 dark:border-gray-600 pt-2">
+                  <button
+                    @click="openDetails(predictions.top2.label)"
+                    class="text-sm font-semibold text-blue-800 dark:text-blue-300 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
+                  >
+                    View Details
+                  </button>
+                </div>
+              </div>
+
+              <!-- Top 3 Card -->
+              <div
+                v-if="predictions.top3"
+                class="flex flex-col justify-between border-2 border-blue-300 dark:border-blue-600 bg-blue-50 dark:bg-gray-700 p-4 rounded-xl shadow-sm"
+              >
+                <div>
+                  <div class="text-md font-bold text-blue-600 dark:text-blue-400 mb-2">TOP 3</div>
+                  <div class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                    {{ predictions.top3.label }}
+                  </div>
+                  
+                  <!-- NEW: Visual Confidence Bar -->
+                  <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2.5 overflow-hidden mb-2">
+                    <div 
+                      class="h-2.5 rounded-full transition-all duration-1000 ease-out"
+                      :class="[
+                        predictions.top3.confidence > 0.7 ? 'bg-green-500' : 
+                        predictions.top3.confidence > 0.5 ? 'bg-yellow-500' : 'bg-orange-500'
+                      ]"
+                      :style="{ width: (predictions.top3.confidence * 100) + '%' }"
+                    ></div>
+                  </div>
+                  
+                  <p class="text-xs text-gray-600 dark:text-gray-400">
+                    {{ (predictions.top3.confidence * 100).toFixed(1) }}%
+                  </p>
+                </div>
+
+                <div class="mt-4 flex justify-end border-t border-blue-200 dark:border-gray-600 pt-2">
+                  <button
+                    @click="openDetails(predictions.top3.label)"
+                    class="text-sm font-semibold text-blue-800 dark:text-blue-300 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
+                  >
+                    View Details
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div
+              class="text-xs border border-blue-100 dark:border-gray-700 bg-blue-50 dark:bg-gray-700 rounded-xl px-3 py-2 text-gray-700 dark:text-gray-300"
+            >
+              <span class="font-semibold text-red-600 dark:text-red-400">DISCLAIMER:</span>
+              Derm-AI assists in identifying possible skin conditions but is not a
+              substitute for professional medical advice.
+            </div>
+          </div>
+        </transition>
+
       </div>
-      <div class="text-sm text-gray-700 mb-1">
-        <strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{
-          (predictions.top1.yolo.confidence * 100).toFixed(1)
-        }}%)
-      </div> 
     </div>
-
-    <!-- Footer Button -->
-    <div class="mt-4 flex justify-end border-t border-blue-200 pt-2 ">
-      <button
-        @click="openDetails(predictions.top1.fused.label)"
-        class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
-      >
-        View Details
-      </button>
-    </div>
-  </div>
-
-  <!-- Top 2 Card -->
-  <div
-    v-if="predictions.top2"
-    class="flex flex-col justify-between border-3 border-blue-400 bg-blue-50 p-4 rounded-xl shadow-md h-40"
-  >
-    <div>
-      <div class="text-md font-bold text-blue-700 mb-2">TOP 2</div>
-      <div class="text-sm text-gray-700">
-        {{ predictions.top2.label }}
-        ({{ (predictions.top2.confidence * 100).toFixed(1) }}%)
-      </div>
-    </div>
-
-    <!-- Footer Button -->
-    <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
-      <button
-        @click="openDetails(predictions.top2.label)"
-        class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
-      >
-        View Details
-      </button>
-    </div>
-  </div>
-
-  <!-- Top 3 Card -->
-  <div
-    v-if="predictions.top3"
-    class="flex flex-col justify-between border-2 border-blue-300 bg-blue-50 p-4 rounded-xl shadow-sm h-35"
-  >
-    <div>
-      <div class="text-md font-bold text-blue-600 mb-2">TOP 3</div>
-      <div class="text-sm text-gray-700">
-        {{ predictions.top3.label }}
-        ({{ (predictions.top3.confidence * 100).toFixed(1) }}%)
-      </div>
-    </div>
-
-    <!-- Footer Button -->
-    <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
-      <button
-        @click="openDetails(predictions.top3.label)"
-        class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
-      >
-        View Details
-      </button>
-    </div>
-  </div>
-</div>
-
-
-    <!-- Disclaimer -->
-    <div
-      class="text-xs border border-blue-100 bg-blue-50 rounded-xl px-3 py-2 text-gray-700"
-    >
-      <span class="font-semibold text-red-600">DISCLAIMER:</span>
-      Derm-AI assists in identifying possible skin conditions but is not a
-      substitute for professional medical advice.
-    </div>
-  </div>
-</transition>
-
-      </div>
-    </div>
-
 
     <!-- Crop Modal -->
-
     <transition name="scale-fade">
       <div
         v-if="showCropper"
         class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3"
       >
         <div
-          class="relative bg-white rounded-2xl shadow-2xl border border-blue-100 w-full max-w-[600px] max-h-[80vh] flex flex-col items-center p-6 sm:p-8 space-y-5"
+          class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-blue-100 dark:border-gray-700 w-full max-w-[600px] max-h-[80vh] flex flex-col items-center p-6 sm:p-8 space-y-5"
         >
           <div class="w-full flex justify-between items-center">
-            <h2 class="font-extrabold text-lg sm:text-xl text-blue-700">
+            <h2 class="font-extrabold text-lg sm:text-xl text-blue-700 dark:text-blue-400">
               Crop Your Image
             </h2>
             <button
               @click="cancelCrop"
               :disabled="isLoading"
-              class="text-gray-500 hover:text-gray-700 text-lg font-bold disabled:opacity-50"
+              class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 text-lg font-bold disabled:opacity-50"
             >
               ✕
             </button>
           </div>
 
           <div
-            class="w-full flex-1 flex justify-center items-center overflow-hidden rounded-xl bg-blue-50 border border-blue-200 shadow-inner"
+            class="w-full flex-1 flex justify-center items-center overflow-hidden rounded-xl bg-blue-50 dark:bg-gray-700 border border-blue-200 dark:border-gray-600 shadow-inner"
           >
             <img
               id="cropperImage"
@@ -1035,7 +1366,7 @@ const printResults = () => {
             <button
               @click="cancelCrop"
               :disabled="isLoading"
-              class="px-5 py-2 bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 disabled:opacity-50"
+              class="px-5 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50"
             >
               Cancel
             </button>
@@ -1052,12 +1383,12 @@ const printResults = () => {
     </transition>
   </div>
 
-    <!-- Modal -->
-    <div
+  <!-- Modal -->
+  <div
     v-if="selectedDisease"
     class="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4"
   >
-    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-lg overflow-y-auto max-h-[90vh] p-6 relative">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-3xl w-full shadow-lg overflow-y-auto max-h-[90vh] p-6 relative">
       <div class="flex mt-6 absolute top-4 right-8">
         <button
           class="bg-red-500 rounded-4xl font-bold text-lg px-4 text-white hover:bg-red-600 transition border-3 border-black opacity-80 hover:opacity-100"
@@ -1082,24 +1413,24 @@ const printResults = () => {
       <div class="w-full h-1 bg-blue-500 mx-auto my-3 rounded-full"></div>
 
       <div class="space-y-5">
-        <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Description:</span>
+        <p class="text-gray-700 dark:text-gray-300 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+          <span class="text-blue-800 dark:text-blue-400 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Description:</span>
           {{ selectedDisease.description }}
         </p>
-        <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Cause:</span>
+        <p class="text-gray-700 dark:text-gray-300 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+          <span class="text-blue-800 dark:text-blue-400 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Cause:</span>
           {{ selectedDisease.cause }}
         </p>
-        <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Symptoms:</span>
+        <p class="text-gray-700 dark:text-gray-300 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
+          <span class="text-blue-800 dark:text-blue-400 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Symptoms:</span>
           {{ selectedDisease.symptoms.join(', ') }}
         </p>
-        <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">When to Seek Help:</span>
+        <p class="text-gray-700 dark:text-gray-300 text-justify max-sm:text-sm lg:text-lg md:text-md">
+          <span class="text-blue-800 dark:text-blue-400 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">When to Seek Help:</span>
           {{ selectedDisease.should_seek_professional }}
         </p>
-        <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md font-semibold italic">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Reference:</span>
+        <p class="text-gray-700 dark:text-gray-300 text-justify max-sm:text-sm lg:text-lg md:text-md font-semibold italic">
+          <span class="text-blue-800 dark:text-blue-400 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Reference:</span>
           {{ selectedDisease.references }}
         </p>
       </div>
@@ -1118,6 +1449,7 @@ const printResults = () => {
   opacity: 0;
   transform: scale(0.95);
 }
+
 .fade-slide-enter-active {
   transition: all 0.6s ease;
 }
@@ -1125,6 +1457,28 @@ const printResults = () => {
   opacity: 0;
   transform: translateY(20px);
 }
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: all 0.3s ease;
+  max-height: 300px;
+}
+.slide-down-enter-from,
+.slide-down-leave-to {
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+}
+
 .loader-dots {
   display: flex;
   justify-content: center;
@@ -1181,5 +1535,20 @@ const printResults = () => {
     right: 24px;
     border-color: white transparent transparent transparent;
   }
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+}
+.dark ::-webkit-scrollbar-track {
+  background: #374151;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #6b7280;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }
 </style>
