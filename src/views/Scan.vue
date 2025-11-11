@@ -844,27 +844,27 @@ const printResults = () => {
   >
     <div>
       <div class="text-lg font-bold text-blue-800 mb-2">TOP 1</div>
-      <div class="text-sm text-gray-700 mb-1">
-        <strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{
-          (predictions.top1.yolo.confidence * 100).toFixed(1)
+      <div class="text-sm text-blue-700 font-bold">
+        <strong>Fused:</strong> {{ predictions.top1.fused.label }} ({{
+          (predictions.top1.fused.confidence * 100).toFixed(1)
         }}%)
-      </div>
+      </div>  
       <div class="text-sm text-gray-700 mb-1">
         <strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{
           (predictions.top1.effnet.confidence * 100).toFixed(1)
         }}%)
       </div>
-      <div class="text-sm text-blue-700 font-bold">
-        <strong>Fused:</strong> {{ predictions.top1.fused.label }} ({{
-          (predictions.top1.fused.confidence * 100).toFixed(1)
+      <div class="text-sm text-gray-700 mb-1">
+        <strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{
+          (predictions.top1.yolo.confidence * 100).toFixed(1)
         }}%)
-      </div>
+      </div> 
     </div>
 
     <!-- Footer Button -->
     <div class="mt-4 flex justify-end border-t border-blue-200 pt-2 ">
       <button
-        @click="openDetails(predictions.top1.yolo.label)"
+        @click="openDetails(predictions.top1.fused.label)"
         class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
       >
         View Details
