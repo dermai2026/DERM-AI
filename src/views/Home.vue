@@ -40,7 +40,7 @@ onMounted(async () => {
 
 <template>
   <!-- WRAPPER to disable horizontal scroll -->
-  <div class="overflow-x-hidden w-full">
+  <div class="overflow-x-hidden w-screen max-w-screen">
 
     <!-- Lg & Md screens -->
     <div class="hidden md:block bg-white dark:bg-gray-900 dark:text-gray-100 transition-colors">
@@ -166,7 +166,7 @@ onMounted(async () => {
     </div>
 
     <!-- Cards -->
-    <div id="skin-container" class="px-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 overflow-x-hidden">
+    <div id="skin-container" class="px-4 md:px-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 overflow-x-hidden">
       <div
         v-for="(disease, index) in skinConditions"
         :key="disease.name"
@@ -176,7 +176,7 @@ onMounted(async () => {
         :data-aos-delay="index * 100"
       >
         <div class="p-5 flex-1">
-          <img :src="disease.image" :alt="disease.name" class="rounded-xl w-full h-48 object-cover" />
+          <img :src="selectedDisease.image" class="rounded-xl w-full max-w-full h-64 object-cover">
 
           <h2 class="text-2xl font-bold mb-2 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl">
             {{ disease.name }}

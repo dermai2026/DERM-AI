@@ -65,7 +65,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- ✅ GLOBAL DARK MODE BUTTON (Always Visible) -->
+  <!-- ✅ GLOBAL DARK MODE BUTTON -->
   <button
     @click="toggleDarkMode"
     class="fixed top-4 right-4 z-[200000] w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center shadow-lg hover:scale-110 transition-all duration-300"
@@ -210,7 +210,7 @@ onUnmounted(() => {
     </div>
   </div>
 
-  <!-- ✅ Navbar for Login/Register (back button) -->
+  <!-- ✅ Navbar for Login/Register (Back button) -->
   <div
     class="bg-[#00296B] sticky px-5 items-center opacity-90 z-40"
     :class="newNav ? 'flex' : 'hidden'"

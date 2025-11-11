@@ -935,7 +935,7 @@ const printResults = () => {
           
           <!-- Tooltip Content -->
           <div
-              v-show="!isMobile || tooltipStates.howToUse"
+              v-if="!isMobile || tooltipStates.howToUse"
               :class="[
                 'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 transition-all duration-300 z-30',
                 isMobile ? 'w-[280px] max-w-[calc(100vw-2rem)] right-0 bottom-14' : 'w-80 right-12 top-0',
@@ -1570,7 +1570,6 @@ const printResults = () => {
     right: 20px !important;
     flex-direction: row !important;
     gap: 12px !important;
-    pointer-events: none;
     z-index: 99999 !important;
   }
   
@@ -1579,6 +1578,7 @@ const printResults = () => {
     right: 0 !important;
     bottom: 60px !important;
     left: auto !important;
+    pointer-events: auto !important;
   }
   
   .floating-info .group > div::before {
