@@ -46,6 +46,11 @@ const tncAccepted = ref(false);
 // Scroll control state
 const isScrollLocked = ref(false);
 
+window.addEventListener("resize", () => {
+  isMobile.value = window.innerWidth <= 950;
+});
+
+
 // Terms & Conditions functions
 const forceShowTNC = () => {
   // reset gate every time we (re)enter the route/component
@@ -536,9 +541,11 @@ const toggleFlash = async () => {
 onMounted(() => {
   setTimeout(() => (showCard.value = true), 300);
   window.addEventListener('click', handleClickOutside);
-  window.addEventListener('resize', handleResize);
+  window.addEventListener("resize", () => {
+    isMobile.value = window.innerWidth <= 950;
+  });
 
-  
+  document.addEventListener("click", handleClickOutside);
 
   checkFlashAvailability();
 
@@ -894,89 +901,98 @@ const printResults = () => {
       </div>
     </transition>
 
-    <div class="fixed z-[99999] md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info">
-      <!-- How to Use -->
-      <div class="relative group">
-        <button
-          @click="toggleTooltip('howToUse')"
-          class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-blue-400/50 transition"
-          title="How to Use"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-5 w-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-        </button>
-        
-        <!-- Tooltip Content -->
-        <div
-          :class="[
-            'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 transition-all duration-300 z-30',
-            isMobile ? 'w-[280px] max-w-[calc(100vw-2rem)] right-0 bottom-14' : 'w-80 right-12 top-0',
-            {
-              'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
-              'tooltip-visible': tooltipStates.howToUse && isMobile
-            }
-          ]"
-        >
-          <h3 class="text-blue-600 dark:text-blue-400 font-bold text-lg mb-2">How to Use Derm-AI</h3>
-          <p class="leading-relaxed text-gray-700 dark:text-gray-300">
-            1. Click <b>Start Camera</b> to capture your skin.<br />
-            2. Or click <b>Choose File</b> to upload an image.<br />
-            3. Then click <b>Predict Image</b> to analyze your results.<br /><br />
-            For best accuracy, use clear and well-lit photos.
-          </p>
-        </div>
-      </div>
+    <div class="fixed top-0 left-0 w-full h-full bg-[#00296b] text-white transform transition-transform duration-300 z-[9999] flex flex-col justify-between"
+      :class="{
+        'translate-y-0 pointer-events-auto': isOpen,
+        '-translate-y-full pointer-events-none': !isOpen,
+      }">
 
-      <!-- Disclaimer -->
-      <div class="relative group">
-        <button
-          @click="toggleTooltip('disclaimer')"
-          class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-red-400/50 transition"
-          title="Disclaimer"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-            class="h-5 w-5"
-            stroke="currentColor"
+      <!-- ✅ Add wrapper HERE -->
+      <div class="floating-info flex flex-col gap-4">
+
+        <!-- How to Use -->
+        <div class="relative group">
+          <button
+            @click="toggleTooltip('howToUse')"
+            class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-blue-400/50 transition"
+            title="How to Use"
           >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-        </button>
-        
-        <!-- Tooltip Content -->
-        <div
-          :class="[
-            'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 transition-all duration-300 z-30',
-            isMobile ? 'w-[280px] max-w-[calc(100vw-2rem)] right-0 bottom-14' : 'w-96 right-12 top-0',
-            {
-              'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
-              'tooltip-visible': tooltipStates.disclaimer && isMobile
-            }
-          ]"
-        >
-          <h3 class="text-red-600 dark:text-red-400 font-bold text-lg mb-2">Important Notice</h3>
-          <p class="leading-relaxed text-gray-700 dark:text-gray-300">
-            Derm-AI is for educational and awareness purposes only. It is not a replacement for diagnosis or treatment by a licensed dermatologist.
-          </p>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </button>
+          
+          <!-- Tooltip Content -->
+          <div
+              v-show="!isMobile || tooltipStates.howToUse"
+              :class="[
+                'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 transition-all duration-300 z-30',
+                isMobile ? 'w-[280px] max-w-[calc(100vw-2rem)] right-0 bottom-14' : 'w-80 right-12 top-0',
+                {
+                  'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile
+                }
+              ]"
+            >
+            <h3 class="text-blue-600 dark:text-blue-400 font-bold text-lg mb-2">How to Use Derm-AI</h3>
+            <p class="leading-relaxed text-gray-700 dark:text-gray-300">
+              1. Click <b>Start Camera</b> to capture your skin.<br />
+              2. Or click <b>Choose File</b> to upload an image.<br />
+              3. Then click <b>Predict Image</b> to analyze your results.<br /><br />
+              For best accuracy, use clear and well-lit photos.
+            </p>
+          </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="relative group">
+          <button
+            @click="toggleTooltip('disclaimer')"
+            class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-red-400/50 transition"
+            title="Disclaimer"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              class="h-5 w-5"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </button>
+          
+          <!-- Tooltip Content -->
+          <div
+            :class="[
+              'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 transition-all duration-300 z-30',
+              isMobile ? 'w-[280px] max-w-[calc(100vw-2rem)] right-0 bottom-14' : 'w-96 right-12 top-0',
+              {
+                'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
+                'tooltip-visible': tooltipStates.disclaimer && isMobile
+              }
+            ]"
+          >
+            <h3 class="text-red-600 dark:text-red-400 font-bold text-lg mb-2">Important Notice</h3>
+            <p class="leading-relaxed text-gray-700 dark:text-gray-300">
+              Derm-AI is for educational and awareness purposes only. It is not a replacement for diagnosis or treatment by a licensed dermatologist.
+            </p>
+          </div>
         </div>
       </div>
     </div>

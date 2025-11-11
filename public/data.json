@@ -12,10 +12,8 @@
       ],
       "should_seek_professional": "Although generally healthy, normal skin can still develop temporary dryness, acne, or sensitivity due to environmental changes or product reactions. Regular dermatological evaluation ensures continued skin health.",
       "image": "/img/NormalSkin.jpg",
-      "references": 
-        "American Academy of Dermatology (2023). Skin care basics: Normal skin type.Mayo Clinic. (2022). Healthy skin: The basics."
+      "references": "American Academy of Dermatology (2023). Skin care basics: Normal skin type.Mayo Clinic. (2022). Healthy skin: The basics."
     },
-
 
     {
       "name": "Acne",
@@ -30,10 +28,8 @@
       ],
       "should_seek_professional": "Medical consultation is necessary when acne becomes painful, cystic, or leaves scars, or when it does not respond to over-the-counter treatments. Dermatologists may recommend topical retinoids, antibiotics, or hormonal therapy depending on severity.",
       "image": "/img/Acne.jpg",
-      "references": 
-        "Zaenglein, A. L., et al. (2016). Guidelines of care for the management of acne vulgaris. Journal of the American Academy of Dermatology, 74(5), 945–973.Mayo Clinic. (2023). Acne: Symptoms and causes."
+      "references": "Zaenglein, A. L., et al. (2016). Guidelines of care for the management of acne vulgaris. Journal of the American Academy of Dermatology, 74(5), 945–973.Mayo Clinic. (2023). Acne: Symptoms and causes."
     },
-
 
     {
       "name": "Eczema",
@@ -47,10 +43,8 @@
       ],
       "should_seek_professional": "If itching disrupts sleep, lesions become infected, or symptoms interfere with daily activities, medical evaluation is needed. Management includes topical corticosteroids, moisturizers, and lifestyle modifications to minimize flare-ups.",
       "image": "/img/Eczema.jpg",
-      "references": 
-        "Eichenfield, L. F., et al. (2014). Guidelines of care for the management of atopic dermatitis. Pediatrics, 134(6), e1735–e1744.National Eczema Association. (2022). Understanding eczema."
+      "references": "Eichenfield, L. F., et al. (2014). Guidelines of care for the management of atopic dermatitis. Pediatrics, 134(6), e1735–e1744.National Eczema Association. (2022). Understanding eczema."
     },
-
 
     {
       "name": "Moles",
@@ -64,14 +58,12 @@
       ],
       "should_seek_professional": "Dermatologic consultation is essential for moles that change in color, size, or texture, or if they itch, bleed, or develop irregular borders.",
       "image": "/img/Moles.jpg",
-      "references": 
-        "Skin Cancer Foundation. (2023). Common moles and atypical moles.Mayo Clinic. (2022). Moles: Overview and care."
+      "references": "Skin Cancer Foundation. (2023). Common moles and atypical moles.Mayo Clinic. (2022). Moles: Overview and care."
     },
-
 
     {
       "name": "Psoriasis",
-      "description": "Psoriasis is a chronic autoimmune disorder that accelerates the skin cell life cycle, causing rapid buildup of skin cells on the surface. This leads to the formation of thick, red plaques covered with silvery scales. The condition can occur on any part of the body, commonly affecting the elbows, knees, scalp, and lower back.,",
+      "description": "Psoriasis is a chronic autoimmune disorder that accelerates the skin cell life cycle, causing rapid buildup of skin cells on the surface. This leads to the formation of thick, red plaques covered with silvery scales. The condition can occur on any part of the body, commonly affecting the elbows, knees, scalp, and lower back.",
       "cause": "The disease results from an overactive immune system that mistakenly attacks healthy skin cells. Genetic predisposition, stress, infections, and certain medications can trigger or worsen symptoms.",
       "symptoms": [
         "Red, raised patches with silvery scales",
@@ -81,10 +73,8 @@
       ],
       "should_seek_professional": "Seek medical attention if psoriasis affects large portions of the body, causes pain or itching that disrupts sleep, or is associated with swollen or stiff joints (possible psoriatic arthritis). Severe cases may require biologic therapies, phototherapy, or systemic medications under medical supervision.",
       "image": "/img/Psoriasis.jpg",
-      "references": 
-        "National Psoriasis Foundation. (2023). Understanding Psoriasis.Mayo Clinic. (2022). Psoriasis: Symptoms and causes."
+      "references": "National Psoriasis Foundation. (2023). Understanding Psoriasis.Mayo Clinic. (2022). Psoriasis: Symptoms and causes."
     },
-
 
     {
       "name": "Basal Cell Carcinoma",
@@ -98,22 +88,35 @@
       ],
       "should_seek_professional": "Early dermatologic evaluation is essential for any persistent or unusual skin lesion. Treatment options include surgical excision, cryotherapy, topical medications, or photodynamic therapy, depending on lesion size and location.",
       "image": "/img/BCC.jpg",
-      "references"
-        : "American Cancer Society. (2023). Basal and Squamous Cell Skin Cancers. Skin Cancer Foundation. (2022). Basal Cell Carcinoma Overview."
+      "references": "American Cancer Society. (2023). Basal and Squamous Cell Skin Cancers. Skin Cancer Foundation. (2022). Basal Cell Carcinoma Overview."
     },
-
 
     {
       "name": "Vitiligo",
       "description": "Vitiligo is a chronic pigmentary disorder characterized by the progressive loss of skin color due to the destruction of melanocytes, the cells responsible for producing melanin. It manifests as well-defined white patches on the skin and may also affect hair and mucous membranes. While not contagious or life-threatening, vitiligo can have significant psychosocial impacts due to its visible nature.",
-      "cause": "The exact cause remains unclear, but autoimmune mechanisms are strongly implicated. The body’s immune system mistakenly targets melanocytes, leading to depigmentation. Genetic susceptibility, oxidative stress, and environmental triggers such as sunburn or emotional stress may contribute to disease onset.",
+      "cause": "The exact cause remains unclear, but autoimmune mechanisms are strongly implicated. The body's immune system mistakenly targets melanocytes, leading to depigmentation. Genetic susceptibility, oxidative stress, and environmental triggers such as sunburn or emotional stress may contribute to disease onset.",
       "symptoms": [
         "White or depigmented patches of skin, often appearing symmetrically on the hands, face, or around body openings. Hair within affected areas may turn white or gray. The condition is usually asymptomatic but may increase sun sensitivity."
       ],
-      "should_seek_professional": "SConsultation with a dermatologist is recommended for diagnosis and treatment options such as topical corticosteroids, phototherapy, or depigmentation therapy in widespread cases. Psychological support or counseling may also be beneficial.",
+      "should_seek_professional": "Consultation with a dermatologist is recommended for diagnosis and treatment options such as topical corticosteroids, phototherapy, or depigmentation therapy in widespread cases. Psychological support or counseling may also be beneficial.",
       "image": "/img/Vitiligo.jpg.webp",
-      "references": 
-        "National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIAMS). (2023). Vitiligo: Overview. World Health Organization (WHO). (2022). Vitiligo Fact Sheet."
+      "references": "National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIAMS). (2023). Vitiligo: Overview. World Health Organization (WHO). (2022). Vitiligo Fact Sheet."
+    },
+
+    {
+      "name": "Unknown",
+      "description": "This category represents cases where the system is unable to confidently identify a specific skin condition from the provided image. Various factors such as low image quality, unclear lighting, small lesion size, or conditions not included in the dataset can contribute to uncertain predictions.",
+      "cause": "Uncertainty may arise due to insufficient visual data, atypical lesion appearance, image noise, or limitations in the trained model. It may also result from conditions not represented in the dataset or overlapping features between skin conditions.",
+      "symptoms": [
+        "Random Objects",
+        "Unclear features",
+        "poor lighting",
+        "blurry or obstructed image",
+        "lesion not matching known patterns"
+      ],
+      "should_seek_professional": "If you are concerned or notice changes in the size, color, shape, or texture of the affected area, it is recommended to consult a licensed dermatologist for an accurate evaluation.",
+      "image": "/img/unknown.png",
+      "references": "General AI uncertainty handling guidelines. Dermatology best practices for unclear lesions."
     }
   ]
 }
