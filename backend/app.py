@@ -21,6 +21,11 @@ from supabase_config import log_prediction_result
 # Set matplotlib cache to tmp to avoid IO issues
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/.cache/matplotlib")
 
+# Prediction thresholds
+YOLO_CONFIDENCE_THRESHOLD = 0.10
+EFFNET_MIN_CONFIDENCE = 0.90
+BCC_CONFIDENCE_THRESHOLD = 0.60
+
 # Logging setup
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("skin-ai")
@@ -157,12 +162,6 @@ def effnet_predict(image: Image.Image, model: EffnetWrapper) -> np.ndarray:
 
     probs = np.mean(preds, axis=0).squeeze()
     probs = calibrate_probs(probs, temperature=0.9)
-
-    # Slight BCC confidence boost
-    bcc_idx = CLASS_NAMES.index("Basal Cell Carcinoma")
-    if 0.05 < probs[bcc_idx] < 0.20:
-        probs[bcc_idx] *= 1.25
-        probs /= probs.sum()
 
     return probs
 

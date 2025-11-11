@@ -45,6 +45,64 @@ const cameraHint = ref("");
 const hintColor = ref("bg-gray-700");
 let hintInterval = null;
 
+// Terms & Conditions state
+const showPrivacyNotice = ref(true);
+const tncAccepted = ref(false);
+
+// Scroll control state
+const isScrollLocked = ref(false);
+
+// Terms & Conditions functions
+const forceShowTNC = () => {
+  // reset gate every time we (re)enter the route/component
+  tncAccepted.value = false;
+  showPrivacyNotice.value = true;
+  // ensure nothing runs behind the gate
+  stopCamera();
+  stopCameraHint();
+  setPageScroll(true);
+};
+
+const onAccepted = () => {
+  tncAccepted.value = true;
+  showPrivacyNotice.value = false;
+};
+
+const onDeclined = () => {
+  // Clean up, unlock scroll, then redirect home
+  stopCamera();
+  stopCameraHint();
+  setPageScroll(false);
+  router.replace("/");
+};
+
+// Scroll control functions
+const setPageScroll = (locked) => {
+  const val = locked ? "hidden" : "";
+  const h = locked ? "100%" : "";
+  const ob = locked ? "none" : "";
+  document.documentElement.style.overflow = val;
+  document.body.style.overflow = val;
+  document.documentElement.style.height = h;
+  document.body.style.height = h;
+  document.documentElement.style.overscrollBehavior = ob;
+  document.body.style.overscrollBehavior = ob;
+};
+
+const applyResponsiveScroll = () => {
+  if (showCropper.value) {
+    setPageScroll(true);
+    return;
+  }
+  if (window.matchMedia("(min-width: 1025px)").matches) {
+    setPageScroll(true);
+  } else {
+    setPageScroll(false);
+  }
+};
+
+const handleResize = () => applyResponsiveScroll();
+
 // Tooltip states for mobile
 const tooltipStates = ref({
   howToUse: false,
@@ -83,23 +141,15 @@ const handleClickOutside = (event) => {
   }
 };
 
-// Update isMobile on resize
-const handleResize = () => {
-  isMobile.value = window.innerWidth <= 950;
-  if (!isMobile.value) {
-    Object.keys(tooltipStates.value).forEach(key => {
-      tooltipStates.value[key] = false;
-    });
-  }
-};
-
 // NEW: Dark mode functions
 const toggleDarkMode = () => {
+  console.log('Toggling dark mode');
   isDarkMode.value = !isDarkMode.value;
+  console.log('New dark mode state:', isDarkMode.value);
   localStorage.setItem('dermAI_darkMode', isDarkMode.value);
   updateDarkMode();
+  console.log('Dark mode updated');
 };
-
 const updateDarkMode = () => {
   if (isDarkMode.value) {
     document.documentElement.classList.add('dark');
@@ -107,7 +157,6 @@ const updateDarkMode = () => {
     document.documentElement.classList.remove('dark');
   }
 };
-
 // NEW: Load session history
 const loadSessionHistory = () => {
   const stored = localStorage.getItem('dermAI_session_history');
@@ -201,7 +250,11 @@ const startCamera = async () => {
     uploadedImage.value = null;
     selectedFile.value = null;
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user" },
+      video: {
+        facingMode: "environment",
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      },
     });
     if (videoRef.value) videoRef.value.srcObject = stream;
     isCameraOn.value = true;
@@ -509,6 +562,50 @@ const sendToBackend = async () => {
   }
 };
 
+const hasFlash = ref(false);
+const isFlashOn = ref(false);
+
+const checkFlashAvailability = async () => {
+  try {
+    const constraints = {
+      video: {
+        facingMode: "environment",
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      }
+    };
+    
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    const tracks = stream.getTracks();
+    hasFlash.value = tracks.some(track => track.getCapabilities().torch !== undefined);
+    tracks.forEach(track => track.stop());
+  } catch (error) {
+    console.error("Error checking flash availability:", error);
+    hasFlash.value = false;
+  }
+};
+
+const toggleFlash = async () => {
+  if (!stream || !hasFlash.value) return;
+  
+  try {
+    const track = stream.getVideoTracks()[0];
+    if (track.getCapabilities().torch !== undefined) {
+      isFlashOn.value = !isFlashOn.value;
+      await track.applyConstraints({
+        advanced: [{
+          torch: isFlashOn.value
+        }]
+      });
+    }
+  } catch (error) {
+    console.error("Error toggling flash:", error);
+    errorMessage.value = 'Failed to toggle flash. Please try again.';
+    showError.value = true;
+    setTimeout(() => showError.value = false, 5000);
+  }
+};
+
 onMounted(() => {
   setTimeout(() => (showCard.value = true), 300);
   window.addEventListener('click', handleClickOutside);
@@ -521,6 +618,17 @@ onMounted(() => {
   
   // NEW: Load session history
   loadSessionHistory();
+
+  checkFlashAvailability();
+
+    // Initialize TNC gate
+  forceShowTNC();
+  
+  // Initialize scroll control
+  applyResponsiveScroll();
+  
+  // Set up resize listener
+  window.addEventListener('resize', handleResize)
 });
 
 onBeforeUnmount(() => {
@@ -531,6 +639,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('click', handleClickOutside);
   window.removeEventListener('resize', handleResize);
 });
+
+watch(showCropper, () => applyResponsiveScroll());
 
 // Load your JSON data
 onMounted(async () => {
@@ -802,6 +912,40 @@ const printResults = () => {
 </script>
 
 <template>
+  <!-- Terms & Conditions Overlay -->
+  <transition name="fade">
+    <div v-if="showPrivacyNotice" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 w-[90%] max-w-md">
+        <h2 class="text-2xl font-bold text-center mb-4 text-blue-700 dark:text-blue-400">
+          Terms & Conditions
+        </h2>
+        <div class="text-gray-600 dark:text-gray-300 mb-6">
+          <p class="mb-4">
+            By using Derm-AI, you acknowledge that this application is for educational and awareness purposes only.
+            It is not a replacement for professional medical diagnosis or treatment.
+          </p>
+          <p>
+            Please consult a qualified healthcare professional for proper diagnosis and treatment.
+          </p>
+        </div>
+        <div class="flex justify-end space-x-4">
+          <button
+            @click="onDeclined"
+            class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+          >
+            Decline
+          </button>
+          <button
+            @click="onAccepted"
+            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            Accept
+          </button>
+        </div>
+      </div>
+    </div>
+  </transition>
+
   <!-- DermAI Scan Page -->
   <div
     class="relative flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 dark:from-gray-900 dark:to-gray-800 overflow-hidden px-4 sm:px-6 py-10 transition-colors duration-300"
@@ -831,7 +975,7 @@ const printResults = () => {
 
     <!-- NEW: Dark Mode Toggle -->
     <button 
-      @click="toggleDarkMode"
+       @click="toggleDarkMode"
       class="fixed bottom-4 left-4 w-12 h-12 bg-gray-800 dark:bg-white text-white dark:text-gray-800 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition z-40"
       title="Toggle Dark Mode"
     >
@@ -843,12 +987,11 @@ const printResults = () => {
       </svg>
     </button>
 
-    <div
-      class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info"
-    >
+    <div class="fixed md:top-[90px] top-[110px] right-4 sm:right-6 flex flex-col space-y-3 z-40 pointer-events-auto floating-info">
       <!-- How to Use -->
-      <div class="relative group" @click="toggleTooltip('howToUse')">
+      <div class="relative group">
         <button
+          @click="toggleTooltip('howToUse')"
           class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-blue-400/50 transition"
           title="How to Use"
         >
@@ -867,12 +1010,16 @@ const printResults = () => {
             />
           </svg>
         </button>
-        <!-- Tooltip -->
+        
+        <!-- Tooltip Content -->
         <div
-          :class="['absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 w-80 right-12 top-0 transition-opacity duration-300 z-30', {
-            'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
-            'tooltip-visible': tooltipStates.howToUse && isMobile
-          }]"
+          :class="[
+            'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 w-80 right-12 top-0 transition-all duration-300 z-30',
+            {
+              'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
+              'tooltip-visible': tooltipStates.howToUse && isMobile
+            }
+          ]"
         >
           <h3 class="text-blue-600 dark:text-blue-400 font-bold text-lg mb-2">How to Use Derm-AI</h3>
           <p class="leading-relaxed text-gray-700 dark:text-gray-300">
@@ -885,16 +1032,17 @@ const printResults = () => {
       </div>
 
       <!-- Disclaimer -->
-      <div class="relative group" @click="toggleTooltip('disclaimer')">
+      <div class="relative group">
         <button
+          @click="toggleTooltip('disclaimer')"
           class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-red-400/50 transition"
           title="Disclaimer"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            class="h-5 w-5"
-            fill="none"
+            fill="currentColor"
             viewBox="0 0 24 24"
+            class="h-5 w-5"
             stroke="currentColor"
           >
             <path
@@ -905,12 +1053,16 @@ const printResults = () => {
             />
           </svg>
         </button>
-        <!-- Tooltip -->
+        
+        <!-- Tooltip Content -->
         <div
-          :class="['absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 w-96 right-12 top-0 transition-opacity duration-300 z-30', {
-            'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
-            'tooltip-visible': tooltipStates.disclaimer && isMobile
-          }]"
+          :class="[
+            'absolute flex flex-col bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm sm:text-base border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl p-5 w-96 right-12 top-0 transition-all duration-300 z-30',
+            {
+              'hidden opacity-0 group-hover:flex group-hover:opacity-100': !isMobile,
+              'tooltip-visible': tooltipStates.disclaimer && isMobile
+            }
+          ]"
         >
           <h3 class="text-red-600 dark:text-red-400 font-bold text-lg mb-2">Important Notice</h3>
           <p class="leading-relaxed text-gray-700 dark:text-gray-300">
@@ -1078,6 +1230,19 @@ const printResults = () => {
               >
                 📷 Ready
               </div>
+              <button 
+                v-if="hasFlash"
+                @click="toggleFlash"
+                :disabled="!isCameraOn"
+                class="absolute bottom-16 right-4 w-12 h-12 bg-gray-800 dark:bg-white text-white dark:text-gray-800 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition z-40"
+                >
+                <svg v-if="!isFlashOn" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 1a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 20h18v2H3v-2zm0-4h18v2H3v-2zm0-4h18v2H3v-2z"/>
+                </svg>
+                <svg v-else class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 1a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM3 20h18v2H3v-2zm0-4h18v2H3v-2zm0-4h18v2H3v-2z"/>
+                </svg>
+              </button>
             </div>
 
             <!-- Predict Button -->
@@ -1499,6 +1664,7 @@ const printResults = () => {
 .loader-dots div { animation-delay: 0.2s; }
 .loader-dots::after { animation-delay: 0.4s; }
 
+
 @keyframes bounce {
   from {
     transform: translateY(0);
@@ -1524,12 +1690,14 @@ const printResults = () => {
     flex-direction: row !important;
     gap: 12px !important;
   }
+  
   .floating-info .group > div {
     max-width: 220px;
     right: 0 !important;
     bottom: 60px !important;
     left: auto !important;
   }
+  
   .floating-info .group > div::before {
     bottom: -8px;
     right: 24px;
