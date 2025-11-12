@@ -25,7 +25,7 @@ onMounted(async () => {
   try {
     const res = await fetch('/data.json')
     const data = await res.json()
-    skinConditions.value = data.skinConditions
+    skinConditions.value = data.skinConditions || []
   } catch (err) {
     console.error('Error loading JSON:', err)
   }
@@ -176,7 +176,11 @@ onMounted(async () => {
         :data-aos-delay="index * 100"
       >
         <div class="p-5 flex-1">
-          <img :src="selectedDisease.image" class="rounded-xl w-full max-w-full h-64 object-cover">
+          <!-- ✅ Fixed: Use disease.image instead of selectedDisease.image -->
+          <img v-if="disease.image" :src="disease.image" :alt="disease.name" class="rounded-xl w-full max-w-full h-64 object-cover" />
+          <div v-else class="w-full h-64 bg-gray-200 dark:bg-gray-700 rounded-xl flex justify-center items-center text-gray-500">
+            No Image
+          </div>
 
           <h2 class="text-2xl font-bold mb-2 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl">
             {{ disease.name }}
@@ -212,7 +216,16 @@ onMounted(async () => {
           X
         </button>
 
-        <img :src="selectedDisease.image" :alt="selectedDisease.name" class="rounded-xl w-full h-64 object-cover" />
+        <img
+          v-if="selectedDisease?.image"
+          :src="selectedDisease.image"
+          :alt="selectedDisease.name"
+          class="rounded-xl w-full h-64 object-cover"
+        />
+
+        <div v-else class="w-full h-64 bg-gray-200 dark:bg-gray-700 rounded-xl flex justify-center items-center text-gray-500">
+          No Image
+        </div>
 
         <h2 class="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl p-2">
           {{ selectedDisease.name }}
@@ -223,23 +236,23 @@ onMounted(async () => {
         <div class="space-y-5">
           <p class="text-gray-700 dark:text-gray-300 text-justify">
             <span class="text-blue-800 dark:text-blue-400 font-bold">Description:</span>
-            {{ selectedDisease.description }}
+            {{ selectedDisease.description || 'No description available.' }}
           </p>
           <p class="text-gray-700 dark:text-gray-300 text-justify">
             <span class="text-blue-800 dark:text-blue-400 font-bold">Cause:</span>
-            {{ selectedDisease.cause }}
+            {{ selectedDisease.cause || 'N/A' }}
           </p>
           <p class="text-gray-700 dark:text-gray-300 text-justify">
             <span class="text-blue-800 dark:text-blue-400 font-bold">Symptoms:</span>
-            {{ selectedDisease.symptoms.join(', ') }}
+            {{ selectedDisease.symptoms?.join(', ') || 'N/A' }}
           </p>
           <p class="text-gray-700 dark:text-gray-300 text-justify">
             <span class="text-blue-800 dark:text-blue-400 font-bold">When to Seek Help:</span>
-            {{ selectedDisease.should_seek_professional }}
+            {{ selectedDisease.should_seek_professional || 'N/A' }}
           </p>
           <p class="text-gray-700 dark:text-gray-300 text-justify italic">
             <span class="text-blue-800 dark:text-blue-400 font-bold">Reference:</span>
-            {{ selectedDisease.references }}
+            {{ selectedDisease.references || 'N/A' }}
           </p>
         </div>
       </div>
