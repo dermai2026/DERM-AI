@@ -13,7 +13,7 @@ const isLoading = ref(false);
 const showTerms = ref(false);
 const showPrivacy = ref(false);
 const showPrivacyNotice = ref(false);
-const isGoogleSignup = ref(false);
+const isGoogleSignup = ref(false); // Track if it's Google signup
 
 const router = useRouter();
 
@@ -89,7 +89,7 @@ const register = async () => {
     return;
   }
   
-  // Show Privacy Notice modal for email/password signup
+  // Show Privacy Notice modal
   isGoogleSignup.value = false;
   showPrivacyNotice.value = true;
 };
@@ -98,13 +98,13 @@ const register = async () => {
 const handlePrivacyAccepted = async () => {
   showPrivacyNotice.value = false;
   
-  // If it's Google signup, save privacy and redirect
+  // If it's Google signup, redirect to Google OAuth
   if (isGoogleSignup.value) {
-    await saveGooglePrivacyAcceptance();
+    await handleGoogleSignup();
     return;
   }
   
-  // Email/Password registration flow
+  // Otherwise, proceed with email/password registration
   isLoading.value = true;
   
   try {
@@ -198,26 +198,25 @@ const saveGooglePrivacyAcceptance = async () => {
 // Handle Privacy Notice Decline
 const handlePrivacyDeclined = async () => {
   showPrivacyNotice.value = false;
-  
-  if (isGoogleSignup.value) {
-    // Sign out the Google user
-    await supabase.auth.signOut();
-    alert("You must accept the Terms and Privacy Policy to use DermAI.");
-    isGoogleSignup.value = false;
-  } else {
-    alert("You must accept the Terms and Privacy Policy to create an account.");
-  }
+  isGoogleSignup.value = false;
+  alert("You must accept the Terms and Privacy Policy to create an account.");
 };
 
-// Google Sign Up - Redirect immediately, handle privacy on callback
+// Google Sign Up - Show Privacy Notice First
 const registerWithGoogle = async () => {
+  isGoogleSignup.value = true;
+  showPrivacyNotice.value = true;
+};
+
+// Handle Google Sign Up after privacy acceptance
+const handleGoogleSignup = async () => {
   isLoading.value = true;
   
   try {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/register`,
+        redirectTo: `${window.location.origin}/home`,
         queryParams: {
           access_type: 'offline',
           prompt: 'consent',
@@ -230,7 +229,8 @@ const registerWithGoogle = async () => {
     console.log("Google Sign Up started:", data);
   } catch (error) {
     console.error("Google sign up error:", error.message);
-    alert(`Google sign up failed: ${error.message}`);
+    alert(error.message);
+  } finally {
     isLoading.value = false;
   }
 };
