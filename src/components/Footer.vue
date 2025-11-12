@@ -25,18 +25,10 @@
           <h3 class="text-lg font-bold mb-2">Quick Links</h3>
           <ul class="space-y-2 text-gray-300 text-base">
             <li>
-              <router-link
-                to="/Home"
-                class="hover:text-blue-300 transition underline"
-                >Home</router-link
-              >
+              <router-link to="/Home" class="hover:text-blue-300 transition underline">Home</router-link>
             </li>
             <li>
-              <router-link
-                to="/Gallery"
-                class="hover:text-blue-300 transition underline"
-                >Gallery</router-link
-              >
+              <router-link to="/Gallery" class="hover:text-blue-300 transition underline">Gallery</router-link>
             </li>
           </ul>
         </div>
@@ -46,18 +38,11 @@
           <h3 class="text-lg font-bold mb-2">Support</h3>
           <ul class="space-y-2 text-gray-300 text-base">
             <li>
-              <router-link
-                to="/Guide"
-                class="hover:text-blue-300 transition underline"
-                >Guide</router-link
-              >
+              <router-link to="/Guide" class="hover:text-blue-300 transition underline">Guide</router-link>
             </li>
             <li>
-              <router-link
-                to="/PrivacyNotice"
-                class="hover:text-blue-300 transition underline"
-                >Privacy Policy</router-link
-              >
+              <router-link to="/PrivacyNotice" class="hover:text-blue-300 transition underline">Privacy
+                Policy</router-link>
             </li>
           </ul>
         </div>
@@ -70,20 +55,14 @@
         </p>
         <p class="text-sm">
           <span class="font-semibold">Email Us:</span>
-          <a
-            href="https://mail.google.com/mail/?view=cm&fs=1&to=dermaispprt@gmail.com"
-            class="hover:underline text-blue-300"
-            target="_blank"
-            >DermAIspprt@gmail.com</a
-          >
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=dermaispprt@gmail.com"
+            class="hover:underline text-blue-300" target="_blank">DermAIspprt@gmail.com</a>
         </p>
       </div>
     </div>
 
     <!-- Bottom Line -->
-    <div
-      class="border-t border-blue-800 pt-5 text-center text-sm text-gray-400 mt-10"
-    >
+    <div class="border-t border-blue-800 pt-5 text-center text-sm text-gray-400 mt-10">
       DermAI | All rights reserved.
       <p>Copyright © 2026</p>
     </div>

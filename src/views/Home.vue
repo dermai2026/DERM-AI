@@ -36,11 +36,11 @@ onMounted(async () => {
       throw new Error(`HTTP error! status: ${res.status}`)
     }
     const data = await res.json()
-    
+
     if (!data || !data.skinConditions || !Array.isArray(data.skinConditions)) {
       throw new Error('Invalid data structure')
     }
-    
+
     skinConditions.value = data.skinConditions
     console.log('Loaded skin conditions:', skinConditions.value.length, 'items')
     loadError.value = false
@@ -67,7 +67,7 @@ onMounted(async () => {
     <div class="hidden md:block">
       <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32">
         <div class="grid md:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center min-h-[85vh] py-12">
-          
+
           <!-- Left Column - Content -->
           <div class="space-y-6 lg:space-y-8 xl:space-y-10">
             <!-- Logo -->
@@ -84,7 +84,7 @@ onMounted(async () => {
             <!-- Description -->
             <div class="max-w-2xl">
               <p class="text-gray-700 text-base lg:text-lg xl:text-xl leading-relaxed text-justify">
-                Derm-AI is a research-based tool that provides preliminary insights into skin health. 
+                Derm-AI is a research-based tool that provides preliminary insights into skin health.
                 By uploading or scanning an image, the system applies AI techniques to identify possible
                 skin conditions within seconds. It is intended for awareness only and not as a substitute
                 for professional medical diagnosis.
@@ -99,36 +99,24 @@ onMounted(async () => {
                 <span class="text-[#0E67F6]">now!</span>
               </div>
 
-              <button
-                @click="goToGuide"
-                class="group bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] hover:from-[#0E67F6] hover:to-[#3F86F9] 
+              <button @click="goToGuide" class="group bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] hover:from-[#0E67F6] hover:to-[#3F86F9] 
                        text-white px-6 lg:px-8 py-3 lg:py-4 rounded-2xl shadow-lg hover:shadow-xl
                        transition-all duration-300 transform hover:scale-105 flex items-center gap-3 
-                       text-lg lg:text-xl xl:text-2xl font-bold"
-              >
+                       text-lg lg:text-xl xl:text-2xl font-bold">
                 Scan My Skin
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="2"
-                  stroke="currentColor"
-                  class="w-8 h-8 lg:w-10 lg:h-10 xl:w-12 xl:h-12 bg-white/20 rounded-xl p-2 
-                         group-hover:translate-x-1 transition-transform"
-                >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                  stroke="currentColor" class="w-8 h-8 lg:w-10 lg:h-10 xl:w-12 xl:h-12 bg-white/20 rounded-xl p-2 
+                         group-hover:translate-x-1 transition-transform">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                 </svg>
               </button>
 
               <div class="pt-2">
-                <a 
-                  href="/guide" 
-                  class="text-gray-600 hover:text-[#0E67F6] text-sm lg:text-base xl:text-lg 
-                         font-medium transition-colors inline-flex items-center gap-2 group"
-                >
+                <a href="/guide" class="text-gray-600 hover:text-[#0E67F6] text-sm lg:text-base xl:text-lg 
+                         font-medium transition-colors inline-flex items-center gap-2 group">
                   Learn How it Works
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" 
-                       stroke="currentColor" class="w-4 h-4 group-hover:translate-x-1 transition-transform">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="w-4 h-4 group-hover:translate-x-1 transition-transform">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                   </svg>
                 </a>
@@ -138,11 +126,8 @@ onMounted(async () => {
 
           <!-- Right Column - Image -->
           <div class="flex justify-center items-center">
-            <img 
-              src="../assets/header.png" 
-              alt="DermAI Skin Analysis" 
-              class="w-full max-w-3xl h-auto object-contain drop-shadow-2xl rounded-3xl"
-            />
+            <img src="../assets/header.png" alt="DermAI Skin Analysis"
+              class="w-full max-w-3xl h-auto object-contain drop-shadow-2xl rounded-3xl" />
           </div>
         </div>
       </div>
@@ -156,14 +141,11 @@ onMounted(async () => {
     <!-- Hero Section - Mobile -->
     <div class="block md:hidden relative">
       <div class="relative overflow-hidden">
-        <img 
-          src="../assets/header.png" 
-          alt="DermAI Header" 
-          class="w-full h-auto max-h-[85vh] object-cover"
-        />
-        
+        <img src="../assets/header.png" alt="DermAI Header" class="w-full h-auto max-h-[85vh] object-cover" />
+
         <!-- Overlay Content Box -->
-        <div class="absolute bottom-8 right-6 bg-white/20 backdrop-blur-lg rounded-2xl px-4 py-3 shadow-2xl z-30 max-w-[45%]">
+        <div
+          class="absolute bottom-8 right-6 bg-white/20 backdrop-blur-lg rounded-2xl px-4 py-3 shadow-2xl z-30 max-w-[45%]">
           <!-- Logo -->
           <div class="flex justify-center items-baseline gap-1.5 text-[7vw] font-extrabold mb-1">
             <h1 class="text-[#0E67F6]">Derm</h1>
@@ -176,15 +158,12 @@ onMounted(async () => {
           </p>
 
           <!-- CTA Button -->
-          <button
-            @click="goToGuide"
-            class="w-full bg-[#3F86F9] hover:bg-blue-600 text-white font-semibold 
+          <button @click="goToGuide" class="w-full bg-[#3F86F9] hover:bg-blue-600 text-white font-semibold 
                    py-1.5 rounded-xl border-b-4 border-[#0E12F6] shadow-lg transition-all
-                   flex items-center justify-center gap-2 text-[3vw]"
-          >
+                   flex items-center justify-center gap-2 text-[3vw]">
             Scan My Skin
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                 stroke="currentColor" class="bg-blue-600 rounded-xl p-1.5 w-[8vw] h-[8vw]">
+              stroke="currentColor" class="bg-blue-600 rounded-xl p-1.5 w-[8vw] h-[8vw]">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
             </svg>
           </button>
@@ -206,7 +185,7 @@ onMounted(async () => {
 
     <!-- Skin Diseases Section -->
     <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32 py-16 lg:py-20 xl:py-24">
-      
+
       <!-- Section Header -->
       <div class="text-center mb-12 lg:mb-16">
         <h2 class="inline-block bg-gradient-to-r from-[#00296B] to-[#0E67F6] text-white 
@@ -220,8 +199,8 @@ onMounted(async () => {
       <div class="max-w-5xl mx-auto mb-12 lg:mb-16">
         <div class="bg-white rounded-3xl shadow-lg border border-gray-200 p-6 lg:p-8 xl:p-10">
           <p class="text-gray-700 text-base lg:text-lg xl:text-xl leading-relaxed text-justify">
-            The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Basal Cell Carcinoma (BCC), 
-            and Vitiligo—conditions that are clinically significant in dermatology. These conditions represent 
+            The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Basal Cell Carcinoma (BCC),
+            and Vitiligo—conditions that are clinically significant in dermatology. These conditions represent
             a range of severity and prevalence, making them ideal for research in AI-based skin analysis.
           </p>
         </div>
@@ -235,8 +214,10 @@ onMounted(async () => {
 
       <div v-else-if="loadError" class="text-center py-20">
         <div class="bg-red-50 border-2 border-red-200 rounded-3xl p-8 max-w-2xl mx-auto">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-red-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-red-500 mx-auto mb-4" fill="none"
+            viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <h3 class="text-xl font-bold text-red-800 mb-2">Failed to Load Data</h3>
           <p class="text-red-600">Unable to load skin conditions. Please refresh the page or check your connection.</p>
@@ -248,23 +229,15 @@ onMounted(async () => {
       </div>
 
       <div v-else class="grid gap-6 lg:gap-8 xl:gap-10 grid-cols-1 md:grid-cols-3 2xl:grid-cols-3">
-        <div
-          v-for="(disease, index) in skinConditions"
-          :key="disease.name"
-          class="bg-white rounded-3xl shadow-md hover:shadow-xl border border-gray-200 
+        <div v-for="(disease, index) in skinConditions" :key="disease.name" class="bg-white rounded-3xl shadow-md hover:shadow-xl border border-gray-200 
                  transition-all duration-300 hover:-translate-y-2 flex flex-col overflow-hidden group"
           :data-aos="index % 3 === 0 ? 'fade-right' : index % 3 === 1 ? 'fade-up' : 'fade-left'"
-          :data-aos-delay="index * 100"
-        >
+          :data-aos-delay="index * 100">
           <!-- Image -->
           <div class="relative overflow-hidden h-56 lg:h-64 xl:h-72 bg-gray-100">
-            <img 
-              :src="disease.image" 
-              :alt="disease.name"
+            <img :src="disease.image" :alt="disease.name"
               class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-              @error="handleImageError"
-              loading="lazy"
-            />
+              @error="handleImageError" loading="lazy" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 
                         group-hover:opacity-100 transition-opacity"></div>
           </div>
@@ -286,14 +259,11 @@ onMounted(async () => {
 
           <!-- Footer -->
           <div class="border-t border-gray-200 px-5 lg:px-6 py-4 bg-gray-50">
-            <button 
-              class="text-[#0E67F6] font-semibold hover:text-[#0E12F6] transition-colors 
-                     inline-flex items-center gap-2 group/btn text-sm lg:text-base"
-              @click="openDetails(disease)"
-            >
+            <button class="text-[#0E67F6] font-semibold hover:text-[#0E12F6] transition-colors 
+                     inline-flex items-center gap-2 group/btn text-sm lg:text-base" @click="openDetails(disease)">
               Show more
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" 
-                   stroke="currentColor" class="w-4 h-4 group-hover/btn:translate-x-1 transition-transform">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                stroke="currentColor" class="w-4 h-4 group-hover/btn:translate-x-1 transition-transform">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
               </svg>
             </button>
@@ -303,32 +273,22 @@ onMounted(async () => {
     </div>
 
     <!-- Disease Details Modal -->
-    <div
-      v-if="selectedDisease"
+    <div v-if="selectedDisease"
       class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
-      @click.self="closeDetails"
-    >
+      @click.self="closeDetails">
       <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-        
+
         <!-- Modal Header -->
         <div class="relative h-56 lg:h-72 overflow-hidden bg-gray-100">
-          <img 
-            :src="selectedDisease.image" 
-            :alt="selectedDisease.name" 
-            class="w-full h-full object-cover"
-            @error="handleImageError"
-            loading="lazy"
-          />
+          <img :src="selectedDisease.image" :alt="selectedDisease.name" class="w-full h-full object-cover"
+            @error="handleImageError" loading="lazy" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-          
+
           <!-- Close Button -->
-          <button
-            class="absolute top-4 right-4 bg-red-500 hover:bg-red-600 text-white 
-                   rounded-full p-2 transition-all duration-200 hover:scale-110 shadow-lg"
-            @click="closeDetails"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" 
-                 stroke="currentColor" class="w-6 h-6">
+          <button class="absolute top-4 right-4 bg-red-500 hover:bg-red-600 text-white 
+                   rounded-full p-2 transition-all duration-200 hover:scale-110 shadow-lg" @click="closeDetails">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
+              stroke="currentColor" class="w-6 h-6">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
             </svg>
           </button>
@@ -385,12 +345,9 @@ onMounted(async () => {
 
         <!-- Modal Footer -->
         <div class="border-t border-gray-200 p-4 lg:p-6 bg-gray-50">
-          <button
-            @click="closeDetails"
-            class="w-full py-3 lg:py-4 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] 
+          <button @click="closeDetails" class="w-full py-3 lg:py-4 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] 
                    hover:from-[#0E67F6] hover:to-[#3F86F9] text-white font-bold text-base lg:text-lg
-                   rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
-          >
+                   rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300">
             Close
           </button>
         </div>
@@ -403,7 +360,8 @@ onMounted(async () => {
 
 <style scoped>
 /* Ensure no horizontal scroll */
-html, body {
+html,
+body {
   overflow-x: hidden !important;
   max-width: 100vw;
 }

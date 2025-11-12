@@ -96,19 +96,15 @@ onMounted(fetchImages); // Fetch images when component is mounted
 </script>
 
 <template>
-  <div
-    class="relative flex flex-col items-center justify-center min-h-[90vh]
+  <div class="relative flex flex-col items-center justify-center min-h-[90vh]
            bg-gradient-to-b from-white via-gray-100 to-gray-200
-           px-4 py-5 overflow-hidden"
-  >
+           px-4 py-5 overflow-hidden">
     <div class="w-full max-w-7xl flex flex-col items-center space-y-4 relative z-10">
 
       <!-- Title -->
       <div class="text-center space-y-1">
-        <h1
-          class="text-3xl sm:text-4xl font-extrabold
-                 bg-gradient-to-r from-[#0e67f6ff] to-indigo-600 bg-clip-text text-transparent"
-        >
+        <h1 class="text-3xl sm:text-4xl font-extrabold
+                 bg-gradient-to-r from-[#0e67f6ff] to-indigo-600 bg-clip-text text-transparent">
           My Gallery
         </h1>
         <div class="w-20 h-1 bg-gradient-to-r from-[#0e67f6] to-indigo-600 rounded-full mx-auto mb-1"></div>
@@ -127,60 +123,36 @@ onMounted(fetchImages); // Fetch images when component is mounted
       </div>
 
       <!-- Empty State -->
-      <div
-        v-else-if="images.length === 0"
-        class="flex flex-col items-center justify-center py-16 px-6 text-center
+      <div v-else-if="images.length === 0" class="flex flex-col items-center justify-center py-16 px-6 text-center
                bg-white/90 rounded-2xl shadow-lg border
-               border-gray-200 max-w-md mx-auto"
-      >
+               border-gray-200 max-w-md mx-auto">
         <div class="text-6xl mb-4 animate-bounce">📂</div>
         <h2 class="text-xl font-bold text-gray-700 mb-2">No Uploads Yet</h2>
         <p class="text-sm text-gray-500 mb-4">
           Your past scans and predictions will appear here after you upload.
         </p>
-        <router-link
-          to="/guide"
-          class="bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white px-5 py-2 rounded-full
-                 font-medium shadow-md hover:scale-105 hover:shadow-lg transition"
-        >
+        <router-link to="/guide" class="bg-gradient-to-r from-[#0e67f6] to-indigo-600 text-white px-5 py-2 rounded-full
+                 font-medium shadow-md hover:scale-105 hover:shadow-lg transition">
           Upload a Scan
         </router-link>
       </div>
 
       <!-- Image Grid -->
-      <transition-group
-        name="fade-slide"
-        tag="div"
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 w-full"
-      >
-        <div
-          v-for="img in images"
-          :key="img.id"
-          class="bg-white/95 backdrop-blur-md border
+      <transition-group name="fade-slide" tag="div" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 w-full">
+        <div v-for="img in images" :key="img.id" class="bg-white/95 backdrop-blur-md border
                  border-gray-200 rounded-2xl shadow-xl flex flex-col
                  overflow-hidden hover:scale-[1.05] hover:shadow-gray-400/60
-                 transition-all duration-300 max-w-sm mx-auto"
-        >
+                 transition-all duration-300 max-w-sm mx-auto">
           <!-- Image -->
           <div class="relative w-full h-44 bg-gray-100 flex items-center justify-center">
-            <div
-              v-if="!loadedImages[img.id]"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100"
-            >
+            <div v-if="!loadedImages[img.id]" class="absolute inset-0 flex items-center justify-center bg-gray-100">
               <div class="loader-dots"></div>
             </div>
-            <img
-              v-if="img.url"
-              :src="img.url"
-              alt="Uploaded"
-              class="w-full h-44 object-cover cursor-pointer transition-opacity duration-700"
-              :class="{
+            <img v-if="img.url" :src="img.url" alt="Uploaded"
+              class="w-full h-44 object-cover cursor-pointer transition-opacity duration-700" :class="{
                 'opacity-0': !loadedImages[img.id],
                 'opacity-100': loadedImages[img.id],
-              }"
-              @load="markImageLoaded(img.id)"
-              @click="openImage(img)"
-            />
+              }" @load="markImageLoaded(img.id)" @click="openImage(img)" />
           </div>
 
           <!-- Prediction Info -->
@@ -192,54 +164,43 @@ onMounted(fetchImages); // Fetch images when component is mounted
             <div v-if="img.prediction" class="space-y-3">
 
               <!-- TOP 1 -->
-              <div
-                v-if="img.prediction.top1"
-                class="border border-blue-300 rounded-lg p-3
-                       bg-gradient-to-r from-blue-50 to-blue-100 shadow-md"
-              >
+              <div v-if="img.prediction.top1" class="border border-blue-300 rounded-lg p-3
+                       bg-gradient-to-r from-blue-50 to-blue-100 shadow-md">
                 <div class="text-sm font-bold text-gray-800 mb-1">TOP 1</div>
                 <div class="text-xs text-gray-700">
                   <strong>YOLO:</strong>
-                  {{ img.prediction.top1.yolo.label }} ({{ (img.prediction.top1.yolo.confidence*100).toFixed(1) }}%)
+                  {{ img.prediction.top1.yolo.label }} ({{ (img.prediction.top1.yolo.confidence * 100).toFixed(1) }}%)
                 </div>
                 <div class="text-xs text-gray-700">
                   <strong>EffNet:</strong>
-                  {{ img.prediction.top1.effnet.label }} ({{ (img.prediction.top1.effnet.confidence*100).toFixed(1) }}%)
+                  {{ img.prediction.top1.effnet.label }} ({{ (img.prediction.top1.effnet.confidence * 100).toFixed(1) }}%)
                 </div>
                 <div class="text-xs text-blue-700 font-semibold">
                   <strong>Fused:</strong>
-                  {{ img.prediction.top1.fused.label }} ({{ (img.prediction.top1.fused.confidence*100).toFixed(1) }}%)
+                  {{ img.prediction.top1.fused.label }} ({{ (img.prediction.top1.fused.confidence * 100).toFixed(1) }}%)
                 </div>
               </div>
 
               <!-- TOP 2 -->
-              <div
-                v-if="img.prediction.top2"
-                class="border border-blue-100 rounded-lg p-2 bg-white/80"
-              >
+              <div v-if="img.prediction.top2" class="border border-blue-100 rounded-lg p-2 bg-white/80">
                 <div class="text-xs font-semibold text-gray-700">TOP 2</div>
                 <p class="text-xs text-gray-700">
-                  {{ img.prediction.top2.label }} ({{ (img.prediction.top2.confidence*100).toFixed(1) }}%)
+                  {{ img.prediction.top2.label }} ({{ (img.prediction.top2.confidence * 100).toFixed(1) }}%)
                 </p>
               </div>
 
               <!-- TOP 3 -->
-              <div
-                v-if="img.prediction.top3"
-                class="border border-blue-100 rounded-lg p-2 bg-white/80"
-              >
+              <div v-if="img.prediction.top3" class="border border-blue-100 rounded-lg p-2 bg-white/80">
                 <div class="text-xs font-semibold text-gray-700">TOP 3</div>
                 <p class="text-xs text-gray-700">
-                  {{ img.prediction.top3.label }} ({{ (img.prediction.top3.confidence*100).toFixed(1) }}%)
+                  {{ img.prediction.top3.label }} ({{ (img.prediction.top3.confidence * 100).toFixed(1) }}%)
                 </p>
               </div>
             </div>
 
             <!-- Disclaimer -->
-            <div
-              class="text-[11px] border border-gray-200
-                     bg-white rounded-md px-2 py-1 mt-2 shadow-sm"
-            >
+            <div class="text-[11px] border border-gray-200
+                     bg-white rounded-md px-2 py-1 mt-2 shadow-sm">
               <span class="font-semibold text-red-600">DISCLAIMER:</span>
               <span class="text-gray-600">
                 DermAI is not a substitute for professional medical advice.
@@ -247,16 +208,12 @@ onMounted(fetchImages); // Fetch images when component is mounted
             </div>
 
             <!-- Delete button -->
-            <button
-              @click="deleteImage(img)"
-              :disabled="deleting === img.id"
-              :class="[
-                'w-full py-1.5 rounded-full text-sm font-semibold shadow-md transition',
-                deleting === img.id
-                  ? 'bg-red-300 text-white cursor-wait'
-                  : 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50',
-              ]"
-            >
+            <button @click="deleteImage(img)" :disabled="deleting === img.id" :class="[
+              'w-full py-1.5 rounded-full text-sm font-semibold shadow-md transition',
+              deleting === img.id
+                ? 'bg-red-300 text-white cursor-wait'
+                : 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50',
+            ]">
               <span v-if="deleting === img.id">Deleting...</span>
               <span v-else>Delete</span>
             </button>
@@ -267,24 +224,16 @@ onMounted(fetchImages); // Fetch images when component is mounted
 
     <!-- Fullscreen modal -->
     <transition name="scale-fade">
-      <div
-        v-if="selectedImage"
-        class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 px-4"
-      >
+      <div v-if="selectedImage"
+        class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 px-4">
         <div class="relative max-w-5xl w-full h-full flex items-center justify-center">
-          <button
-            @click="closeImage"
-            class="absolute top-4 right-4 text-white text-3xl font-bold hover:text-red-400 transition"
-          >
+          <button @click="closeImage"
+            class="absolute top-4 right-4 text-white text-3xl font-bold hover:text-red-400 transition">
             ✕
           </button>
 
-          <img
-            :src="selectedImage.url"
-            alt="Zoomed"
-            class="max-h-[90vh] max-w-[95vw] object-contain rounded-2xl
-                   border-4 border-blue-200 shadow-2xl"
-          />
+          <img :src="selectedImage.url" alt="Zoomed" class="max-h-[90vh] max-w-[95vw] object-contain rounded-2xl
+                   border-4 border-blue-200 shadow-2xl" />
         </div>
       </div>
     </transition>
@@ -298,14 +247,17 @@ onMounted(fetchImages); // Fetch images when component is mounted
 .scale-fade-leave-active {
   transition: all 0.4s ease;
 }
+
 .scale-fade-enter-from,
 .scale-fade-leave-to {
   opacity: 0;
   transform: scale(0.9);
 }
+
 .fade-slide-enter-active {
   transition: all 0.6s ease;
 }
+
 .fade-slide-enter-from {
   opacity: 0;
   transform: translateY(20px);
@@ -316,6 +268,7 @@ onMounted(fetchImages); // Fetch images when component is mounted
   justify-content: center;
   align-items: center;
 }
+
 .loader-dots::before,
 .loader-dots::after,
 .loader-dots div {
@@ -327,17 +280,21 @@ onMounted(fetchImages); // Fetch images when component is mounted
   border-radius: 50%;
   animation: bounce 0.6s infinite alternate;
 }
+
 .loader-dots::after {
   animation-delay: 0.2s;
 }
+
 .loader-dots div {
   animation-delay: 0.4s;
 }
+
 @keyframes bounce {
   from {
     transform: translateY(0);
     opacity: 0.7;
   }
+
   to {
     transform: translateY(-12px);
     opacity: 1;
@@ -345,40 +302,51 @@ onMounted(fetchImages); // Fetch images when component is mounted
 }
 
 @keyframes float {
+
   0%,
   100% {
     transform: translateY(0px) translateX(0px);
   }
+
   50% {
     transform: translateY(-20px) translateX(10px);
   }
 }
+
 @keyframes float-slow {
+
   0%,
   100% {
     transform: translateY(0px) translateX(0px);
   }
+
   50% {
     transform: translateY(-30px) translateX(-15px);
   }
 }
+
 @keyframes pulse-slow {
+
   0%,
   100% {
     transform: scale(1);
     opacity: 0.5;
   }
+
   50% {
     transform: scale(1.1);
     opacity: 0.7;
   }
 }
+
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
+
 .animate-float-slow {
   animation: float-slow 10s ease-in-out infinite;
 }
+
 .animate-pulse-slow {
   animation: pulse-slow 8s ease-in-out infinite;
 }

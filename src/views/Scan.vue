@@ -122,19 +122,19 @@ const validateImage = (file) => {
     const img = new Image();
     img.onload = () => {
       const issues = [];
-      
+
       if (img.width < 300 || img.height < 300) {
         issues.push('Image resolution too low. Use at least 300x300px');
       }
-      
+
       if (file.size > 10 * 1024 * 1024) {
         issues.push('Image file too large. Please use under 10MB');
       }
-      
+
       if (file.size < 50 * 1024) {
         issues.push('Image quality may be too low');
       }
-      
+
       resolve({
         valid: issues.length === 0,
         issues,
@@ -392,27 +392,27 @@ const sendToBackend = async () => {
   try {
     isLoading.value = true;
     showResults.value = false;
-    
+
     loadingStage.value = 'Preprocessing image...';
     loadingProgress.value = 25;
-    
+
     setTimeout(() => {
       loadingStage.value = 'Detecting skin regions...';
       loadingProgress.value = 50;
     }, 500);
-    
+
     setTimeout(() => {
       loadingStage.value = 'Analyzing patterns...';
       loadingProgress.value = 75;
     }, 1500);
-    
+
     const res = await axios.post(`${API_BASE_URL}/predict`, formData, {
       headers: { "Content-Type": "multipart/form-data" },
       timeout: 30000
     });
-    
+
     predictions.value = res.data;
-    
+
     loadingStage.value = 'Finalizing results...';
     loadingProgress.value = 90;
 
@@ -420,7 +420,7 @@ const sendToBackend = async () => {
       isLoading.value = false;
       showResults.value = true;
       loadingProgress.value = 100;
-      
+
     }, 1000);
 
     const {
@@ -447,9 +447,9 @@ const sendToBackend = async () => {
     console.error("Backend or Supabase error:", err);
     predictions.value = null;
     isLoading.value = false;
-    
+
     errorMessage.value = '';
-    
+
     if (!navigator.onLine) {
       errorMessage.value = 'No internet connection. Please check your network.';
     } else if (err.response?.status === 413) {
@@ -461,7 +461,7 @@ const sendToBackend = async () => {
     } else {
       errorMessage.value = 'Analysis failed. Please try again or contact support.';
     }
-    
+
     showError.value = true;
     setTimeout(() => showError.value = false, 5000);
   }
@@ -479,7 +479,7 @@ const checkFlashAvailability = async () => {
         height: { ideal: 1080 }
       }
     };
-    
+
     const stream = await navigator.mediaDevices.getUserMedia(constraints);
     const tracks = stream.getTracks();
     hasFlash.value = tracks.some(track => track.getCapabilities().torch !== undefined);
@@ -492,7 +492,7 @@ const checkFlashAvailability = async () => {
 
 const toggleFlash = async () => {
   if (!stream || !hasFlash.value) return;
-  
+
   try {
     const track = stream.getVideoTracks()[0];
     if (track.getCapabilities().torch !== undefined) {
@@ -678,14 +678,14 @@ const printResults = () => {
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(10);
       pdf.text(item.label, 25, y);
-      
+
       const barWidth = (item.value / 100) * 140;
       pdf.setFillColor(66, 133, 244);
       pdf.rect(25, y + 2, barWidth, 4, 'F');
-      
+
       pdf.setFillColor(220, 220, 220);
       pdf.rect(25 + barWidth, y + 2, 140 - barWidth, 4, 'F');
-      
+
       pdf.text(`${item.value.toFixed(1)}%`, 170, y + 5);
       y += 10;
     });
@@ -806,12 +806,12 @@ const printResults = () => {
 <template>
   <!-- Terms & Conditions Overlay -->
   <transition name="fade">
-      <div v-if="showPrivacyNotice" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
-        <div class="bg-white rounded-2xl shadow-2xl p-6 w-[90%] max-w-md border border-gray-200">
-          <h2 class="text-2xl font-bold text-center mb-4 text-blue-700">
-            Terms & Conditions
-          </h2>
-          <div class="text-gray-600 mb-6">
+    <div v-if="showPrivacyNotice" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+      <div class="bg-white rounded-2xl shadow-2xl p-6 w-[90%] max-w-md border border-gray-200">
+        <h2 class="text-2xl font-bold text-center mb-4 text-blue-700">
+          Terms & Conditions
+        </h2>
+        <div class="text-gray-600 mb-6">
           <p class="mb-4">
             By using Derm-AI, you acknowledge that this application is for educational and awareness purposes only.
             It is not a replacement for professional medical diagnosis or treatment.
@@ -821,16 +821,10 @@ const printResults = () => {
           </p>
         </div>
         <div class="flex justify-end space-x-4">
-          <button
-            @click="onDeclined"
-            class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
-          >
+          <button @click="onDeclined" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">
             Decline
           </button>
-          <button
-            @click="onAccepted"
-            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
-          >
+          <button @click="onAccepted" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
             Accept
           </button>
         </div>
@@ -840,22 +834,19 @@ const printResults = () => {
 
   <!-- DermAI Scan Page -->
   <div
-    class="relative flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 overflow-hidden px-4 sm:px-6 py-10 transition-colors duration-300"
-  >
+    class="relative flex items-center justify-center min-h-screen bg-gradient-to-b from-white to-blue-50 overflow-hidden px-4 sm:px-6 py-10 transition-colors duration-300">
     <!-- Background Blur Circles -->
-    <div
-      class="absolute top-10 left-10 w-40 h-40 bg-blue-200/30 rounded-full blur-3xl"
-    ></div>
-    <div
-      class="absolute bottom-12 right-12 w-48 h-48 bg-blue-300/20 rounded-full blur-3xl"
-    ></div>
+    <div class="absolute top-10 left-10 w-40 h-40 bg-blue-200/30 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-12 right-12 w-48 h-48 bg-blue-300/20 rounded-full blur-3xl"></div>
 
     <!-- Error Toast -->
     <transition name="fade">
-      <div v-if="showError" class="fixed top-4 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-md">
+      <div v-if="showError"
+        class="fixed top-4 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 max-w-md">
         <div class="flex items-start space-x-3">
           <svg class="w-6 h-6 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+            <path fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" />
           </svg>
           <div>
             <p class="font-semibold">Error</p>
@@ -871,40 +862,35 @@ const printResults = () => {
       <div class="relative group">
         <button
           class="w-12 h-12 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 hover:shadow-blue-400/50 transition-all duration-300"
-          aria-label="How to Use"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
+          aria-label="How to Use">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </button>
-        
+
         <!-- Tooltip Content -->
-        <div class="absolute right-14 top-0 w-80 bg-white text-gray-800 border border-gray-200 rounded-2xl shadow-2xl p-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+        <div
+          class="absolute right-14 top-0 w-80 bg-white text-gray-800 border border-gray-200 rounded-2xl shadow-2xl p-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
           <h3 class="text-blue-600 font-bold text-lg mb-3 flex items-center gap-2">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/>
+              <path
+                d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z" />
             </svg>
             How to Use Derm-AI
           </h3>
           <div class="space-y-2 text-sm leading-relaxed text-gray-700">
-            <p><span class="font-semibold text-blue-600">1.</span> Click <strong>Start Camera</strong> to capture your skin in real-time</p>
-            <p><span class="font-semibold text-blue-600">2.</span> Or click <strong>Choose File</strong> to upload an existing image</p>
-            <p><span class="font-semibold text-blue-600">3.</span> Then click <strong>Predict Image</strong> to analyze your results</p>
+            <p><span class="font-semibold text-blue-600">1.</span> Click <strong>Start Camera</strong> to capture your
+              skin in real-time</p>
+            <p><span class="font-semibold text-blue-600">2.</span> Or click <strong>Choose File</strong> to upload an
+              existing image</p>
+            <p><span class="font-semibold text-blue-600">3.</span> Then click <strong>Predict Image</strong> to analyze
+              your results</p>
             <div class="mt-3 pt-3 border-t border-blue-100">
               <p class="text-xs text-blue-800 flex items-start gap-2">
                 <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                  <path
+                    d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                 </svg>
                 <span><strong>Tip:</strong> Use clear, well-lit photos with good focus for best accuracy</span>
               </p>
@@ -917,42 +903,39 @@ const printResults = () => {
       <div class="relative group">
         <button
           class="w-12 h-12 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 hover:shadow-red-400/50 transition-all duration-300"
-          aria-label="Important Notice"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-            class="h-6 w-6"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
+          aria-label="Important Notice">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="h-6 w-6"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </button>
-        
+
         <!-- Tooltip Content -->
-        <div class="absolute right-14 top-0 w-96 bg-white text-gray-800 border border-gray-200 rounded-2xl shadow-2xl p-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+        <div
+          class="absolute right-14 top-0 w-96 bg-white text-gray-800 border border-gray-200 rounded-2xl shadow-2xl p-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
           <h3 class="text-red-600 font-bold text-lg mb-3 flex items-center gap-2">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              <path fill-rule="evenodd"
+                d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                clip-rule="evenodd" />
             </svg>
             Important Notice
           </h3>
           <div class="space-y-3 text-sm leading-relaxed text-gray-700">
             <p>
-              Derm-AI is for <strong>educational and awareness purposes only</strong>. It is <strong>not a replacement</strong> for diagnosis or treatment by a licensed dermatologist.
+              Derm-AI is for <strong>educational and awareness purposes only</strong>. It is <strong>not a
+                replacement</strong> for diagnosis or treatment by a licensed dermatologist.
             </p>
             <div class="pt-3 border-t border-red-100">
               <p class="text-xs text-red-800 flex items-start gap-2">
                 <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                  <path fill-rule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                    clip-rule="evenodd" />
                 </svg>
-                <span><strong>Always consult a healthcare professional</strong> for proper medical diagnosis and treatment</span>
+                <span><strong>Always consult a healthcare professional</strong> for proper medical diagnosis and
+                  treatment</span>
               </p>
             </div>
           </div>
@@ -961,42 +944,35 @@ const printResults = () => {
     </div>
 
     <!-- Mobile Info Button (Bottom Right FAB) -->
-    <button
-      v-if="isMobile && !showCropper && !showPrivacyNotice"
-      @click="showMobileInfo = true"
+    <button v-if="isMobile && !showCropper && !showPrivacyNotice" @click="showMobileInfo = true"
       class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 z-40"
-      aria-label="Show help information"
-    >
+      aria-label="Show help information">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
     </button>
 
     <!-- Mobile Info Panel (Bottom Sheet) -->
     <transition name="slide-up">
-      <div
-        v-if="showMobileInfo && isMobile"
-        class="fixed inset-0 z-50 flex items-end"
-        @click.self="showMobileInfo = false"
-      >
+      <div v-if="showMobileInfo && isMobile" class="fixed inset-0 z-50 flex items-end"
+        @click.self="showMobileInfo = false">
         <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="showMobileInfo = false"></div>
-        
+
         <div class="relative w-full bg-white rounded-t-3xl shadow-2xl max-h-[85vh] overflow-hidden flex flex-col">
           <!-- Handle Bar -->
           <div class="flex justify-center pt-3 pb-2 cursor-pointer" @click="showMobileInfo = false">
             <div class="w-12 h-1.5 bg-gray-300 rounded-full"></div>
           </div>
-          
+
           <!-- Header with Close Button -->
           <div class="flex items-center justify-between px-6 pb-3 border-b border-gray-100">
             <h2 class="text-lg font-bold text-gray-800">Help & Information</h2>
-            <button
-              @click="showMobileInfo = false"
+            <button @click="showMobileInfo = false"
               class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition"
-              aria-label="Close information panel"
-            >
+              aria-label="Close information panel">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
@@ -1006,32 +982,40 @@ const printResults = () => {
             <!-- How to Use Section -->
             <div class="space-y-3">
               <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                <div
+                  class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <h3 class="text-lg font-bold text-blue-700">How to Use Derm-AI</h3>
               </div>
               <div class="bg-blue-50 rounded-xl p-4 space-y-3">
                 <div class="flex items-start space-x-3">
-                  <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">1</span>
-                  <p class="text-gray-700 flex-1">Click <strong>Start Camera</strong> to capture your skin in real-time</p>
+                  <span
+                    class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">1</span>
+                  <p class="text-gray-700 flex-1">Click <strong>Start Camera</strong> to capture your skin in real-time
+                  </p>
                 </div>
                 <div class="flex items-start space-x-3">
-                  <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">2</span>
+                  <span
+                    class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">2</span>
                   <p class="text-gray-700 flex-1">Or click <strong>Choose File</strong> to upload an existing image</p>
                 </div>
                 <div class="flex items-start space-x-3">
-                  <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">3</span>
+                  <span
+                    class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">3</span>
                   <p class="text-gray-700 flex-1">Then click <strong>Predict Image</strong> to analyze your results</p>
                 </div>
                 <div class="mt-4 pt-3 border-t border-blue-200">
                   <p class="text-sm text-blue-800 flex items-start space-x-2">
                     <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/>
+                      <path
+                        d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z" />
                     </svg>
-                    <span><strong>Tip:</strong> For best accuracy, use clear and well-lit photos with good focus on the affected area</span>
+                    <span><strong>Tip:</strong> For best accuracy, use clear and well-lit photos with good focus on the
+                      affected area</span>
                   </p>
                 </div>
               </div>
@@ -1043,23 +1027,29 @@ const printResults = () => {
             <!-- Disclaimer Section -->
             <div class="space-y-3">
               <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                <div
+                  class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <h3 class="text-lg font-bold text-red-600">Important Notice</h3>
               </div>
               <div class="bg-red-50 rounded-xl p-4 space-y-3">
                 <p class="text-gray-700 leading-relaxed">
-                  Derm-AI is for <strong>educational and awareness purposes only</strong>. It is <strong>not a replacement</strong> for diagnosis or treatment by a licensed dermatologist.
+                  Derm-AI is for <strong>educational and awareness purposes only</strong>. It is <strong>not a
+                    replacement</strong> for diagnosis or treatment by a licensed dermatologist.
                 </p>
                 <div class="pt-3 border-t border-red-200">
                   <p class="text-sm text-red-800 flex items-start space-x-2">
                     <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                      <path fill-rule="evenodd"
+                        d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                        clip-rule="evenodd" />
                     </svg>
-                    <span><strong>Always consult a healthcare professional</strong> for proper medical diagnosis and treatment advice</span>
+                    <span><strong>Always consult a healthcare professional</strong> for proper medical diagnosis and
+                      treatment advice</span>
                   </p>
                 </div>
               </div>
@@ -1068,9 +1058,11 @@ const printResults = () => {
             <!-- Additional Tips Section -->
             <div class="space-y-3">
               <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                <div
+                  class="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <h3 class="text-lg font-bold text-green-700">Best Practices</h3>
@@ -1102,10 +1094,8 @@ const printResults = () => {
 
           <!-- Footer CTA -->
           <div class="border-t border-gray-100 px-6 py-4 bg-gray-50">
-            <button
-              @click="showMobileInfo = false"
-              class="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-400 text-white font-semibold rounded-xl shadow-md hover:shadow-lg active:scale-98 transition"
-            >
+            <button @click="showMobileInfo = false"
+              class="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-400 text-white font-semibold rounded-xl shadow-md hover:shadow-lg active:scale-98 transition">
               Got it, let's start!
             </button>
           </div>
@@ -1117,22 +1107,16 @@ const printResults = () => {
     <div class="w-full flex flex-col items-center z-5 overflow-hidden">
       <div
         class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-start justify-center gap-8 transition duration-300"
-        :class="{ 'blur-sm opacity-70': showCropper }"
-      >
+        :class="{ 'blur-sm opacity-70': showCropper }">
 
         <!-- Scanner Card -->
         <transition name="fade-slide" appear>
-          <div
-            v-if="showCard"
-            class="relative shrink-0 w-full sm:w-[480px] bg-white
+          <div v-if="showCard" class="relative shrink-0 w-full sm:w-[480px] bg-white
               rounded-2xl shadow-xl border border-blue-100
-              p-6 sm:p-8 flex flex-col items-center space-y-5 transition"
-            >
+              p-6 sm:p-8 flex flex-col items-center space-y-5 transition">
             <!-- Logo -->
             <div class="flex items-center space-x-1 mb-0.5">
-              <span
-                class="text-3xl sm:text-4xl font-extrabold text-blue-700 border-b-4 border-blue-700 pr-1"
-              >
+              <span class="text-3xl sm:text-4xl font-extrabold text-blue-700 border-b-4 border-blue-700 pr-1">
                 Derm
               </span>
               <span class="text-3xl sm:text-4xl font-extrabold text-gray-800">
@@ -1151,202 +1135,122 @@ const printResults = () => {
             </div>
 
             <!-- Camera & Upload Buttons -->
-            <div
-              class="flex flex-row flex-wrap justify-center items-center gap-4 w-full"
-            >
+            <div class="flex flex-row flex-wrap justify-center items-center gap-4 w-full">
               <!-- Start/Stop Camera -->
-              <button
-                @click="isCameraOn ? stopCamera() : startCamera()"
-                :disabled="isLoading"
-                :class="[
-                  'w-full sm:w-[48%] py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
-                  isLoading
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : isCameraOn
+              <button @click="isCameraOn ? stopCamera() : startCamera()" :disabled="isLoading" :class="[
+                'w-full sm:w-[48%] py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
+                isLoading
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : isCameraOn
                     ? 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50'
                     : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
-                ]"
-              >
-                <svg
-                  v-if="!isCameraOn"
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M3 7h2l2-3h10l2 3h2a1 1 0 011 1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V8a1 1 0 011-1z"
-                  />
+              ]">
+                <svg v-if="!isCameraOn" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                  viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 7h2l2-3h10l2 3h2a1 1 0 011 1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V8a1 1 0 011-1z" />
                   <circle cx="12" cy="13" r="4" stroke-width="2" />
                 </svg>
-                <svg
-                  v-else
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  class="h-4 w-4"
-                >
+                <svg v-else xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="h-4 w-4">
                   <rect x="6" y="6" width="12" height="12" rx="2" />
                 </svg>
                 <span>{{ isCameraOn ? "Stop Camera" : "Start Camera" }}</span>
               </button>
 
               <!-- Upload Button -->
-              <label
-                for="fileInput"
-                :class="[
-                  'w-full sm:w-[48%] py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300 cursor-pointer',
-                  isLoading
-                    ? 'bg-gray-300 text-gray-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
-                ]"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4"
-                  />
+              <label for="fileInput" :class="[
+                'w-full sm:w-[48%] py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300 cursor-pointer',
+                isLoading
+                  ? 'bg-gray-300 text-gray-400 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
+              ]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0l-4 4m4-4l4 4" />
                 </svg>
                 <span>Choose File</span>
               </label>
-              <input
-                ref="fileInputRef"
-                type="file"
-                id="fileInput"
-                accept="image/*"
-                class="hidden"
-                @change="handleFileUpload"
-                :disabled="isLoading"
-              />
+              <input ref="fileInputRef" type="file" id="fileInput" accept="image/*" class="hidden"
+                @change="handleFileUpload" :disabled="isLoading" />
             </div>
 
             <!-- Camera or Image Preview -->
-            <div
-              class="relative w-full h-[240px] border-2 border-dashed border-blue-200
+            <div class="relative w-full h-[240px] border-2 border-dashed border-blue-200
               rounded-2xl bg-blue-50
-              flex items-center justify-center overflow-hidden shadow-inner"
-            >
-              <video
-                v-show="isCameraOn"
-                ref="videoRef"
-                autoplay
-                playsinline
-                muted
-                class="w-full h-full object-cover rounded-2xl"
-              ></video>
+              flex items-center justify-center overflow-hidden shadow-inner">
+              <video v-show="isCameraOn" ref="videoRef" autoplay playsinline muted
+                class="w-full h-full object-cover rounded-2xl"></video>
 
               <!-- Floating Hint -->
-              <div
-                v-if="isCameraOn && cameraHint"
-                class="absolute inset-0 flex items-center justify-center pointer-events-none"
-              >
-                <div
-                  :class="[
-                    'text-white px-4 py-2 rounded-full text-sm sm:text-base font-medium shadow-lg transition-all duration-300',
-                    hintColor,
-                  ]"
-                >
+              <div v-if="isCameraOn && cameraHint"
+                class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div :class="[
+                  'text-white px-4 py-2 rounded-full text-sm sm:text-base font-medium shadow-lg transition-all duration-300',
+                  hintColor,
+                ]">
                   {{ cameraHint }}
                 </div>
               </div>
 
-              <img
-                v-if="uploadedImage && !isCameraOn"
-                :src="uploadedImage"
-                alt="Uploaded Preview"
-                class="w-full h-full object-contain rounded-2xl"
-              />
+              <img v-if="uploadedImage && !isCameraOn" :src="uploadedImage" alt="Uploaded Preview"
+                class="w-full h-full object-contain rounded-2xl" />
 
-              <div
-                v-show="!isCameraOn && !uploadedImage"
-                class="text-gray-400 italic text-sm"
-              >
+              <div v-show="!isCameraOn && !uploadedImage" class="text-gray-400 italic text-sm">
                 📷 Ready
               </div>
-              <button 
-                v-if="hasFlash && isCameraOn"
-                @click="toggleFlash"
+              <button v-if="hasFlash && isCameraOn" @click="toggleFlash"
                 class="absolute bottom-4 right-4 w-12 h-12 bg-white/90 backdrop-blur-sm text-gray-800 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition z-40 border-2 border-blue-500"
-                :class="{ 'ring-4 ring-yellow-400': isFlashOn }"
-              >
+                :class="{ 'ring-4 ring-yellow-400': isFlashOn }">
                 <svg v-if="!isFlashOn" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
                 <svg v-else class="w-6 h-6 text-yellow-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                  <path d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </button>
             </div>
 
             <!-- Predict Button -->
-            <button
-              @click="sendToBackend"
-              :disabled="!canPredict || isLoading"
-              :class="[
-                'w-full sm:w-2/3 py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
-                !canPredict || isLoading
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
-              ]"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"
-                />
+            <button @click="sendToBackend" :disabled="!canPredict || isLoading" :class="[
+              'w-full sm:w-2/3 py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
+              !canPredict || isLoading
+                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
+            ]">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z" />
               </svg>
               <span>Predict Image</span>
             </button>
-            </div>
+          </div>
         </transition>
 
         <!-- Enhanced Loading Section -->
         <transition name="fade-slide" appear>
-          <div
-            v-if="isLoading"
-            class="flex-1 min-h-[400px] flex flex-col items-center justify-center bg-white rounded-2xl shadow-xl border border-blue-100/50 p-8 backdrop-blur-md space-y-6"
-          >
+          <div v-if="isLoading"
+            class="flex-1 min-h-[400px] flex flex-col items-center justify-center bg-white rounded-2xl shadow-xl border border-blue-100/50 p-8 backdrop-blur-md space-y-6">
             <div class="loader-dots mb-4"></div>
             <p class="text-blue-700 font-medium text-lg">{{ loadingStage }}</p>
-            
+
             <!-- Progress Bar -->
             <div class="w-full max-w-md bg-gray-200 rounded-full h-3 overflow-hidden">
-              <div 
+              <div
                 class="bg-gradient-to-r from-blue-600 to-blue-400 h-3 rounded-full transition-all duration-500 ease-out"
-                :style="{ width: loadingProgress + '%' }"
-              ></div>
+                :style="{ width: loadingProgress + '%' }"></div>
             </div>
-            
+
             <p class="text-sm text-gray-600">{{ loadingProgress }}% Complete</p>
           </div>
         </transition>
 
         <!-- Enhanced Results Section -->
         <transition name="fade-slide" appear>
-          <div
-            v-if="showResults && predictions"
-            class="flex-1 bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300"
-          >
+          <div v-if="showResults && predictions"
+            class="flex-1 bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300">
             <div class="flex items-center justify-between">
               <div class="text-left space-y-1">
                 <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
@@ -1357,10 +1261,8 @@ const printResults = () => {
                 </p>
               </div>
 
-              <button
-                @click="printResults"
-                class="text-sm sm:text-base font-semibold text-white bg-blue-700 px-4 py-2 rounded-lg shadow hover:bg-blue-800 transition-all duration-200"
-              >
+              <button @click="printResults"
+                class="text-sm sm:text-base font-semibold text-white bg-blue-700 px-4 py-2 rounded-lg shadow hover:bg-blue-800 transition-all duration-200">
                 Print Result
               </button>
             </div>
@@ -1368,120 +1270,98 @@ const printResults = () => {
             <!-- Results Cards with Visual Confidence Meters -->
             <div class="flex flex-col gap-4 flex-1">
               <!-- Top 1 Card -->
-              <div
-                class="flex flex-col justify-between border-4 border-blue-500 bg-blue-50 p-4 rounded-xl shadow-lg"
-              >
+              <div class="flex flex-col justify-between border-4 border-blue-500 bg-blue-50 p-4 rounded-xl shadow-lg">
                 <div>
                   <div class="text-lg font-bold text-blue-800 mb-2">TOP 1</div>
                   <div class="text-sm text-gray-700 mb-2">
                     <strong>Fused:</strong> {{ predictions.top1.fused.label }}
                   </div>
-                  
+
                   <!-- Visual Confidence Bar -->
                   <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden mb-2">
-                    <div 
-                      class="h-3 rounded-full transition-all duration-1000 ease-out"
-                      :class="[
-                        predictions.top1.fused.confidence > 0.7 ? 'bg-green-500' : 
+                    <div class="h-3 rounded-full transition-all duration-1000 ease-out" :class="[
+                      predictions.top1.fused.confidence > 0.7 ? 'bg-green-500' :
                         predictions.top1.fused.confidence > 0.5 ? 'bg-yellow-500' : 'bg-orange-500'
-                      ]"
-                      :style="{ width: (predictions.top1.fused.confidence * 100) + '%' }"
-                    ></div>
+                    ]" :style="{ width: (predictions.top1.fused.confidence * 100) + '%' }"></div>
                   </div>
-                  
+
                   <p class="text-xs text-gray-600 mb-3">
-                    {{ (predictions.top1.fused.confidence * 100).toFixed(1) }}% - 
-                    {{ predictions.top1.fused.confidence > 0.7 ? 'High confidence' : 
-                       predictions.top1.fused.confidence > 0.5 ? 'Moderate confidence' : 'Low confidence' }}
+                    {{ (predictions.top1.fused.confidence * 100).toFixed(1) }}% -
+                    {{ predictions.top1.fused.confidence > 0.7 ? 'High confidence' :
+                      predictions.top1.fused.confidence > 0.5 ? 'Moderate confidence' : 'Low confidence' }}
                   </p>
-                  
+
                   <div class="text-xs text-gray-700 space-y-1">
-                    <div><strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{ (predictions.top1.effnet.confidence * 100).toFixed(1) }}%)</div>
-                    <div><strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{ (predictions.top1.yolo.confidence * 100).toFixed(1) }}%)</div>
+                    <div><strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{
+                      (predictions.top1.effnet.confidence * 100).toFixed(1) }}%)</div>
+                    <div><strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{ (predictions.top1.yolo.confidence
+                      * 100).toFixed(1) }}%)</div>
                   </div>
                 </div>
 
                 <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
-                  <button
-                    @click="openDetails(predictions.top1.fused.label)"
-                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
-                  >
+                  <button @click="openDetails(predictions.top1.fused.label)"
+                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
                     View Details
                   </button>
                 </div>
               </div>
 
               <!-- Top 2 Card -->
-              <div
-                v-if="predictions.top2"
-                class="flex flex-col justify-between border-3 border-blue-400 bg-blue-50 p-4 rounded-xl shadow-md"
-              >
+              <div v-if="predictions.top2"
+                class="flex flex-col justify-between border-3 border-blue-400 bg-blue-50 p-4 rounded-xl shadow-md">
                 <div>
                   <div class="text-md font-bold text-blue-700 mb-2">TOP 2</div>
                   <div class="text-sm text-gray-700 mb-2">
                     {{ predictions.top2.label }}
                   </div>
-                  
+
                   <!-- Visual Confidence Bar -->
                   <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden mb-2">
-                    <div 
-                      class="h-2.5 rounded-full transition-all duration-1000 ease-out"
-                      :class="[
-                        predictions.top2.confidence > 0.7 ? 'bg-green-500' : 
+                    <div class="h-2.5 rounded-full transition-all duration-1000 ease-out" :class="[
+                      predictions.top2.confidence > 0.7 ? 'bg-green-500' :
                         predictions.top2.confidence > 0.5 ? 'bg-yellow-500' : 'bg-orange-500'
-                      ]"
-                      :style="{ width: (predictions.top2.confidence * 100) + '%' }"
-                    ></div>
+                    ]" :style="{ width: (predictions.top2.confidence * 100) + '%' }"></div>
                   </div>
-                  
+
                   <p class="text-xs text-gray-600">
                     {{ (predictions.top2.confidence * 100).toFixed(1) }}%
                   </p>
                 </div>
 
                 <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
-                  <button
-                    @click="openDetails(predictions.top2.label)"
-                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
-                  >
+                  <button @click="openDetails(predictions.top2.label)"
+                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
                     View Details
                   </button>
                 </div>
               </div>
 
               <!-- Top 3 Card -->
-              <div
-                v-if="predictions.top3"
-                class="flex flex-col justify-between border-2 border-blue-300 bg-blue-50 p-4 rounded-xl shadow-sm"
-              >
+              <div v-if="predictions.top3"
+                class="flex flex-col justify-between border-2 border-blue-300 bg-blue-50 p-4 rounded-xl shadow-sm">
                 <div>
                   <div class="text-md font-bold text-blue-600 mb-2">TOP 3</div>
                   <div class="text-sm text-gray-700 mb-2">
                     {{ predictions.top3.label }}
                   </div>
-                  
+
                   <!-- Visual Confidence Bar -->
                   <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden mb-2">
-                    <div 
-                      class="h-2.5 rounded-full transition-all duration-1000 ease-out"
-                      :class="[
-                        predictions.top3.confidence > 0.7 ? 'bg-green-500' : 
+                    <div class="h-2.5 rounded-full transition-all duration-1000 ease-out" :class="[
+                      predictions.top3.confidence > 0.7 ? 'bg-green-500' :
                         predictions.top3.confidence > 0.5 ? 'bg-yellow-500' : 'bg-orange-500'
-                      ]"
-                      :style="{ width: (predictions.top3.confidence * 100) + '%' }"
-                    ></div>
+                    ]" :style="{ width: (predictions.top3.confidence * 100) + '%' }"></div>
                   </div>
-                  
+
                   <p class="text-xs text-gray-600">
                     {{ (predictions.top3.confidence * 100).toFixed(1) }}%
                   </p>
                 </div>
 
                 <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
-                  <button
-                    @click="openDetails(predictions.top3.label)"
-                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200"
-                  >
+                  <button @click="openDetails(predictions.top3.label)"
+                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
                     View Details
                   </button>
                 </div>
@@ -1502,44 +1382,31 @@ const printResults = () => {
 
     <!-- Crop Modal -->
     <transition name="scale-fade">
-      <div v-if="showCropper" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3">
+      <div v-if="showCropper"
+        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3">
         <div class="relative bg-white rounded-2xl shadow-2xl border border-blue-100 p-6 max-w-3xl w-full">
           <div class="w-full flex justify-between items-center mb-4">
             <h2 class="font-extrabold text-lg sm:text-xl text-blue-700">
               Crop Your Image
             </h2>
-            <button
-              @click="cancelCrop"
-              :disabled="isLoading"
-              class="text-gray-500 hover:text-gray-700 text-lg font-bold disabled:opacity-50"
-            >
+            <button @click="cancelCrop" :disabled="isLoading"
+              class="text-gray-500 hover:text-gray-700 text-lg font-bold disabled:opacity-50">
               ✕
             </button>
           </div>
 
           <div
-            class="w-full max-h-[60vh] flex justify-center items-center overflow-hidden rounded-xl bg-blue-50 border border-blue-200 shadow-inner mb-4"
-          >
-            <img
-              id="cropperImage"
-              :src="tempImage"
-              class="max-h-[60vh] w-auto object-contain"
-            />
+            class="w-full max-h-[60vh] flex justify-center items-center overflow-hidden rounded-xl bg-blue-50 border border-blue-200 shadow-inner mb-4">
+            <img id="cropperImage" :src="tempImage" class="max-h-[60vh] w-auto object-contain" />
           </div>
 
           <div class="flex w-full justify-end space-x-3">
-            <button
-              @click="cancelCrop"
-              :disabled="isLoading"
-              class="px-5 py-2 bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 disabled:opacity-50"
-            >
+            <button @click="cancelCrop" :disabled="isLoading"
+              class="px-5 py-2 bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 disabled:opacity-50">
               Cancel
             </button>
-            <button
-              @click="confirmCrop"
-              :disabled="isLoading"
-              class="px-5 py-2 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-full hover:opacity-90 active:scale-95 transition disabled:opacity-50"
-            >
+            <button @click="confirmCrop" :disabled="isLoading"
+              class="px-5 py-2 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-full hover:opacity-90 active:scale-95 transition disabled:opacity-50">
               Confirm
             </button>
           </div>
@@ -1554,21 +1421,15 @@ const printResults = () => {
       <div class="flex mt-6 absolute top-4 right-8">
         <button
           class="bg-red-500 rounded-4xl font-bold text-lg px-4 text-white hover:bg-red-600 transition border-3 border-black opacity-80 hover:opacity-100"
-          @click="closeDetails"
-        >
+          @click="closeDetails">
           X
         </button>
       </div>
 
-      <img
-        :src="selectedDisease.image"
-        :alt="selectedDisease.name"
-        class="rounded-xl w-full h-64 object-cover mb-4"
-      />
+      <img :src="selectedDisease.image" :alt="selectedDisease.name" class="rounded-xl w-full h-64 object-cover mb-4" />
 
       <h2
-        class="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl p-2"
-      >
+        class="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl p-2">
         {{ selectedDisease.name }}
       </h2>
 
@@ -1606,6 +1467,7 @@ const printResults = () => {
 .scale-fade-leave-active {
   transition: all 0.4s ease;
 }
+
 .scale-fade-enter-from,
 .scale-fade-leave-to {
   opacity: 0;
@@ -1615,6 +1477,7 @@ const printResults = () => {
 .fade-slide-enter-active {
   transition: all 0.6s ease;
 }
+
 .fade-slide-enter-from {
   opacity: 0;
   transform: translateY(20px);
@@ -1624,6 +1487,7 @@ const printResults = () => {
 .fade-leave-active {
   transition: opacity 0.3s ease;
 }
+
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
@@ -1634,6 +1498,7 @@ const printResults = () => {
   transition: all 0.3s ease;
   max-height: 300px;
 }
+
 .slide-down-enter-from,
 .slide-down-leave-to {
   opacity: 0;
@@ -1646,6 +1511,7 @@ const printResults = () => {
   justify-content: center;
   align-items: center;
 }
+
 .loader-dots div,
 .loader-dots::before,
 .loader-dots::after {
@@ -1657,15 +1523,25 @@ const printResults = () => {
   border-radius: 50%;
   animation: bounce 0.6s infinite alternate;
 }
-.loader-dots::before { animation-delay: 0s; }
-.loader-dots div { animation-delay: 0.2s; }
-.loader-dots::after { animation-delay: 0.4s; }
+
+.loader-dots::before {
+  animation-delay: 0s;
+}
+
+.loader-dots div {
+  animation-delay: 0.2s;
+}
+
+.loader-dots::after {
+  animation-delay: 0.4s;
+}
 
 @keyframes bounce {
   from {
     transform: translateY(0);
     opacity: 0.7;
   }
+
   to {
     transform: translateY(-12px);
     opacity: 1;

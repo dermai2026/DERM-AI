@@ -1,28 +1,17 @@
 <template>
-  <div
-    v-if="show"
-    class="fixed inset-0 z-50 flex items-center justify-center
-           bg-black/50 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="terms-title"
-  >
-    <div
-      class="relative w-[95%] max-w-3xl
+  <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center
+           bg-black/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+    <div class="relative w-[95%] max-w-3xl
              rounded-2xl shadow-2xl border
              animate-fadeIn
              bg-white border-gray-200
              text-gray-800
              dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-900
-             dark:border-gray-700 dark:text-gray-200"
-    >
+             dark:border-gray-700 dark:text-gray-200">
       <!-- Header -->
       <div class="px-8 py-6 border-b border-gray-300 dark:border-gray-700 text-center">
-        <h2
-          id="terms-title"
-          class="text-2xl font-extrabold tracking-wide
-                 text-gray-900 dark:text-white"
-        >
+        <h2 id="terms-title" class="text-2xl font-extrabold tracking-wide
+                 text-gray-900 dark:text-white">
           Terms & Conditions
         </h2>
         <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">
@@ -31,10 +20,8 @@
       </div>
 
       <!-- Body -->
-      <div
-        class="p-8 max-h-[350px] overflow-y-auto space-y-6 text-sm leading-relaxed custom-scroll
-               text-gray-700 dark:text-gray-200 text-justify"
-      >
+      <div class="p-8 max-h-[350px] overflow-y-auto space-y-6 text-sm leading-relaxed custom-scroll
+               text-gray-700 dark:text-gray-200 text-justify">
         <!-- Section 1 -->
         <div>
           <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -45,7 +32,7 @@
             <span class="font-medium text-gray-900 dark:text-gray-100">
               AI-powered diagnostic assistance tool
             </span>
-            … 
+            …
             <span class="text-red-600 dark:text-red-400 font-semibold">
               does not constitute professional medical advice
             </span>.
@@ -143,20 +130,11 @@
       <div class="px-8 py-4 space-y-3">
         <label class="flex items-start gap-3 cursor-pointer group">
           <input type="checkbox" v-model="checkbox1" class="peer hidden" />
-          <span
-            class="h-5 w-5 flex items-center justify-center rounded-md border
+          <span class="h-5 w-5 flex items-center justify-center rounded-md border
                    border-gray-500 dark:border-gray-400
-                   peer-checked:bg-green-500 peer-checked:scale-110 transition-all"
-          >
-            <svg
-              v-if="checkbox1"
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-3.5 w-3.5 text-white animate-check"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="3"
-            >
+                   peer-checked:bg-green-500 peer-checked:scale-110 transition-all">
+            <svg v-if="checkbox1" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-white animate-check"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </span>
@@ -167,20 +145,11 @@
 
         <label class="flex items-start gap-3 cursor-pointer group">
           <input type="checkbox" v-model="checkbox2" class="peer hidden" />
-          <span
-            class="h-5 w-5 flex items-center justify-center rounded-md border
+          <span class="h-5 w-5 flex items-center justify-center rounded-md border
                    border-gray-500 dark:border-gray-400
-                   peer-checked:bg-green-500 peer-checked:scale-110 transition-all"
-          >
-            <svg
-              v-if="checkbox2"
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-3.5 w-3.5 text-white animate-check"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="3"
-            >
+                   peer-checked:bg-green-500 peer-checked:scale-110 transition-all">
+            <svg v-if="checkbox2" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-white animate-check"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </span>
@@ -193,28 +162,20 @@
       <!-- Buttons -->
       <div class="flex justify-center gap-6 px-8 py-6 border-t border-gray-300 dark:border-gray-700">
         <!-- Decline -->
-        <button
-          type="button"
-          @click="handleDecline"
+        <button type="button" @click="handleDecline"
           class="px-6 py-2.5 rounded-lg text-white font-medium bg-red-600 hover:bg-red-700 transition transform hover:scale-105 active:scale-95 disabled:opacity-70 disabled:cursor-wait flex items-center gap-2"
-          :disabled="loading"
-        >
+          :disabled="loading">
           <span v-if="loadingType === 'decline'" class="loader"></span>
           <span>{{ loadingType === "decline" ? "Processing..." : "Decline" }}</span>
         </button>
 
         <!-- Accept -->
-        <button
-          type="button"
-          @click="handleAccept"
-          :disabled="!checkbox1 || !checkbox2 || loading"
-          :class="[ 
-            'px-6 py-2.5 rounded-lg font-semibold transition transform flex items-center gap-2',
-            !checkbox1 || !checkbox2 || loading
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-600 dark:text-gray-400'
-              : 'bg-green-500 text-white hover:bg-green-600 hover:scale-105 active:scale-95',
-          ]"
-        >
+        <button type="button" @click="handleAccept" :disabled="!checkbox1 || !checkbox2 || loading" :class="[
+          'px-6 py-2.5 rounded-lg font-semibold transition transform flex items-center gap-2',
+          !checkbox1 || !checkbox2 || loading
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-600 dark:text-gray-400'
+            : 'bg-green-500 text-white hover:bg-green-600 hover:scale-105 active:scale-95',
+        ]">
           <span v-if="loadingType === 'accept'" class="loader"></span>
           <span>{{ loadingType === "accept" ? "Processing..." : "Accept" }}</span>
         </button>
@@ -269,11 +230,13 @@ const handleDecline = () => {
     opacity: 0;
     transform: scale(0.9);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
   }
 }
+
 .animate-fadeIn {
   animation: fadeIn 0.4s ease-out;
 }
@@ -283,14 +246,17 @@ const handleDecline = () => {
     transform: scale(0.2);
     opacity: 0;
   }
+
   50% {
     transform: scale(1.3);
     opacity: 1;
   }
+
   100% {
     transform: scale(1);
   }
 }
+
 .animate-check {
   animation: checkPop 0.3s ease-out forwards;
 }
@@ -303,10 +269,12 @@ const handleDecline = () => {
   height: 16px;
   animation: spin 0.6s linear infinite;
 }
+
 @keyframes spin {
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
@@ -315,10 +283,12 @@ const handleDecline = () => {
 .custom-scroll::-webkit-scrollbar {
   width: 6px;
 }
+
 .custom-scroll::-webkit-scrollbar-thumb {
   background: #444;
   border-radius: 3px;
 }
+
 .custom-scroll::-webkit-scrollbar-thumb:hover {
   background: #666;
 }
