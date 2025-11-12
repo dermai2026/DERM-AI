@@ -1,8 +1,6 @@
 <script setup>
 import { RouterView } from 'vue-router'
 import navbar from './components/Nav.vue'
-initDarkMode(); // ✅ load saved theme on refresh
-
 </script>
 
 <template>
