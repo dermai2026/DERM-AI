@@ -49,6 +49,19 @@ const isScrollLocked = ref(false);
 // Mobile info panel state
 const showMobileInfo = ref(false);
 
+// Accessibility: Close mobile panel with Escape key
+const handleEscapeKey = (event) => {
+  if (event.key === 'Escape' && showMobileInfo.value) {
+    showMobileInfo.value = false;
+  }
+  if (event.key === 'Escape' && showCropper.value) {
+    cancelCrop();
+  }
+  if (event.key === 'Escape' && selectedDisease.value) {
+    closeDetails();
+  }
+};
+
 window.addEventListener("resize", () => {
   isMobile.value = window.innerWidth <= 950;
 });
@@ -508,7 +521,8 @@ onMounted(() => {
 
   forceShowTNC();
   applyResponsiveScroll();
-  window.addEventListener('resize', handleResize)
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('keydown', handleEscapeKey);
 });
 
 onBeforeUnmount(() => {
@@ -517,6 +531,7 @@ onBeforeUnmount(() => {
   if (cropperInstance) cropperInstance.destroy();
   document.body.style.overflow = "";
   window.removeEventListener('resize', handleResize);
+  window.removeEventListener('keydown', handleEscapeKey);
 });
 
 watch(showCropper, () => applyResponsiveScroll());
@@ -852,9 +867,10 @@ const printResults = () => {
 
     <!-- Mobile Info Button (Bottom Right FAB) -->
     <button
-      v-if="isMobile"
+      v-if="isMobile && !showCropper && !showPrivacyNotice"
       @click="showMobileInfo = true"
-      class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-all duration-300 z-40"
+      class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 z-40"
+      aria-label="Show help information"
     >
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -870,39 +886,59 @@ const printResults = () => {
       >
         <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="showMobileInfo = false"></div>
         
-        <div class="relative w-full bg-white rounded-t-3xl shadow-2xl max-h-[80vh] overflow-y-auto">
+        <div class="relative w-full bg-white rounded-t-3xl shadow-2xl max-h-[85vh] overflow-hidden flex flex-col">
           <!-- Handle Bar -->
-          <div class="flex justify-center pt-3 pb-2">
+          <div class="flex justify-center pt-3 pb-2 cursor-pointer" @click="showMobileInfo = false">
             <div class="w-12 h-1.5 bg-gray-300 rounded-full"></div>
           </div>
           
-          <!-- Close Button -->
-          <button
-            @click="showMobileInfo = false"
-            class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-700"
-          >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
+          <!-- Header with Close Button -->
+          <div class="flex items-center justify-between px-6 pb-3 border-b border-gray-100">
+            <h2 class="text-lg font-bold text-gray-800">Help & Information</h2>
+            <button
+              @click="showMobileInfo = false"
+              class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition"
+              aria-label="Close information panel"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
 
-          <!-- Content -->
-          <div class="px-6 pb-8 pt-2 space-y-6">
+          <!-- Scrollable Content -->
+          <div class="flex-1 overflow-y-auto px-6 py-6 space-y-6">
             <!-- How to Use Section -->
             <div class="space-y-3">
               <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-xl flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                   </svg>
                 </div>
-                <h3 class="text-xl font-bold text-blue-700">How to Use Derm-AI</h3>
+                <h3 class="text-lg font-bold text-blue-700">How to Use Derm-AI</h3>
               </div>
-              <div class="pl-13 text-gray-700 space-y-2">
-                <p><span class="font-semibold">1.</span> Click <strong>Start Camera</strong> to capture your skin.</p>
-                <p><span class="font-semibold">2.</span> Or click <strong>Choose File</strong> to upload an image.</p>
-                <p><span class="font-semibold">3.</span> Then click <strong>Predict Image</strong> to analyze your results.</p>
-                <p class="text-sm text-gray-600 mt-3">💡 <em>For best accuracy, use clear and well-lit photos.</em></p>
+              <div class="bg-blue-50 rounded-xl p-4 space-y-3">
+                <div class="flex items-start space-x-3">
+                  <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">1</span>
+                  <p class="text-gray-700 flex-1">Click <strong>Start Camera</strong> to capture your skin in real-time</p>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">2</span>
+                  <p class="text-gray-700 flex-1">Or click <strong>Choose File</strong> to upload an existing image</p>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">3</span>
+                  <p class="text-gray-700 flex-1">Then click <strong>Predict Image</strong> to analyze your results</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-blue-200">
+                  <p class="text-sm text-blue-800 flex items-start space-x-2">
+                    <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/>
+                    </svg>
+                    <span><strong>Tip:</strong> For best accuracy, use clear and well-lit photos with good focus on the affected area</span>
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -912,20 +948,71 @@ const printResults = () => {
             <!-- Disclaimer Section -->
             <div class="space-y-3">
               <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
                   <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                   </svg>
                 </div>
-                <h3 class="text-xl font-bold text-red-600">Important Notice</h3>
+                <h3 class="text-lg font-bold text-red-600">Important Notice</h3>
               </div>
-              <div class="pl-13 text-gray-700">
-                <p class="leading-relaxed">
-                  Derm-AI is for <strong>educational and awareness purposes only</strong>. It is not a replacement for diagnosis or treatment by a licensed dermatologist.
+              <div class="bg-red-50 rounded-xl p-4 space-y-3">
+                <p class="text-gray-700 leading-relaxed">
+                  Derm-AI is for <strong>educational and awareness purposes only</strong>. It is <strong>not a replacement</strong> for diagnosis or treatment by a licensed dermatologist.
                 </p>
-                <p class="text-sm text-gray-600 mt-3">⚠️ <em>Always consult a healthcare professional for medical advice.</em></p>
+                <div class="pt-3 border-t border-red-200">
+                  <p class="text-sm text-red-800 flex items-start space-x-2">
+                    <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    <span><strong>Always consult a healthcare professional</strong> for proper medical diagnosis and treatment advice</span>
+                  </p>
+                </div>
               </div>
             </div>
+
+            <!-- Additional Tips Section -->
+            <div class="space-y-3">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </div>
+                <h3 class="text-lg font-bold text-green-700">Best Practices</h3>
+              </div>
+              <div class="bg-green-50 rounded-xl p-4 space-y-2">
+                <div class="flex items-start space-x-2 text-sm text-gray-700">
+                  <span class="text-green-600 mt-1">✓</span>
+                  <p>Ensure good lighting when taking photos</p>
+                </div>
+                <div class="flex items-start space-x-2 text-sm text-gray-700">
+                  <span class="text-green-600 mt-1">✓</span>
+                  <p>Keep the camera steady to avoid blurry images</p>
+                </div>
+                <div class="flex items-start space-x-2 text-sm text-gray-700">
+                  <span class="text-green-600 mt-1">✓</span>
+                  <p>Fill the frame with the affected skin area</p>
+                </div>
+                <div class="flex items-start space-x-2 text-sm text-gray-700">
+                  <span class="text-green-600 mt-1">✓</span>
+                  <p>Avoid shadows or glare on the skin</p>
+                </div>
+                <div class="flex items-start space-x-2 text-sm text-gray-700">
+                  <span class="text-green-600 mt-1">✓</span>
+                  <p>Use images with at least 300x300px resolution</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer CTA -->
+          <div class="border-t border-gray-100 px-6 py-4 bg-gray-50">
+            <button
+              @click="showMobileInfo = false"
+              class="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-400 text-white font-semibold rounded-xl shadow-md hover:shadow-lg active:scale-98 transition"
+            >
+              Got it, let's start!
+            </button>
           </div>
         </div>
       </div>
@@ -1571,5 +1658,49 @@ const printResults = () => {
   top: 20px;
   right: 20px;
   z-index: 9999;
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: all 0.3s ease;
+}
+
+.slide-up-enter-from,
+.slide-up-leave-to {
+  transform: translateY(100%);
+}
+
+.slide-up-enter-to,
+.slide-up-leave-from {
+  transform: translateY(0);
+}
+
+/* Smooth scroll behavior */
+.overflow-y-auto {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar for mobile panel */
+.overflow-y-auto::-webkit-scrollbar {
+  width: 4px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Active state for buttons */
+.active\:scale-98:active {
+  transform: scale(0.98);
 }
 </style>
