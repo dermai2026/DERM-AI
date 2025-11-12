@@ -13,21 +13,45 @@ const isLoading = ref(false);
 const showTerms = ref(false);
 const showPrivacy = ref(false);
 const showPrivacyNotice = ref(false);
-const isGoogleSignup = ref(false); // Track if it's Google signup
+const isGoogleSignup = ref(false);
 
 const router = useRouter();
 
-// Disable body scroll on mount
 onMounted(() => {
   document.body.style.overflow = 'hidden';
   document.documentElement.style.overflow = 'hidden';
+  
+  // Check if returning from Google OAuth
+  checkGoogleCallback();
 });
 
-// Re-enable body scroll on unmount
 onUnmounted(() => {
   document.body.style.overflow = '';
   document.documentElement.style.overflow = '';
 });
+
+// Check if user just signed up with Google
+const checkGoogleCallback = async () => {
+  const { data: { session }, error } = await supabase.auth.getSession();
+  
+  if (session && !error) {
+    // Check if this is a new user (no privacy acceptance record)
+    const { data: privacyData } = await supabase
+      .from('user_privacy_acceptance')
+      .select('*')
+      .eq('user_id', session.user.id)
+      .single();
+    
+    if (!privacyData) {
+      // New Google user - show privacy notice
+      isGoogleSignup.value = true;
+      showPrivacyNotice.value = true;
+    } else {
+      // User already accepted, redirect to home
+      router.push("/home");
+    }
+  }
+};
 
 // Email + Password Registration
 const register = async () => {
@@ -40,26 +64,25 @@ const register = async () => {
     return;
   }
   
-  // Show Privacy Notice modal
+  // Show Privacy Notice modal for email/password signup
   isGoogleSignup.value = false;
   showPrivacyNotice.value = true;
 };
 
-// Handle Privacy Notice Acceptance for Email/Password
+// Handle Privacy Notice Acceptance
 const handlePrivacyAccepted = async () => {
   showPrivacyNotice.value = false;
   
-  // If it's Google signup, redirect to Google OAuth
+  // If it's Google signup, save privacy and redirect
   if (isGoogleSignup.value) {
-    await handleGoogleSignup();
+    await saveGooglePrivacyAcceptance();
     return;
   }
   
-  // Otherwise, proceed with email/password registration
+  // Email/Password registration flow
   isLoading.value = true;
   
   try {
-    // Sign up the user
     const { data, error } = await supabase.auth.signUp({
       email: email.value,
       password: password.value,
@@ -83,41 +106,80 @@ const handlePrivacyAccepted = async () => {
 
       if (dbError) {
         console.error("Error saving privacy acceptance:", dbError);
-        // Continue anyway - don't block registration
       }
     }
 
     alert("Account created! Check your email for a confirmation link.");
     router.push("/login");
   } catch (error) {
-    console.error("Supabase registration error:", error.message);
+    console.error("Registration error:", error.message);
     alert(error.message);
   } finally {
     isLoading.value = false;
   }
 };
 
-// Handle Privacy Notice Decline
-const handlePrivacyDeclined = () => {
-  showPrivacyNotice.value = false;
-  isGoogleSignup.value = false;
-  alert("You must accept the Terms and Privacy Policy to create an account.");
-};
-
-// Google Sign Up - Show Privacy Notice First
-const registerWithGoogle = async () => {
-  isGoogleSignup.value = true;
-  showPrivacyNotice.value = true;
-};
-
-// Handle Google Sign Up after privacy acceptance
-const handleGoogleSignup = async () => {
+// Save privacy acceptance for Google users
+const saveGooglePrivacyAcceptance = async () => {
   isLoading.value = true;
+  
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (user) {
+      const { error: dbError } = await supabase
+        .from('user_privacy_acceptance')
+        .insert([
+          {
+            user_id: user.id,
+            email: user.email,
+            accepted_at: new Date().toISOString(),
+            terms_accepted: true,
+            data_processing_consent: true
+          }
+        ]);
+
+      if (dbError) {
+        console.error("Error saving privacy acceptance:", dbError);
+        alert("Error saving privacy acceptance. Please try again.");
+        return;
+      }
+      
+      // Success - redirect to home
+      router.push("/home");
+    }
+  } catch (error) {
+    console.error("Error:", error);
+    alert("An error occurred. Please try again.");
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+// Handle Privacy Notice Decline
+const handlePrivacyDeclined = async () => {
+  showPrivacyNotice.value = false;
+  
+  if (isGoogleSignup.value) {
+    // Sign out the Google user
+    await supabase.auth.signOut();
+    alert("You must accept the Terms and Privacy Policy to use DermAI.");
+  } else {
+    alert("You must accept the Terms and Privacy Policy to create an account.");
+  }
+  
+  isGoogleSignup.value = false;
+};
+
+// Google Sign Up - Redirect immediately, handle privacy on callback
+const registerWithGoogle = async () => {
+  isLoading.value = true;
+  
   try {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/home`,
+        redirectTo: `${window.location.origin}/register`, // Redirect back to register page
         queryParams: {
           access_type: 'offline',
           prompt: 'consent',
@@ -128,9 +190,6 @@ const handleGoogleSignup = async () => {
     if (error) throw error;
 
     console.log("Google Sign Up started:", data);
-    
-    // Note: The user will be redirected to Google, then back to /home
-    // The privacy acceptance will be saved in a callback handler or in the home page
   } catch (error) {
     console.error("Google sign up error:", error.message);
     alert(`Google sign up failed: ${error.message}`);
@@ -347,14 +406,14 @@ const handleKeyPress = (event) => {
       </div>
     </div>
 
-    <!-- Privacy Notice Modal (Primary) -->
+    <!-- Privacy Notice Modal -->
     <PrivacyNotice
       :show="showPrivacyNotice"
       @accepted="handlePrivacyAccepted"
       @declined="handlePrivacyDeclined"
     />
 
-    <!-- Terms of Service Modal (Quick View) -->
+    <!-- Terms Modal -->
     <div
       v-if="showTerms"
       class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
@@ -363,72 +422,32 @@ const handleKeyPress = (event) => {
       <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
         <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">
           <h2 class="text-2xl md:text-3xl font-bold text-white">Terms of Service</h2>
-          <button
-            @click="showTerms = false"
-            class="text-white hover:bg-white/20 rounded-full p-2 transition-colors"
-          >
+          <button @click="showTerms = false" class="text-white hover:bg-white/20 rounded-full p-2 transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
-        
         <div class="p-6 md:p-8 overflow-y-auto text-gray-700 space-y-4">
           <p class="text-sm text-gray-500 italic">Last updated: November 12, 2025</p>
-          
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">1. Acceptance of Terms</h3>
-            <p class="leading-relaxed">
-              By accessing and using DermAI, you accept and agree to be bound by the terms and provision of this agreement. 
-              If you do not agree to these terms, please do not use our service.
-            </p>
+            <p class="leading-relaxed">By accessing and using DermAI, you accept and agree to be bound by the terms and provision of this agreement.</p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">2. Service Description</h3>
-            <p class="leading-relaxed">
-              DermAI is a research-based AI tool that provides preliminary insights into skin health. This service is intended 
-              for awareness and educational purposes only and is NOT a substitute for professional medical diagnosis, treatment, 
-              or advice.
-            </p>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="text-xl font-bold text-gray-900">3. Medical Disclaimer</h3>
-            <p class="leading-relaxed">
-              DermAI does not provide medical advice, diagnosis, or treatment. Always seek the advice of your physician or 
-              other qualified health provider with any questions you may have regarding a medical condition.
-            </p>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="text-xl font-bold text-gray-900">4. User Responsibilities</h3>
-            <p class="leading-relaxed">
-              You agree to provide accurate information, maintain the security of your account, and use the service in 
-              compliance with all applicable laws and regulations.
-            </p>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="text-xl font-bold text-gray-900">5. Limitation of Liability</h3>
-            <p class="leading-relaxed">
-              DermAI and its creators shall not be liable for any damages resulting from your use of or inability to use the service.
-            </p>
+            <p class="leading-relaxed">DermAI is a research-based AI tool that provides preliminary insights into skin health.</p>
           </section>
         </div>
-
         <div class="border-t border-gray-200 p-4 bg-gray-50">
-          <button
-            @click="showTerms = false"
-            class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all"
-          >
+          <button @click="showTerms = false" class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all">
             Close
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Privacy Policy Modal (Quick View) -->
+    <!-- Privacy Modal -->
     <div
       v-if="showPrivacy"
       class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
@@ -437,55 +456,21 @@ const handleKeyPress = (event) => {
       <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
         <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">
           <h2 class="text-2xl md:text-3xl font-bold text-white">Privacy Policy</h2>
-          <button
-            @click="showPrivacy = false"
-            class="text-white hover:bg-white/20 rounded-full p-2 transition-colors"
-          >
+          <button @click="showPrivacy = false" class="text-white hover:bg-white/20 rounded-full p-2 transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
-        
         <div class="p-6 md:p-8 overflow-y-auto text-gray-700 space-y-4">
           <p class="text-sm text-gray-500 italic">Last updated: November 12, 2025</p>
-          
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">1. Information We Collect</h3>
-            <p class="leading-relaxed">
-              We collect information you provide directly to us, including your email address, account credentials, and 
-              images you upload for skin analysis.
-            </p>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="text-xl font-bold text-gray-900">2. How We Use Your Information</h3>
-            <p class="leading-relaxed">
-              Your information is used to provide and improve our AI skin analysis service, maintain your account, 
-              and communicate with you about the service.
-            </p>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="text-xl font-bold text-gray-900">3. Data Security</h3>
-            <p class="leading-relaxed">
-              We implement appropriate technical and organizational measures to protect your personal information.
-            </p>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="text-xl font-bold text-gray-900">4. Your Rights</h3>
-            <p class="leading-relaxed">
-              You have the right to access, correct, or delete your personal information. Contact us at privacy@dermai.com.
-            </p>
+            <p class="leading-relaxed">We collect information you provide directly to us.</p>
           </section>
         </div>
-
         <div class="border-t border-gray-200 p-4 bg-gray-50">
-          <button
-            @click="showPrivacy = false"
-            class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all"
-          >
+          <button @click="showPrivacy = false" class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all">
             Close
           </button>
         </div>
