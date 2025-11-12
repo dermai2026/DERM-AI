@@ -13,6 +13,7 @@ const isLoading = ref(false);
 const showTerms = ref(false);
 const showPrivacy = ref(false);
 const showPrivacyNotice = ref(false);
+const isGoogleSignup = ref(false); // Track if it's Google signup
 
 const router = useRouter();
 
@@ -39,13 +40,22 @@ const register = async () => {
     return;
   }
   
-  // Show Privacy Notice modal instead of checking acceptedTerms
+  // Show Privacy Notice modal
+  isGoogleSignup.value = false;
   showPrivacyNotice.value = true;
 };
 
-// Handle Privacy Notice Acceptance
+// Handle Privacy Notice Acceptance for Email/Password
 const handlePrivacyAccepted = async () => {
   showPrivacyNotice.value = false;
+  
+  // If it's Google signup, redirect to Google OAuth
+  if (isGoogleSignup.value) {
+    await handleGoogleSignup();
+    return;
+  }
+  
+  // Otherwise, proceed with email/password registration
   isLoading.value = true;
   
   try {
@@ -90,12 +100,13 @@ const handlePrivacyAccepted = async () => {
 // Handle Privacy Notice Decline
 const handlePrivacyDeclined = () => {
   showPrivacyNotice.value = false;
+  isGoogleSignup.value = false;
   alert("You must accept the Terms and Privacy Policy to create an account.");
 };
 
-// Google Sign Up
+// Google Sign Up - Show Privacy Notice First
 const registerWithGoogle = async () => {
-  // Show Privacy Notice modal first
+  isGoogleSignup.value = true;
   showPrivacyNotice.value = true;
 };
 
@@ -106,17 +117,23 @@ const handleGoogleSignup = async () => {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: "https://dermai-woad.vercel.app/home",
+        redirectTo: `${window.location.origin}/home`,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'consent',
+        }
       },
     });
 
     if (error) throw error;
 
     console.log("Google Sign Up started:", data);
+    
+    // Note: The user will be redirected to Google, then back to /home
+    // The privacy acceptance will be saved in a callback handler or in the home page
   } catch (error) {
     console.error("Google sign up error:", error.message);
-    alert(error.message);
-  } finally {
+    alert(`Google sign up failed: ${error.message}`);
     isLoading.value = false;
   }
 };
