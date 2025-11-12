@@ -13,7 +13,6 @@ const isLoading = ref(false);
 const showTerms = ref(false);
 const showPrivacy = ref(false);
 const showPrivacyNotice = ref(false);
-const isGoogleSignup = ref(false); // Track if it's Google signup
 
 const router = useRouter();
 
@@ -89,22 +88,13 @@ const register = async () => {
     return;
   }
   
-  // Show Privacy Notice modal
-  isGoogleSignup.value = false;
+  // Show Privacy Notice modal instead of checking acceptedTerms
   showPrivacyNotice.value = true;
 };
 
 // Handle Privacy Notice Acceptance
 const handlePrivacyAccepted = async () => {
   showPrivacyNotice.value = false;
-  
-  // If it's Google signup, redirect to Google OAuth
-  if (isGoogleSignup.value) {
-    await handleGoogleSignup();
-    return;
-  }
-  
-  // Otherwise, proceed with email/password registration
   isLoading.value = true;
   
   try {
@@ -198,13 +188,12 @@ const saveGooglePrivacyAcceptance = async () => {
 // Handle Privacy Notice Decline
 const handlePrivacyDeclined = async () => {
   showPrivacyNotice.value = false;
-  isGoogleSignup.value = false;
   alert("You must accept the Terms and Privacy Policy to create an account.");
 };
 
-// Google Sign Up - Show Privacy Notice First
+// Google Sign Up
 const registerWithGoogle = async () => {
-  isGoogleSignup.value = true;
+  // Show Privacy Notice modal first
   showPrivacyNotice.value = true;
 };
 
@@ -216,11 +205,7 @@ const handleGoogleSignup = async () => {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/home`,
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'consent',
-        }
+        redirectTo: "https://dermai-woad.vercel.app/home",
       },
     });
 

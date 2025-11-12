@@ -3,16 +3,13 @@ import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { supabase } from "@/supabase";
 
-const email = ref("");
-const password = ref("");
-const showPassword = ref(false);
-const isLoading = ref(false);
-const showTerms = ref(false);
-const showPrivacy = ref(false);
-const showPrivacyNotice = ref(false);
-const isGoogleLogin = ref(false);
-
-const router = useRouter();
+const email = ref(""); // User email
+const password = ref(""); // User password
+const showPassword = ref(false); // Toggle password visibility
+const isLoading = ref(false); // Loading state
+const showTerms = ref(false); // Show Terms of Service modal
+const showPrivacy = ref(false); // Show Privacy Policy modal
+const router = useRouter(); // Vue Router instance
 
 onMounted(() => {
   document.body.style.overflow = 'hidden';
@@ -24,30 +21,7 @@ onUnmounted(() => {
   document.documentElement.style.overflow = '';
 });
 
-// Check if user is returning from Google OAuth
-const checkGoogleCallback = async () => {
-  const { data: { session }, error } = await supabase.auth.getSession();
-  
-  if (session && !error) {
-    // User just logged in with Google, check if they've accepted privacy
-    const { data: privacyData } = await supabase
-      .from('user_privacy_acceptance')
-      .select('*')
-      .eq('user_id', session.user.id)
-      .single();
-    
-    if (!privacyData) {
-      // New Google user - show privacy notice
-      isGoogleLogin.value = true;
-      showPrivacyNotice.value = true;
-    } else {
-      // Existing user - go to home
-      router.push("/home");
-    }
-  }
-};
-
-// Email + Password Login
+// Email & Password Login
 const login = async () => {
   if (!email.value || !password.value) {
     alert("Please fill in all fields");
@@ -67,93 +41,32 @@ const login = async () => {
     router.push("/home");
   } catch (error) {
     console.error("Login error:", error.message);
-    
-    // Check if account doesn't exist
-    if (error.message.includes("Invalid login credentials") || 
-        error.message.includes("Email not confirmed")) {
-      alert("Invalid email or password. If you don't have an account, please register first.");
-    } else {
-      alert(error.message);
-    }
+    alert(error.message);
   } finally {
     isLoading.value = false;
   }
 };
 
-// Google Sign In - Check for existing account
+// Google Login
 const loginWithGoogle = async () => {
   isLoading.value = true;
   try {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/login`, // Redirect back to login to handle privacy
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'select_account', // Changed from 'consent' to allow existing account selection
-        }
+        redirectTo: "https://dermai-woad.vercel.app/home",
       },
     });
 
     if (error) throw error;
 
-    console.log("Google Sign In started:", data);
-    
-    // Note: After Google OAuth, user will be redirected back to /login
-    // checkGoogleCallback() will handle privacy acceptance for new users
+    console.log("Google login started:", data);
   } catch (error) {
-    console.error("Google sign in error:", error.message);
-    alert(`Google sign in failed: ${error.message}`);
-    isLoading.value = false;
-  }
-};
-
-// Handle Privacy Notice Acceptance for new Google users
-const handlePrivacyAccepted = async () => {
-  showPrivacyNotice.value = false;
-  isLoading.value = true;
-  
-  try {
-    const { data: { user } } = await supabase.auth.getUser();
-    
-    if (user) {
-      // Save privacy acceptance to database
-      const { error: dbError } = await supabase
-        .from('user_privacy_acceptance')
-        .insert([
-          {
-            user_id: user.id,
-            email: user.email,
-            accepted_at: new Date().toISOString(),
-            terms_accepted: true,
-            data_processing_consent: true
-          }
-        ]);
-
-      if (dbError) {
-        console.error("Error saving privacy acceptance:", dbError);
-      }
-      
-      // Proceed to home
-      router.push("/home");
-    }
-  } catch (error) {
-    console.error("Error handling privacy acceptance:", error);
-    alert("An error occurred. Please try again.");
+    console.error("Google login error:", error.message);
+    alert(error.message);
   } finally {
     isLoading.value = false;
   }
-};
-
-// Handle Privacy Notice Decline for new Google users
-const handlePrivacyDeclined = async () => {
-  showPrivacyNotice.value = false;
-  
-  // Sign out the user since they declined
-  await supabase.auth.signOut();
-  
-  alert("You must accept the Terms and Privacy Policy to use DermAI. Please register if you're a new user.");
-  isGoogleLogin.value = false;
 };
 
 // Handle Enter key press
@@ -168,27 +81,40 @@ const handleKeyPress = (event) => {
   <div class="fixed inset-0 w-screen h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-50 overflow-hidden pt-12 md:pt-16">
     <div class="w-full h-full flex items-center justify-center px-3 py-4 overflow-y-auto">
       <div class="w-full max-w-4xl mx-auto">
-        <!-- Card Container -->
-        <div class="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden w-full max-w-4xl mx-auto">
-          <div class="grid md:grid-cols-2 gap-0">
-            
-            <!-- Left Column - Branding -->
-            <div class="hidden md:flex flex-col justify-center items-center bg-gradient-to-br from-[#0E67F6] to-[#3F86F9] p-6 lg:p-8 text-white">
-              <div class="space-y-3 lg:space-y-4 text-center max-w-xs">
-                <div class="flex justify-center text-3xl lg:text-4xl xl:text-5xl font-extrabold">
-                  <p class="text-white">Derm</p>
-                  <p class="text-blue-200">AI</p>
-                </div>
-                <p class="text-sm lg:text-base xl:text-lg font-semibold text-blue-100">
-                  AI that cares for your skin
-                </p>
-                <div class="w-12 lg:w-16 h-1 bg-white/50 mx-auto rounded-full"></div>
-                <p class="text-xs lg:text-sm text-blue-100 leading-relaxed">
-                  Welcome back! Log in to continue your skin health journey with DermAI.
-                </p>
+      <div class="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden w-full max-w-4xl">
+        <div class="grid md:grid-cols-2 gap-0">
+          
+          <!-- Left Column - Branding (Hidden on mobile) -->
+          <div class="hidden md:flex flex-col justify-center items-center bg-gradient-to-br from-[#0E67F6] to-[#3F86F9] p-6 lg:p-8 text-white">
+            <div class="space-y-3 lg:space-y-4 text-center max-w-xs">
+              <div class="flex justify-center text-3xl lg:text-4xl xl:text-5xl font-extrabold">
+                <p class="text-white">Derm</p>
+                <p class="text-blue-200">AI</p>
               </div>
+              <p class="text-sm lg:text-base xl:text-lg font-semibold text-blue-100">
+                AI that cares for your skin
+              </p>
+              <div class="w-12 lg:w-16 h-1 bg-white/50 mx-auto rounded-full"></div>
+              <p class="text-xs lg:text-sm text-blue-100 leading-relaxed">
+                Get instant insights into your skin health with advanced AI technology. 
+                Your journey to better skin starts here.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Column - Login Form -->
+          <div class="p-5 sm:p-6 lg:p-7 space-y-2.5 lg:space-y-3">
+            
+            <!-- Title (Mobile only) -->
+            <div class="md:hidden flex flex-col items-center space-y-1 mb-3">
+              <div class="flex text-3xl sm:text-4xl space-x-2 font-extrabold font-sans">
+                <p class="text-[#0E67F6]">Log</p>
+                <p class="text-gray-900">In</p>
+              </div>
+              <p class="text-gray-500 text-xs sm:text-sm">Welcome back to DermAI</p>
             </div>
 
+<<<<<<< HEAD
           <!-- Right Column - Login Form -->
           <div class="p-5 sm:p-6 lg:p-7 space-y-2.5 lg:space-y-3">
             
@@ -221,6 +147,28 @@ const handleKeyPress = (event) => {
               />
             </div>
 
+=======
+            <!-- Desktop Title -->
+            <div class="hidden md:block text-center mb-3">
+              <h2 class="text-xl lg:text-2xl xl:text-3xl font-bold text-gray-900">Welcome Back</h2>
+              <p class="text-gray-500 text-xs lg:text-sm mt-1">Sign in to continue to DermAI</p>
+            </div>
+
+            <!-- Email input -->
+            <div class="space-y-1">
+              <label class="text-xs sm:text-sm font-semibold text-gray-700 ml-1">Email Address</label>
+              <input
+                v-model="email"
+                type="email"
+                placeholder="Enter your email"
+                @keypress="handleKeyPress"
+                class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
+                       focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200
+                       hover:border-gray-300"
+              />
+            </div>
+
+>>>>>>> parent of b99d3af (Login and Register fixes)
             <!-- Password input -->
             <div class="space-y-1">
               <label class="text-xs sm:text-sm font-semibold text-gray-700 ml-1">Password</label>
@@ -337,14 +285,7 @@ const handleKeyPress = (event) => {
       </div>
     </div>
 
-    <!-- Privacy Notice Modal (for new Google users) -->
-    <PrivacyNotice
-      :show="showPrivacyNotice"
-      @accepted="handlePrivacyAccepted"
-      @declined="handlePrivacyDeclined"
-    />
-
-    <!-- Terms of Service Modal (Quick View) -->
+    <!-- Terms of Service Modal -->
     <div
       v-if="showTerms"
       class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
@@ -373,7 +314,8 @@ const handleKeyPress = (event) => {
             <h3 class="text-xl font-bold text-gray-900">3. Medical Disclaimer</h3>
             <p class="leading-relaxed">
               DermAI does not provide medical advice, diagnosis, or treatment. Always seek the advice of your physician or 
-              other qualified health provider with any questions you may have regarding a medical condition.
+              other qualified health provider with any questions you may have regarding a medical condition. Never disregard 
+              professional medical advice or delay in seeking it because of something you have read or learned through DermAI.
             </p>
           </section>
 
@@ -381,14 +323,25 @@ const handleKeyPress = (event) => {
             <h3 class="text-xl font-bold text-gray-900">4. User Responsibilities</h3>
             <p class="leading-relaxed">
               You agree to provide accurate information, maintain the security of your account, and use the service in 
-              compliance with all applicable laws and regulations.
+              compliance with all applicable laws and regulations. You are responsible for all activities that occur under 
+              your account.
             </p>
           </section>
 
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">5. Limitation of Liability</h3>
             <p class="leading-relaxed">
-              DermAI and its creators shall not be liable for any damages resulting from your use of or inability to use the service.
+              DermAI and its creators shall not be liable for any indirect, incidental, special, consequential, or punitive 
+              damages resulting from your use of or inability to use the service. We do not guarantee the accuracy, reliability, 
+              or completeness of any content provided through the service.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">6. Changes to Terms</h3>
+            <p class="leading-relaxed">
+              We reserve the right to modify these terms at any time. Your continued use of DermAI after any such changes 
+              constitutes your acceptance of the new terms.
             </p>
           </section>
         </div>
@@ -397,13 +350,13 @@ const handleKeyPress = (event) => {
             @click="showTerms = false"
             class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all"
           >
-            Close
+            I Understand
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Privacy Policy Modal (Quick View) -->
+    <!-- Privacy Policy Modal -->
     <div
       v-if="showPrivacy"
       class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
@@ -424,7 +377,8 @@ const handleKeyPress = (event) => {
             <h3 class="text-xl font-bold text-gray-900">1. Information We Collect</h3>
             <p class="leading-relaxed">
               We collect information you provide directly to us, including your email address, account credentials, and 
-              images you upload for skin analysis.
+              images you upload for skin analysis. We also collect usage data and device information when you interact 
+              with our service.
             </p>
           </section>
 
@@ -432,21 +386,58 @@ const handleKeyPress = (event) => {
             <h3 class="text-xl font-bold text-gray-900">2. How We Use Your Information</h3>
             <p class="leading-relaxed">
               Your information is used to provide and improve our AI skin analysis service, maintain your account, 
-              and communicate with you about the service.
+              communicate with you about the service, and conduct research to enhance our algorithms. Images uploaded 
+              are processed by our AI model and may be used anonymously to improve our service.
             </p>
           </section>
 
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">3. Data Security</h3>
             <p class="leading-relaxed">
-              We implement appropriate technical and organizational measures to protect your personal information.
+              We implement appropriate technical and organizational measures to protect your personal information. 
+              However, no method of transmission over the Internet or electronic storage is 100% secure. While we 
+              strive to protect your data, we cannot guarantee its absolute security.
             </p>
           </section>
 
           <section class="space-y-2">
-            <h3 class="text-xl font-bold text-gray-900">4. Your Rights</h3>
+            <h3 class="text-xl font-bold text-gray-900">4. Image Data</h3>
             <p class="leading-relaxed">
-              You have the right to access, correct, or delete your personal information. Contact us at privacy@dermai.com.
+              Images you upload are stored securely and used solely for providing skin analysis results. We do not 
+              share your images with third parties without your explicit consent. You may request deletion of your 
+              images at any time by contacting us.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">5. Third-Party Services</h3>
+            <p class="leading-relaxed">
+              We use third-party services (such as authentication providers) that may collect information used to 
+              identify you. These services have their own privacy policies governing their use of information.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">6. Your Rights</h3>
+            <p class="leading-relaxed">
+              You have the right to access, correct, or delete your personal information. You may also object to 
+              processing or request data portability. To exercise these rights, please contact us at privacy@dermai.com.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">7. Changes to Privacy Policy</h3>
+            <p class="leading-relaxed">
+              We may update this privacy policy from time to time. We will notify you of any changes by posting the 
+              new privacy policy on this page and updating the "Last updated" date.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">8. Contact Us</h3>
+            <p class="leading-relaxed">
+              If you have any questions about this privacy policy, please contact us at privacy@dermai.com or through 
+              our contact form.
             </p>
           </section>
         </div>
@@ -455,7 +446,7 @@ const handleKeyPress = (event) => {
             @click="showPrivacy = false"
             class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all"
           >
-            Close
+            I Understand
           </button>
         </div>
       </div>
