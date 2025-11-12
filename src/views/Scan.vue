@@ -865,6 +865,101 @@ const printResults = () => {
       </div>
     </transition>
 
+    <!-- Desktop Help Tooltips (Fixed Position) -->
+    <div v-if="!isMobile && !showCropper && !showPrivacyNotice" class="fixed top-24 right-6 z-40 flex flex-col gap-4">
+      <!-- How to Use Tooltip -->
+      <div class="relative group">
+        <button
+          class="w-12 h-12 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 hover:shadow-blue-400/50 transition-all duration-300"
+          aria-label="How to Use"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+        </button>
+        
+        <!-- Tooltip Content -->
+        <div class="absolute right-14 top-0 w-80 bg-white text-gray-800 border border-gray-200 rounded-2xl shadow-2xl p-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+          <h3 class="text-blue-600 font-bold text-lg mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/>
+            </svg>
+            How to Use Derm-AI
+          </h3>
+          <div class="space-y-2 text-sm leading-relaxed text-gray-700">
+            <p><span class="font-semibold text-blue-600">1.</span> Click <strong>Start Camera</strong> to capture your skin in real-time</p>
+            <p><span class="font-semibold text-blue-600">2.</span> Or click <strong>Choose File</strong> to upload an existing image</p>
+            <p><span class="font-semibold text-blue-600">3.</span> Then click <strong>Predict Image</strong> to analyze your results</p>
+            <div class="mt-3 pt-3 border-t border-blue-100">
+              <p class="text-xs text-blue-800 flex items-start gap-2">
+                <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+                <span><strong>Tip:</strong> Use clear, well-lit photos with good focus for best accuracy</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Disclaimer Tooltip -->
+      <div class="relative group">
+        <button
+          class="w-12 h-12 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 hover:shadow-red-400/50 transition-all duration-300"
+          aria-label="Important Notice"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="currentColor"
+            viewBox="0 0 24 24"
+            class="h-6 w-6"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+        </button>
+        
+        <!-- Tooltip Content -->
+        <div class="absolute right-14 top-0 w-96 bg-white text-gray-800 border border-gray-200 rounded-2xl shadow-2xl p-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+          <h3 class="text-red-600 font-bold text-lg mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            Important Notice
+          </h3>
+          <div class="space-y-3 text-sm leading-relaxed text-gray-700">
+            <p>
+              Derm-AI is for <strong>educational and awareness purposes only</strong>. It is <strong>not a replacement</strong> for diagnosis or treatment by a licensed dermatologist.
+            </p>
+            <div class="pt-3 border-t border-red-100">
+              <p class="text-xs text-red-800 flex items-start gap-2">
+                <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+                <span><strong>Always consult a healthcare professional</strong> for proper medical diagnosis and treatment</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Mobile Info Button (Bottom Right FAB) -->
     <button
       v-if="isMobile && !showCropper && !showPrivacyNotice"
@@ -1018,86 +1113,10 @@ const printResults = () => {
       </div>
     </transition>
 
-    <div class="fixed top-0 left-0 w-full h-full bg-[#00296b] text-white transform transition-transform duration-300 z-[9999] flex flex-col justify-between"
-      :class="{
-        'translate-y-0 pointer-events-auto': isOpen,
-        '-translate-y-full pointer-events-none': !isOpen,
-      }">
-
-      <!-- Desktop Only Tooltips -->
-      <div class="floating-info hidden lg:flex flex-col gap-4">
-
-        <!-- How to Use -->
-        <div class="relative group">
-          <button
-            class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-blue-400/50 transition"
-            title="How to Use"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </button>
-          
-          <!-- Tooltip Content -->
-          <div class="absolute flex flex-col bg-white text-gray-800 text-base border border-gray-200 rounded-2xl shadow-2xl p-5 transition-all duration-300 z-30 w-80 right-12 top-0 hidden opacity-0 group-hover:flex group-hover:opacity-100">
-            <h3 class="text-blue-600 font-bold text-lg mb-2">How to Use Derm-AI</h3>
-            <p class="leading-relaxed text-gray-700">
-              1. Click <b>Start Camera</b> to capture your skin.<br />
-              2. Or click <b>Choose File</b> to upload an image.<br />
-              3. Then click <b>Predict Image</b> to analyze your results.<br /><br />
-              For best accuracy, use clear and well-lit photos.
-            </p>
-          </div>
-        </div>
-
-        <!-- Disclaimer -->
-        <div class="relative group">
-          <button
-            class="w-10 h-10 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl shadow-md flex items-center justify-center hover:scale-105 hover:shadow-red-400/50 transition"
-            title="Disclaimer"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-              class="h-5 w-5"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </button>
-          
-          <!-- Tooltip Content -->
-          <div class="absolute flex flex-col bg-white text-gray-800 text-base border border-gray-200 rounded-2xl shadow-2xl p-5 transition-all duration-300 z-30 w-96 right-12 top-0 hidden opacity-0 group-hover:flex group-hover:opacity-100">
-            <h3 class="text-red-600 font-bold text-lg mb-2">Important Notice</h3>
-            <p class="leading-relaxed text-gray-700">
-              Derm-AI is for educational and awareness purposes only. It is not a replacement for diagnosis or treatment by a licensed dermatologist.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Main Content -->
-    <div class="w-full flex flex-col items-center pb-10 z-5 overflow-hidden">
+    <div class="w-full flex flex-col items-center z-5 overflow-hidden">
       <div
-        class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-stretch justify-center gap-8 transition duration-300"
+        class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-start justify-center gap-8 transition duration-300"
         :class="{ 'blur-sm opacity-70': showCropper }"
       >
 
@@ -1107,7 +1126,7 @@ const printResults = () => {
             v-if="showCard"
             class="relative shrink-0 w-full sm:w-[480px] bg-white
               rounded-2xl shadow-xl border border-blue-100
-              p-6 sm:p-8 flex flex-col items-center space-y-6 transition"
+              p-6 sm:p-8 flex flex-col items-center space-y-5 transition"
             >
             <!-- Logo -->
             <div class="flex items-center space-x-1 mb-0.5">
@@ -1133,14 +1152,14 @@ const printResults = () => {
 
             <!-- Camera & Upload Buttons -->
             <div
-              class="flex flex-row flex-wrap justify-center items-center gap-4 w-full mt-1"
+              class="flex flex-row flex-wrap justify-center items-center gap-4 w-full"
             >
               <!-- Start/Stop Camera -->
               <button
                 @click="isCameraOn ? stopCamera() : startCamera()"
                 :disabled="isLoading"
                 :class="[
-                  'w-full sm:w-[48%] py-2 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
+                  'w-full sm:w-[48%] py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
                   isLoading
                     ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     : isCameraOn
@@ -1180,7 +1199,7 @@ const printResults = () => {
               <label
                 for="fileInput"
                 :class="[
-                  'w-full sm:w-[48%] py-2 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300 cursor-pointer',
+                  'w-full sm:w-[48%] py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300 cursor-pointer',
                   isLoading
                     ? 'bg-gray-300 text-gray-400 cursor-not-allowed'
                     : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
@@ -1215,9 +1234,9 @@ const printResults = () => {
 
             <!-- Camera or Image Preview -->
             <div
-              class="relative w-full h-[220px] border-2 border-dashed border-blue-200
+              class="relative w-full h-[240px] border-2 border-dashed border-blue-200
               rounded-2xl bg-blue-50
-              flex items-center justify-center overflow-hidden shadow-inner mt-4"
+              flex items-center justify-center overflow-hidden shadow-inner"
             >
               <video
                 v-show="isCameraOn"
@@ -1276,7 +1295,7 @@ const printResults = () => {
               @click="sendToBackend"
               :disabled="!canPredict || isLoading"
               :class="[
-                'w-full sm:w-2/3 py-2 mt-4 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base',
+                'w-full sm:w-2/3 py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
                 !canPredict || isLoading
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
@@ -1305,7 +1324,7 @@ const printResults = () => {
         <transition name="fade-slide" appear>
           <div
             v-if="isLoading"
-            class="flex-1 flex flex-col items-center justify-center bg-white rounded-2xl shadow-xl border border-blue-100/50 p-8 backdrop-blur-md space-y-6"
+            class="flex-1 min-h-[400px] flex flex-col items-center justify-center bg-white rounded-2xl shadow-xl border border-blue-100/50 p-8 backdrop-blur-md space-y-6"
           >
             <div class="loader-dots mb-4"></div>
             <p class="text-blue-700 font-medium text-lg">{{ loadingStage }}</p>
@@ -1326,7 +1345,7 @@ const printResults = () => {
         <transition name="fade-slide" appear>
           <div
             v-if="showResults && predictions"
-            class="flex-[1.2] bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300"
+            class="flex-1 bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300"
           >
             <div class="flex items-center justify-between">
               <div class="text-left space-y-1">
@@ -1484,8 +1503,8 @@ const printResults = () => {
     <!-- Crop Modal -->
     <transition name="scale-fade">
       <div v-if="showCropper" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3">
-        <div class="relative bg-white rounded-2xl shadow-2xl border border-blue-100 p-6">
-          <div class="w-full flex justify-between items-center">
+        <div class="relative bg-white rounded-2xl shadow-2xl border border-blue-100 p-6 max-w-3xl w-full">
+          <div class="w-full flex justify-between items-center mb-4">
             <h2 class="font-extrabold text-lg sm:text-xl text-blue-700">
               Crop Your Image
             </h2>
@@ -1499,7 +1518,7 @@ const printResults = () => {
           </div>
 
           <div
-            class="w-full flex-1 flex justify-center items-center overflow-hidden rounded-xl bg-blue-50 border border-blue-200 shadow-inner"
+            class="w-full max-h-[60vh] flex justify-center items-center overflow-hidden rounded-xl bg-blue-50 border border-blue-200 shadow-inner mb-4"
           >
             <img
               id="cropperImage"
@@ -1651,13 +1670,6 @@ const printResults = () => {
     transform: translateY(-12px);
     opacity: 1;
   }
-}
-
-.floating-info {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 9999;
 }
 
 .slide-up-enter-active,
