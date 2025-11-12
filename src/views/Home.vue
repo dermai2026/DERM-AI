@@ -8,6 +8,8 @@ import BottomNav from '../components/Footer.vue'
 const router = useRouter()
 const skinConditions = ref([])
 const selectedDisease = ref(null)
+const isLoading = ref(true)
+const loadError = ref(false)
 
 function goToGuide() {
   router.push('/guide')
@@ -21,13 +23,33 @@ function closeDetails() {
   selectedDisease.value = null
 }
 
+function handleImageError(event) {
+  console.error('Failed to load image:', event.target.src)
+  event.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"%3E%3Crect fill="%23e5e7eb" width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%236b7280" font-family="sans-serif" font-size="18"%3EImage Not Available%3C/text%3E%3C/svg%3E'
+}
+
 onMounted(async () => {
   try {
+    isLoading.value = true
     const res = await fetch('/data.json')
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`)
+    }
     const data = await res.json()
-    skinConditions.value = data.skinConditions || []
+    
+    if (!data || !data.skinConditions || !Array.isArray(data.skinConditions)) {
+      throw new Error('Invalid data structure')
+    }
+    
+    skinConditions.value = data.skinConditions
+    console.log('Loaded skin conditions:', skinConditions.value.length, 'items')
+    loadError.value = false
   } catch (err) {
     console.error('Error loading JSON:', err)
+    loadError.value = true
+    skinConditions.value = []
+  } finally {
+    isLoading.value = false
   }
 
   AOS.init({
@@ -39,224 +61,240 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="overflow-x-hidden w-screen max-w-screen bg-gradient-to-b from-white to-blue-50">
+  <div class="overflow-x-hidden w-full bg-gradient-to-b from-blue-50 via-white to-blue-50">
 
     <!-- Hero Section - Desktop & Tablet -->
     <div class="hidden md:block">
-      <div class="container mx-auto px-6 lg:px-12 py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32">
+        <div class="grid md:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center min-h-[85vh] py-12">
           
-          <!-- Left Content -->
-          <div class="space-y-8" data-aos="fade-right">
+          <!-- Left Column - Content -->
+          <div class="space-y-6 lg:space-y-8 xl:space-y-10">
             <!-- Logo -->
-            <div class="flex items-baseline space-x-2">
-              <h1 class="text-6xl lg:text-7xl xl:text-8xl font-extrabold text-blue-600">Derm</h1>
-              <h1 class="text-6xl lg:text-7xl xl:text-8xl font-extrabold text-gray-900">AI</h1>
+            <div class="flex items-baseline gap-2 md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-extrabold">
+              <h1 class="text-[#0E67F6]">Derm</h1>
+              <h1 class="text-gray-900">AI</h1>
             </div>
 
             <!-- Tagline -->
-            <p class="text-xl lg:text-2xl text-blue-600 font-semibold">
+            <p class="text-[#0E67F6] text-lg md:text-xl lg:text-2xl xl:text-3xl font-semibold">
               AI that cares for your skin
             </p>
 
             <!-- Description -->
-            <p class="text-lg text-gray-700 leading-relaxed">
-              Derm-AI is a research-based tool that provides preliminary insights into skin health. 
-              By uploading or scanning an image, the system applies AI techniques to identify possible
-              skin conditions within seconds. It is intended for awareness only and not as a substitute
-              for professional medical diagnosis.
-            </p>
+            <div class="max-w-2xl">
+              <p class="text-gray-700 text-base lg:text-lg xl:text-xl leading-relaxed text-justify">
+                Derm-AI is a research-based tool that provides preliminary insights into skin health. 
+                By uploading or scanning an image, the system applies AI techniques to identify possible
+                skin conditions within seconds. It is intended for awareness only and not as a substitute
+                for professional medical diagnosis.
+              </p>
+            </div>
 
             <!-- CTA Section -->
-            <div class="space-y-4">
-              <p class="text-2xl font-bold">
-                <span class="text-blue-600">Scan your</span>
-                <span class="text-gray-900"> skin</span>
-                <span class="text-blue-600"> now!</span>
-              </p>
+            <div class="space-y-4 pt-4">
+              <div class="flex items-baseline gap-2 text-2xl lg:text-3xl xl:text-4xl font-bold">
+                <span class="text-[#0E67F6]">Scan your</span>
+                <span class="text-gray-900">skin</span>
+                <span class="text-[#0E67F6]">now!</span>
+              </div>
 
               <button
                 @click="goToGuide"
-                class="group bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-semibold px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center gap-3"
+                class="group bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] hover:from-[#0E67F6] hover:to-[#3F86F9] 
+                       text-white px-6 lg:px-8 py-3 lg:py-4 rounded-2xl shadow-lg hover:shadow-xl
+                       transition-all duration-300 transform hover:scale-105 flex items-center gap-3 
+                       text-lg lg:text-xl xl:text-2xl font-bold"
               >
-                <span class="text-xl">Scan My Skin</span>
+                Scan My Skin
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke-width="2"
                   stroke="currentColor"
-                  class="w-10 h-10 bg-blue-700 rounded-xl p-2 group-hover:translate-x-1 transition-transform"
+                  class="w-8 h-8 lg:w-10 lg:h-10 xl:w-12 xl:h-12 bg-white/20 rounded-xl p-2 
+                         group-hover:translate-x-1 transition-transform"
                 >
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                 </svg>
               </button>
 
-              <a 
-                href="/guide" 
-                class="inline-block text-gray-600 hover:text-blue-600 font-medium transition-colors"
-              >
-                Learn How it Works →
-              </a>
+              <div class="pt-2">
+                <a 
+                  href="/guide" 
+                  class="text-gray-600 hover:text-[#0E67F6] text-sm lg:text-base xl:text-lg 
+                         font-medium transition-colors inline-flex items-center gap-2 group"
+                >
+                  Learn How it Works
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" 
+                       stroke="currentColor" class="w-4 h-4 group-hover:translate-x-1 transition-transform">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                  </svg>
+                </a>
+              </div>
             </div>
           </div>
 
-          <!-- Right Image -->
-          <div class="relative" data-aos="fade-left">
-            <div class="absolute inset-0 bg-blue-200 rounded-full blur-3xl opacity-30 transform -translate-y-12"></div>
+          <!-- Right Column - Image -->
+          <div class="flex justify-center items-center">
             <img 
               src="../assets/header.png" 
-              alt="Derm-AI Skin Analysis" 
-              class="relative z-10 w-full h-auto max-h-[600px] object-contain drop-shadow-2xl"
+              alt="DermAI Skin Analysis" 
+              class="w-full max-w-3xl h-auto object-contain drop-shadow-2xl rounded-3xl"
             />
           </div>
         </div>
       </div>
+
+      <!-- Divider -->
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent rounded-full"></div>
+      </div>
     </div>
 
     <!-- Hero Section - Mobile -->
-    <div class="block md:hidden relative min-h-[90vh] flex items-center justify-center">
-      <!-- Background Image -->
-      <div class="absolute inset-0">
+    <div class="block md:hidden relative">
+      <div class="relative overflow-hidden">
         <img 
           src="../assets/header.png" 
-          alt="Header" 
-          class="w-full h-full object-cover opacity-20"
+          alt="DermAI Header" 
+          class="w-full h-auto max-h-[85vh] object-cover"
         />
-        <div class="absolute inset-0 bg-gradient-to-b from-white/80 to-blue-50/80"></div>
-      </div>
+        
+        <!-- Overlay Content Box -->
+        <div class="absolute bottom-8 right-6 bg-white/20 backdrop-blur-lg rounded-2xl px-4 py-3 shadow-2xl z-30 max-w-[45%]">
+          <!-- Logo -->
+          <div class="flex justify-center items-baseline gap-1.5 text-[7vw] font-extrabold mb-1">
+            <h1 class="text-[#0E67F6]">Derm</h1>
+            <h1 class="text-gray-900">AI</h1>
+          </div>
 
-      <!-- Content -->
-      <div class="relative z-10 px-6 py-12 text-center space-y-6">
-        <!-- Logo -->
-        <div class="flex items-baseline justify-center space-x-2">
-          <h1 class="text-5xl font-extrabold text-blue-600">Derm</h1>
-          <h1 class="text-5xl font-extrabold text-gray-900">AI</h1>
-        </div>
+          <!-- Tagline -->
+          <p class="text-right text-[#0E67F6] text-[4vw] font-bold mb-2">
+            AI that cares for your skin
+          </p>
 
-        <!-- Tagline -->
-        <p class="text-lg text-blue-600 font-semibold">
-          AI that cares for your skin
-        </p>
-
-        <!-- CTA -->
-        <div class="space-y-4 pt-4">
+          <!-- CTA Button -->
           <button
             @click="goToGuide"
-            class="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-semibold px-6 py-3 rounded-2xl shadow-lg flex items-center justify-center gap-3 mx-auto transform hover:scale-105 transition-all"
+            class="w-full bg-[#3F86F9] hover:bg-blue-600 text-white font-semibold 
+                   py-1.5 rounded-xl border-b-4 border-[#0E12F6] shadow-lg transition-all
+                   flex items-center justify-center gap-2 text-[3vw]"
           >
-            <span>Scan My Skin</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke-width="2"
-              stroke="currentColor"
-              class="w-8 h-8 bg-blue-700 rounded-lg p-1.5"
-            >
+            Scan My Skin
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                 stroke="currentColor" class="bg-blue-600 rounded-xl p-1.5 w-[8vw] h-[8vw]">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
             </svg>
           </button>
 
-          <a 
-            href="/guide" 
-            class="inline-block text-gray-600 hover:text-blue-600 font-medium"
-          >
-            Learn How it Works →
-          </a>
+          <!-- Learn More Link -->
+          <div class="text-center mt-2">
+            <a href="/guide" class="text-gray-700 hover:text-black text-[3vw] font-medium transition-colors">
+              Learn How it Works
+            </a>
+          </div>
         </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="px-4 my-6">
+        <div class="h-0.5 bg-blue-500 rounded-full"></div>
       </div>
     </div>
 
-    <!-- Divider -->
-    <div class="container mx-auto px-6">
-      <div class="w-full h-1 bg-gradient-to-r from-blue-400 via-blue-600 to-blue-400 rounded-full"></div>
-    </div>
-
     <!-- Skin Diseases Section -->
-    <div class="container mx-auto px-6 lg:px-12 py-16">
+    <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32 py-16 lg:py-20 xl:py-24">
       
       <!-- Section Header -->
-      <div class="text-center mb-12" data-aos="fade-up">
-        <h2 class="inline-block text-4xl lg:text-5xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 text-white px-12 py-4 rounded-3xl shadow-lg">
+      <div class="text-center mb-12 lg:mb-16">
+        <h2 class="inline-block bg-gradient-to-r from-[#00296B] to-[#0E67F6] text-white 
+                   rounded-3xl px-8 py-4 lg:px-12 lg:py-5 
+                   text-2xl lg:text-4xl xl:text-5xl font-bold shadow-lg">
           Skin Diseases
         </h2>
       </div>
 
       <!-- Study Description -->
-      <div class="max-w-5xl mx-auto mb-16" data-aos="fade-up" data-aos-delay="100">
-        <div class="bg-white rounded-2xl shadow-lg p-8 border-2 border-blue-100">
-          <div class="flex items-start space-x-4">
-            <div class="flex-shrink-0">
-              <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-              </div>
-            </div>
-            <div>
-              <h3 class="text-xl font-bold text-gray-900 mb-3">About This Study</h3>
-              <p class="text-gray-700 leading-relaxed">
-                The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Basal Cell Carcinoma (BCC), 
-                and Vitiligo—conditions that are clinically significant in dermatology. These were selected based 
-                on their prevalence, visual distinctiveness, and importance in early detection and treatment.
-              </p>
-            </div>
-          </div>
+      <div class="max-w-5xl mx-auto mb-12 lg:mb-16">
+        <div class="bg-white rounded-3xl shadow-lg border border-gray-200 p-6 lg:p-8 xl:p-10">
+          <p class="text-gray-700 text-base lg:text-lg xl:text-xl leading-relaxed text-justify">
+            The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Basal Cell Carcinoma (BCC), 
+            and Vitiligo—conditions that are clinically significant in dermatology. These conditions represent 
+            a range of severity and prevalence, making them ideal for research in AI-based skin analysis.
+          </p>
         </div>
       </div>
 
       <!-- Disease Cards Grid -->
-      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      <div v-if="isLoading" class="text-center py-20">
+        <div class="inline-block animate-spin rounded-full h-16 w-16 border-b-4 border-[#0E67F6]"></div>
+        <p class="mt-4 text-gray-600 text-lg">Loading skin conditions...</p>
+      </div>
+
+      <div v-else-if="loadError" class="text-center py-20">
+        <div class="bg-red-50 border-2 border-red-200 rounded-3xl p-8 max-w-2xl mx-auto">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-red-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <h3 class="text-xl font-bold text-red-800 mb-2">Failed to Load Data</h3>
+          <p class="text-red-600">Unable to load skin conditions. Please refresh the page or check your connection.</p>
+        </div>
+      </div>
+
+      <div v-else-if="skinConditions.length === 0" class="text-center py-20">
+        <p class="text-gray-600 text-lg">No skin conditions data available.</p>
+      </div>
+
+      <div v-else class="grid gap-6 lg:gap-8 xl:gap-10 grid-cols-1 md:grid-cols-3 2xl:grid-cols-3">
         <div
           v-for="(disease, index) in skinConditions"
           :key="disease.name"
-          class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-blue-300 transform hover:-translate-y-2"
+          class="bg-white rounded-3xl shadow-md hover:shadow-xl border border-gray-200 
+                 transition-all duration-300 hover:-translate-y-2 flex flex-col overflow-hidden group"
           :data-aos="index % 3 === 0 ? 'fade-right' : index % 3 === 1 ? 'fade-up' : 'fade-left'"
           :data-aos-delay="index * 100"
         >
           <!-- Image -->
-          <div class="relative overflow-hidden h-64">
+          <div class="relative overflow-hidden h-56 lg:h-64 xl:h-72 bg-gray-100">
             <img 
-              v-if="disease.image" 
               :src="disease.image" 
-              :alt="disease.name" 
-              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              :alt="disease.name"
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+              @error="handleImageError"
+              loading="lazy"
             />
-            <div v-else class="w-full h-full bg-gray-200 flex justify-center items-center text-gray-400">
-              No Image Available
-            </div>
-            
-            <!-- Gradient Overlay -->
-            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 
+                        group-hover:opacity-100 transition-opacity"></div>
           </div>
 
           <!-- Content -->
-          <div class="p-6 space-y-4">
-            <!-- Title -->
-            <h3 class="text-2xl font-bold text-center bg-gradient-to-r from-blue-600 to-blue-400 text-white py-2 px-4 rounded-xl">
+          <div class="p-5 lg:p-6 flex-1 flex flex-col">
+            <h3 class="text-xl lg:text-2xl font-bold text-center mb-3 bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] 
+                       text-white py-2 rounded-2xl">
               {{ disease.name }}
             </h3>
 
-            <!-- Divider -->
-            <div class="w-full h-1 bg-gradient-to-r from-blue-400 to-blue-600 rounded-full"></div>
+            <div class="h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent mb-4"></div>
 
-            <!-- Description -->
-            <p class="text-gray-700 text-sm leading-relaxed line-clamp-4">
-              <span class="font-bold text-blue-800">Description:</span>
+            <p class="text-gray-700 text-sm lg:text-base text-justify flex-1 leading-relaxed">
+              <span class="font-bold text-[#0E67F6]">Description:</span>
               {{ disease.description }}
             </p>
           </div>
 
-          <!-- Footer Button -->
-          <div class="border-t border-gray-100 px-6 py-4 bg-gray-50 group-hover:bg-blue-50 transition-colors">
+          <!-- Footer -->
+          <div class="border-t border-gray-200 px-5 lg:px-6 py-4 bg-gray-50">
             <button 
-              class="text-blue-600 font-semibold hover:text-blue-800 flex items-center gap-2 group/btn"
+              class="text-[#0E67F6] font-semibold hover:text-[#0E12F6] transition-colors 
+                     inline-flex items-center gap-2 group/btn text-sm lg:text-base"
               @click="openDetails(disease)"
             >
-              <span>Show more</span>
-              <svg class="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              Show more
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" 
+                   stroke="currentColor" class="w-4 h-4 group-hover/btn:translate-x-1 transition-transform">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
               </svg>
             </button>
           </div>
@@ -265,155 +303,108 @@ onMounted(async () => {
     </div>
 
     <!-- Disease Details Modal -->
-    <transition name="modal-fade">
-      <div
-        v-if="selectedDisease"
-        class="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4"
-        @click.self="closeDetails"
-      >
-        <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    <div
+      v-if="selectedDisease"
+      class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+      @click.self="closeDetails"
+    >
+      <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        
+        <!-- Modal Header -->
+        <div class="relative h-56 lg:h-72 overflow-hidden bg-gray-100">
+          <img 
+            :src="selectedDisease.image" 
+            :alt="selectedDisease.name" 
+            class="w-full h-full object-cover"
+            @error="handleImageError"
+            loading="lazy"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
           
-          <!-- Header -->
-          <div class="relative">
-            <!-- Image -->
-            <div class="h-72 overflow-hidden">
-              <img
-                v-if="selectedDisease?.image"
-                :src="selectedDisease.image"
-                :alt="selectedDisease.name"
-                class="w-full h-full object-cover"
-              />
-              <div v-else class="w-full h-full bg-gray-200 flex justify-center items-center text-gray-400">
-                No Image Available
-              </div>
-            </div>
+          <!-- Close Button -->
+          <button
+            class="absolute top-4 right-4 bg-red-500 hover:bg-red-600 text-white 
+                   rounded-full p-2 transition-all duration-200 hover:scale-110 shadow-lg"
+            @click="closeDetails"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" 
+                 stroke="currentColor" class="w-6 h-6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
 
-            <!-- Close Button -->
-            <button
-              @click="closeDetails"
-              class="absolute top-4 right-4 w-10 h-10 bg-white/90 hover:bg-white text-red-500 hover:text-red-600 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"
-            >
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
-            </button>
-
-            <!-- Title Overlay -->
-            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
-              <h2 class="text-3xl font-bold text-white">
-                {{ selectedDisease.name }}
-              </h2>
-            </div>
+          <!-- Title Overlay -->
+          <div class="absolute bottom-0 left-0 right-0 p-6">
+            <h2 class="text-3xl lg:text-4xl font-bold text-white drop-shadow-lg">
+              {{ selectedDisease.name }}
+            </h2>
           </div>
+        </div>
 
-          <!-- Content -->
-          <div class="overflow-y-auto p-8 space-y-6">
-            <div class="space-y-4">
-              <!-- Description -->
-              <div class="bg-blue-50 rounded-xl p-4">
-                <h3 class="text-lg font-bold text-blue-800 mb-2 flex items-center gap-2">
-                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-                  </svg>
-                  Description
-                </h3>
-                <p class="text-gray-700 leading-relaxed">
-                  {{ selectedDisease.description || 'No description available.' }}
-                </p>
-              </div>
+        <!-- Modal Content -->
+        <div class="overflow-y-auto p-6 lg:p-8 space-y-6">
+          <div class="h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent"></div>
 
-              <!-- Cause -->
-              <div class="bg-purple-50 rounded-xl p-4">
-                <h3 class="text-lg font-bold text-purple-800 mb-2 flex items-center gap-2">
-                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
-                  </svg>
-                  Cause
-                </h3>
-                <p class="text-gray-700 leading-relaxed">
-                  {{ selectedDisease.cause || 'N/A' }}
-                </p>
-              </div>
+          <div class="space-y-5 text-gray-700">
+            <div>
+              <p class="text-base lg:text-lg leading-relaxed text-justify">
+                <span class="font-bold text-[#0E67F6] text-lg">Description:</span><br />
+                {{ selectedDisease.description }}
+              </p>
+            </div>
 
-              <!-- Symptoms -->
-              <div class="bg-orange-50 rounded-xl p-4">
-                <h3 class="text-lg font-bold text-orange-800 mb-2 flex items-center gap-2">
-                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
-                  </svg>
-                  Symptoms
-                </h3>
-                <p class="text-gray-700 leading-relaxed">
-                  {{ selectedDisease.symptoms?.join(', ') || 'N/A' }}
-                </p>
-              </div>
+            <div>
+              <p class="text-base lg:text-lg leading-relaxed text-justify">
+                <span class="font-bold text-[#0E67F6] text-lg">Cause:</span><br />
+                {{ selectedDisease.cause }}
+              </p>
+            </div>
 
-              <!-- When to Seek Help -->
-              <div class="bg-red-50 rounded-xl p-4 border-l-4 border-red-500">
-                <h3 class="text-lg font-bold text-red-800 mb-2 flex items-center gap-2">
-                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                  </svg>
-                  When to Seek Help
-                </h3>
-                <p class="text-gray-700 leading-relaxed">
-                  {{ selectedDisease.should_seek_professional || 'N/A' }}
-                </p>
-              </div>
+            <div>
+              <p class="text-base lg:text-lg leading-relaxed text-justify">
+                <span class="font-bold text-[#0E67F6] text-lg">Symptoms:</span><br />
+                {{ selectedDisease.symptoms.join(', ') }}
+              </p>
+            </div>
 
-              <!-- Reference -->
-              <div class="bg-gray-50 rounded-xl p-4">
-                <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2">
-                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clip-rule="evenodd"/>
-                  </svg>
-                  Reference
-                </h3>
-                <p class="text-gray-600 text-sm italic leading-relaxed">
-                  {{ selectedDisease.references || 'N/A' }}
-                </p>
-              </div>
+            <div>
+              <p class="text-base lg:text-lg leading-relaxed text-justify">
+                <span class="font-bold text-[#0E67F6] text-lg">When to Seek Help:</span><br />
+                {{ selectedDisease.should_seek_professional }}
+              </p>
+            </div>
+
+            <div class="bg-blue-50 rounded-2xl p-5 border-l-4 border-[#0E67F6]">
+              <p class="text-sm lg:text-base text-gray-600 italic leading-relaxed">
+                <span class="font-bold text-[#0E67F6] not-italic">Reference:</span><br />
+                {{ selectedDisease.references }}
+              </p>
             </div>
           </div>
         </div>
+
+        <!-- Modal Footer -->
+        <div class="border-t border-gray-200 p-4 lg:p-6 bg-gray-50">
+          <button
+            @click="closeDetails"
+            class="w-full py-3 lg:py-4 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] 
+                   hover:from-[#0E67F6] hover:to-[#3F86F9] text-white font-bold text-base lg:text-lg
+                   rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
+          >
+            Close
+          </button>
+        </div>
       </div>
-    </transition>
+    </div>
 
     <bottom-nav />
   </div>
 </template>
 
 <style scoped>
+/* Ensure no horizontal scroll */
 html, body {
   overflow-x: hidden !important;
-}
-
-/* Line clamp utility */
-.line-clamp-4 {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Modal fade animation */
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
-
-.modal-fade-enter-active .bg-white,
-.modal-fade-leave-active .bg-white {
-  transition: transform 0.3s ease;
-}
-
-.modal-fade-enter-from .bg-white,
-.modal-fade-leave-to .bg-white {
-  transform: scale(0.95);
+  max-width: 100vw;
 }
 </style>

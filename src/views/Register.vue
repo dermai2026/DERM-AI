@@ -1,28 +1,55 @@
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { supabase } from "@/supabase";
-import TermsModal from "../views/PrivacyNotice.vue";
+import PrivacyNotice from "@/components/PrivacyNotice.vue";
 
 const email = ref("");
 const password = ref("");
 const confirmPassword = ref("");
-const acceptedTerms = ref(false);
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
+const isLoading = ref(false);
 const showTerms = ref(false);
+const showPrivacy = ref(false);
+const showPrivacyNotice = ref(false);
 
 const router = useRouter();
 
+// Disable body scroll on mount
+onMounted(() => {
+  document.body.style.overflow = 'hidden';
+  document.documentElement.style.overflow = 'hidden';
+});
+
+// Re-enable body scroll on unmount
+onUnmounted(() => {
+  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
+});
+
 // Email + Password Registration
 const register = async () => {
-  if (!acceptedTerms.value) {
-    alert("Please accept the Terms and Privacy Policy.");
+  if (!email.value || !password.value || !confirmPassword.value) {
+    alert("Please fill in all fields");
     return;
   }
   if (password.value !== confirmPassword.value) {
     alert("Passwords do not match!");
     return;
   }
+  
+  // Show Privacy Notice modal instead of checking acceptedTerms
+  showPrivacyNotice.value = true;
+};
+
+// Handle Privacy Notice Acceptance
+const handlePrivacyAccepted = async () => {
+  showPrivacyNotice.value = false;
+  isLoading.value = true;
+  
   try {
+    // Sign up the user
     const { data, error } = await supabase.auth.signUp({
       email: email.value,
       password: password.value,
@@ -30,20 +57,51 @@ const register = async () => {
 
     if (error) throw error;
 
+    // Save privacy acceptance to database
+    if (data.user) {
+      const { error: dbError } = await supabase
+        .from('user_privacy_acceptance')
+        .insert([
+          {
+            user_id: data.user.id,
+            email: email.value,
+            accepted_at: new Date().toISOString(),
+            terms_accepted: true,
+            data_processing_consent: true
+          }
+        ]);
+
+      if (dbError) {
+        console.error("Error saving privacy acceptance:", dbError);
+        // Continue anyway - don't block registration
+      }
+    }
+
     alert("Account created! Check your email for a confirmation link.");
     router.push("/login");
   } catch (error) {
     console.error("Supabase registration error:", error.message);
     alert(error.message);
+  } finally {
+    isLoading.value = false;
   }
+};
+
+// Handle Privacy Notice Decline
+const handlePrivacyDeclined = () => {
+  showPrivacyNotice.value = false;
+  alert("You must accept the Terms and Privacy Policy to create an account.");
 };
 
 // Google Sign Up
 const registerWithGoogle = async () => {
-  if (!acceptedTerms.value) {
-    alert("Please accept the Terms and Privacy Policy.");
-    return;
-  }
+  // Show Privacy Notice modal first
+  showPrivacyNotice.value = true;
+};
+
+// Handle Google Sign Up after privacy acceptance
+const handleGoogleSignup = async () => {
+  isLoading.value = true;
   try {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -58,116 +116,363 @@ const registerWithGoogle = async () => {
   } catch (error) {
     console.error("Google sign up error:", error.message);
     alert(error.message);
+  } finally {
+    isLoading.value = false;
   }
 };
 
-const handleAccept = () => {
-  acceptedTerms.value = true;
-  showTerms.value = false;
-};
-
-const handleDecline = () => {
-  acceptedTerms.value = false;
-  showTerms.value = false;
+// Handle Enter key press
+const handleKeyPress = (event) => {
+  if (event.key === 'Enter') {
+    register();
+  }
 };
 </script>
 
 <template>
-  <div class="xl:p-10 min-sm:p-3 max-sm:p-2 justify-center">
-    <!-- Title -->
-    <div class="flex flex-col items-center space-y-2 min-sm:space-y-1">
-      <div class="flex text-7xl space-x-2 font-extrabold font-sans min-sm:text-6xl">
-        <p class="text-[#0064ef]">Register</p>
+  <div class="fixed inset-0 w-screen h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-50 overflow-hidden pt-12 md:pt-16">
+    <div class="w-full h-full flex items-center justify-center px-3 py-4 overflow-y-auto">
+      <div class="w-full max-w-4xl mx-auto">
+        <!-- Card Container -->
+        <div class="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden w-full max-w-4xl mx-auto">
+          <div class="grid md:grid-cols-2 gap-0">
+            
+            <!-- Left Column - Branding -->
+            <div class="hidden md:flex flex-col justify-center items-center bg-gradient-to-br from-[#0E67F6] to-[#3F86F9] p-6 lg:p-8 text-white">
+              <div class="space-y-3 lg:space-y-4 text-center max-w-xs">
+                <div class="flex justify-center text-3xl lg:text-4xl xl:text-5xl font-extrabold">
+                  <p class="text-white">Derm</p>
+                  <p class="text-blue-200">AI</p>
+                </div>
+                <p class="text-sm lg:text-base xl:text-lg font-semibold text-blue-100">
+                  AI that cares for your skin
+                </p>
+                <div class="w-12 lg:w-16 h-1 bg-white/50 mx-auto rounded-full"></div>
+                <p class="text-xs lg:text-sm text-blue-100 leading-relaxed">
+                  Join thousands of users who trust DermAI for their skin health insights. 
+                  Start your journey to healthier skin today.
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Column - Register Form -->
+            <div class="p-5 sm:p-6 lg:p-7 space-y-2.5 lg:space-y-3">
+              
+              <!-- Title (Mobile only) -->
+              <div class="md:hidden flex flex-col items-center space-y-1 mb-3">
+                <div class="flex text-3xl sm:text-4xl space-x-2 font-extrabold font-sans">
+                  <p class="text-[#0E67F6]">Register</p>
+                </div>
+                <p class="text-gray-500 text-xs sm:text-sm">Create your DermAI account</p>
+              </div>
+
+              <!-- Desktop Title -->
+              <div class="hidden md:block text-center mb-3">
+                <h2 class="text-xl lg:text-2xl xl:text-3xl font-bold text-gray-900">Create Account</h2>
+                <p class="text-gray-500 text-xs lg:text-sm mt-1">Join DermAI today</p>
+              </div>
+
+              <!-- Email input -->
+              <div class="space-y-1">
+                <label class="text-xs sm:text-sm font-semibold text-gray-700 ml-1">Email Address</label>
+                <input
+                  v-model="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  @keypress="handleKeyPress"
+                  class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
+                         focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200
+                         hover:border-gray-300"
+                />
+              </div>
+
+              <!-- Password input -->
+              <div class="space-y-1">
+                <label class="text-xs sm:text-sm font-semibold text-gray-700 ml-1">Password</label>
+                <div class="relative">
+                  <input
+                    v-model="password"
+                    :type="showPassword ? 'text' : 'password'"
+                    placeholder="Create a password"
+                    @keypress="handleKeyPress"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
+                           focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200
+                           hover:border-gray-300 pr-10"
+                  />
+                  <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors"
+                  >
+                    <svg v-if="!showPassword" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 lg:w-5 lg:h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 lg:w-5 lg:h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Confirm Password input -->
+              <div class="space-y-1">
+                <label class="text-xs sm:text-sm font-semibold text-gray-700 ml-1">Confirm Password</label>
+                <div class="relative">
+                  <input
+                    v-model="confirmPassword"
+                    :type="showConfirmPassword ? 'text' : 'password'"
+                    placeholder="Confirm your password"
+                    @keypress="handleKeyPress"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
+                           focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200
+                           hover:border-gray-300 pr-10"
+                  />
+                  <button
+                    type="button"
+                    @click="showConfirmPassword = !showConfirmPassword"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors"
+                  >
+                    <svg v-if="!showConfirmPassword" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 lg:w-5 lg:h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 lg:w-5 lg:h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Info Text -->
+              <div class="pt-1">
+                <p class="text-xs text-gray-500 text-center">
+                  By registering, you will be asked to review and accept our Terms & Privacy Policy
+                </p>
+              </div>
+
+              <!-- Register button -->
+              <div class="pt-0.5">
+                <button
+                  @click="register"
+                  :disabled="isLoading"
+                  class="w-full py-2 sm:py-2.5 px-6 font-bold bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] hover:from-[#0E67F6] hover:to-[#3F86F9] 
+                         text-white text-sm lg:text-base rounded-xl transition-all duration-300 
+                         transform hover:scale-[1.02] shadow-lg hover:shadow-xl
+                         disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                >
+                  <span v-if="!isLoading">Register</span>
+                  <span v-else class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Creating account...
+                  </span>
+                </button>
+              </div>
+
+              <!-- Divider -->
+              <div class="flex items-center justify-center py-0.5">
+                <div class="flex items-center w-full">
+                  <div class="flex-grow border-t border-gray-300"></div>
+                  <span class="px-3 text-gray-500 font-medium text-xs lg:text-sm">or</span>
+                  <div class="flex-grow border-t border-gray-300"></div>
+                </div>
+              </div>
+
+              <!-- Google button -->
+              <div>
+                <button
+                  @click="registerWithGoogle"
+                  :disabled="isLoading"
+                  class="flex items-center gap-2 w-full py-2 sm:py-2.5 justify-center bg-white hover:bg-gray-50 font-semibold text-sm lg:text-base 
+                         text-gray-700 border-2 border-gray-300 rounded-xl transition-all duration-200
+                         hover:border-gray-400 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <img
+                    src="/src/components/icons/google_logo.svg"
+                    alt="Google Logo"
+                    class="w-4 h-4 lg:w-5 lg:h-5"
+                  />
+                  Sign up with Google
+                </button>
+              </div>
+
+              <!-- Login Link -->
+              <div class="text-center pt-0.5">
+                <p class="text-gray-600 text-xs lg:text-sm">
+                  Already have an account?
+                  <router-link
+                    to="/login"
+                    class="text-blue-600 hover:text-blue-700 font-semibold ml-1 transition-colors"
+                  >
+                    Log In
+                  </router-link>
+                </p>
+              </div>
+
+              <!-- Quick Links -->
+              <div class="text-center pt-1.5 border-t border-gray-200">
+                <p class="text-[10px] lg:text-xs text-gray-500 leading-relaxed px-1">
+                  <button @click="showTerms = true" class="text-blue-600 hover:text-blue-700 font-medium transition-colors underline">
+                    Terms of Service
+                  </button>
+                  ·
+                  <button @click="showPrivacy = true" class="text-blue-600 hover:text-blue-700 font-medium transition-colors underline">
+                    Privacy Policy
+                  </button>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <p class="flex text-7xl font-extrabold font-sans max-sm:text-6xl min-sm:text-6xl">
-        Now!
-      </p>
     </div>
 
-    <!-- Email -->
-    <div class="flex justify-center pt-10 max-sm:pt-5 min-sm:pt-6">
-      <input
-        v-model="email"
-        type="email"
-        placeholder="Email Address"
-        class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full 
-               shadow-[0_5px_5px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-4 focus:ring-blue-400 
-               max-sm:text-base max-sm:w-65 min-sm:text-base min-sm:w-75"
-      />
-    </div>
-
-    <!-- Password -->
-    <div class="flex justify-center pt-8 max-sm:pt-3 min-sm:pt-4">
-      <input
-        v-model="password"
-        type="password"
-        placeholder="Password"
-        class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full 
-               shadow-[0_5px_5px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-4 focus:ring-blue-400 
-               max-sm:text-base max-sm:w-65 min-sm:text-base min-sm:w-75"
-      />
-    </div>
-
-    <!-- Confirm Password -->
-    <div class="flex justify-center pt-10 max-sm:pt-5 min-sm:pt-4">
-      <input
-        v-model="confirmPassword"
-        type="password"
-        placeholder="Confirm Password"
-        class="w-96 px-6 py-3 text-lg font-semibold text-gray-500 border-2 border-gray-200 rounded-full 
-               shadow-[0_5px_5px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-4 focus:ring-blue-400 
-               max-sm:text-base max-sm:w-65 min-sm:text-base min-sm:w-75"
-      />
-    </div>
-
-    <!-- Terms & Privacy -->
-    <div class="flex justify-center items-center text-sm text-gray-400 pt-4 max-sm:text-sm min-sm:text-base">
-      <input v-model="acceptedTerms" type="checkbox" class="mr-2 accent-blue-600 transform scale-150" />
-      <p>I accept the</p>
-      <button @click="showTerms = true" class="px-1 text-blue-600 hover:underline">
-        Terms & Privacy Policy
-      </button>
-    </div>
-
-    <!-- Include the modal -->
-    <TermsModal
-      :show="showTerms"
-      @accepted="handleAccept"
-      @declined="handleDecline"
+    <!-- Privacy Notice Modal (Primary) -->
+    <PrivacyNotice
+      :show="showPrivacyNotice"
+      @accepted="handlePrivacyAccepted"
+      @declined="handlePrivacyDeclined"
     />
 
-    <!-- Register Button -->
-    <div class="flex justify-center pt-5 max-sm:pt-6 min-sm:pt-4">
-      <button
-        @click="register"
-        class="px-6 py-2 font-bold w-70 bg-blue-500 hover:bg-blue-700 text-white text-lg border-2 border-blue-800 rounded-full 
-               max-sm:text-base max-sm:w-45 max-sm:p-3 min-sm:text-base min-sm:w-50 min-sm:p-3"
-      >
-        Register
-      </button>
+    <!-- Terms of Service Modal (Quick View) -->
+    <div
+      v-if="showTerms"
+      class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+      @click.self="showTerms = false"
+    >
+      <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+        <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">
+          <h2 class="text-2xl md:text-3xl font-bold text-white">Terms of Service</h2>
+          <button
+            @click="showTerms = false"
+            class="text-white hover:bg-white/20 rounded-full p-2 transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        
+        <div class="p-6 md:p-8 overflow-y-auto text-gray-700 space-y-4">
+          <p class="text-sm text-gray-500 italic">Last updated: November 12, 2025</p>
+          
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">1. Acceptance of Terms</h3>
+            <p class="leading-relaxed">
+              By accessing and using DermAI, you accept and agree to be bound by the terms and provision of this agreement. 
+              If you do not agree to these terms, please do not use our service.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">2. Service Description</h3>
+            <p class="leading-relaxed">
+              DermAI is a research-based AI tool that provides preliminary insights into skin health. This service is intended 
+              for awareness and educational purposes only and is NOT a substitute for professional medical diagnosis, treatment, 
+              or advice.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">3. Medical Disclaimer</h3>
+            <p class="leading-relaxed">
+              DermAI does not provide medical advice, diagnosis, or treatment. Always seek the advice of your physician or 
+              other qualified health provider with any questions you may have regarding a medical condition.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">4. User Responsibilities</h3>
+            <p class="leading-relaxed">
+              You agree to provide accurate information, maintain the security of your account, and use the service in 
+              compliance with all applicable laws and regulations.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">5. Limitation of Liability</h3>
+            <p class="leading-relaxed">
+              DermAI and its creators shall not be liable for any damages resulting from your use of or inability to use the service.
+            </p>
+          </section>
+        </div>
+
+        <div class="border-t border-gray-200 p-4 bg-gray-50">
+          <button
+            @click="showTerms = false"
+            class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all"
+          >
+            Close
+          </button>
+        </div>
+      </div>
     </div>
 
-    <!-- Google Sign Up -->
-    <div class="flex justify-center py-5">
-      <button
-        @click="registerWithGoogle"
-        class="flex items-center gap-2 w-60 py-2 justify-center bg-gray-100 hover:bg-gray-300 font-bold text-lg text-gray-700 
-               border-2 border-gray-700 rounded-full max-sm:text-base max-sm:w-50"
-      >
-        <img src="/src/components/icons/google_logo.svg" alt="Google Logo" class="w-6 h-6" />
-        Sign Up with Google
-      </button>
-    </div>
+    <!-- Privacy Policy Modal (Quick View) -->
+    <div
+      v-if="showPrivacy"
+      class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+      @click.self="showPrivacy = false"
+    >
+      <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+        <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">
+          <h2 class="text-2xl md:text-3xl font-bold text-white">Privacy Policy</h2>
+          <button
+            @click="showPrivacy = false"
+            class="text-white hover:bg-white/20 rounded-full p-2 transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        
+        <div class="p-6 md:p-8 overflow-y-auto text-gray-700 space-y-4">
+          <p class="text-sm text-gray-500 italic">Last updated: November 12, 2025</p>
+          
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">1. Information We Collect</h3>
+            <p class="leading-relaxed">
+              We collect information you provide directly to us, including your email address, account credentials, and 
+              images you upload for skin analysis.
+            </p>
+          </section>
 
-    <!-- Already Have Account -->
-    <div class="flex justify-center text-center pt-5 max-sm:pt-4 sm:pt-4">
-      <router-link
-        to="/login"
-        class="px-8 py-2 w-80 font-bold bg-gray-100 text-gray-700 text-lg border-2 border-gray-500 rounded-full 
-               hover:bg-gray-300 max-sm:text-base max-sm:w-45 max-sm:p-3 min-sm:text-base min-sm:w-50 min-sm:p-3"
-      >
-        I Have An Account
-      </router-link>
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">2. How We Use Your Information</h3>
+            <p class="leading-relaxed">
+              Your information is used to provide and improve our AI skin analysis service, maintain your account, 
+              and communicate with you about the service.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">3. Data Security</h3>
+            <p class="leading-relaxed">
+              We implement appropriate technical and organizational measures to protect your personal information.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">4. Your Rights</h3>
+            <p class="leading-relaxed">
+              You have the right to access, correct, or delete your personal information. Contact us at privacy@dermai.com.
+            </p>
+          </section>
+        </div>
+
+        <div class="border-t border-gray-200 p-4 bg-gray-50">
+          <button
+            @click="showPrivacy = false"
+            class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all"
+          >
+            Close
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
