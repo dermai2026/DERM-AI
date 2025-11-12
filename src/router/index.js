@@ -7,7 +7,7 @@ import Guide from "../views/Guide.vue"
 import Register from "../views/Register.vue"
 import Login from "../views/Login.vue"
 import Scan from "../views/Scan.vue"
-import PrivacyNotice from "../views/PrivacyNotice.vue"
+import PrivacyNotice from "../components/PrivacyNotice.vue"
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

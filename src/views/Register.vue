@@ -32,24 +32,49 @@ onUnmounted(() => {
 
 // Check if user just signed up with Google
 const checkGoogleCallback = async () => {
-  const { data: { session }, error } = await supabase.auth.getSession();
-  
-  if (session && !error) {
-    // Check if this is a new user (no privacy acceptance record)
-    const { data: privacyData } = await supabase
-      .from('user_privacy_acceptance')
-      .select('*')
-      .eq('user_id', session.user.id)
-      .single();
+  try {
+    const { data: { session }, error } = await supabase.auth.getSession();
     
-    if (!privacyData) {
-      // New Google user - show privacy notice
-      isGoogleSignup.value = true;
-      showPrivacyNotice.value = true;
-    } else {
-      // User already accepted, redirect to home
-      router.push("/home");
+    if (error) {
+      console.error("Session error:", error);
+      return;
     }
+    
+    if (session) {
+      console.log("Session found for user:", session.user.id);
+      console.log("User email:", session.user.email);
+      console.log("User created at:", session.user.created_at);
+      
+      // Check if this is a new user (no privacy acceptance record)
+      const { data: privacyData, error: privacyError } = await supabase
+        .from('user_privacy_acceptance')
+        .select('*')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+      
+      if (privacyError) {
+        console.error("Privacy check error:", privacyError);
+        // Continue anyway - treat as new user
+      }
+      
+      console.log("Privacy data found:", privacyData);
+      
+      if (!privacyData) {
+        // No privacy acceptance record - show privacy notice
+        // This handles both new users AND users who were deleted but are signing back in
+        console.log("No privacy acceptance found - showing privacy notice");
+        isGoogleSignup.value = true;
+        showPrivacyNotice.value = true;
+      } else {
+        // User already accepted, redirect to home
+        console.log("Privacy already accepted, redirecting to home");
+        router.push("/home");
+      }
+    } else {
+      console.log("No session found");
+    }
+  } catch (error) {
+    console.error("Error in checkGoogleCallback:", error);
   }
 };
 
@@ -124,10 +149,17 @@ const saveGooglePrivacyAcceptance = async () => {
   isLoading.value = true;
   
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    
+    if (userError) {
+      console.error("Error getting user:", userError);
+      throw userError;
+    }
     
     if (user) {
-      const { error: dbError } = await supabase
+      console.log("Saving privacy acceptance for user:", user.id);
+      
+      const { data: insertData, error: dbError } = await supabase
         .from('user_privacy_acceptance')
         .insert([
           {
@@ -137,7 +169,8 @@ const saveGooglePrivacyAcceptance = async () => {
             terms_accepted: true,
             data_processing_consent: true
           }
-        ]);
+        ])
+        .select();
 
       if (dbError) {
         console.error("Error saving privacy acceptance:", dbError);
@@ -145,8 +178,14 @@ const saveGooglePrivacyAcceptance = async () => {
         return;
       }
       
+      console.log("Privacy acceptance saved:", insertData);
+      
       // Success - redirect to home
       router.push("/home");
+    } else {
+      console.error("No user found");
+      alert("Session error. Please try signing in again.");
+      await supabase.auth.signOut();
     }
   } catch (error) {
     console.error("Error:", error);
@@ -164,11 +203,10 @@ const handlePrivacyDeclined = async () => {
     // Sign out the Google user
     await supabase.auth.signOut();
     alert("You must accept the Terms and Privacy Policy to use DermAI.");
+    isGoogleSignup.value = false;
   } else {
     alert("You must accept the Terms and Privacy Policy to create an account.");
   }
-  
-  isGoogleSignup.value = false;
 };
 
 // Google Sign Up - Redirect immediately, handle privacy on callback
@@ -179,7 +217,7 @@ const registerWithGoogle = async () => {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/register`, // Redirect back to register page
+        redirectTo: `${window.location.origin}/register`,
         queryParams: {
           access_type: 'offline',
           prompt: 'consent',
