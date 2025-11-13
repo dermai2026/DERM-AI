@@ -66,7 +66,7 @@ onMounted(async () => {
     <!-- Hero Section - Desktop & Tablet -->
     <div class="hidden md:block">
       <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32">
-        <div class="grid md:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center min-h-[85vh] py-12">
+        <div class="grid md:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center min-h-[85vh] py-1">
 
           <!-- Left Column - Content -->
           <div class="space-y-6 lg:space-y-8 xl:space-y-10">
@@ -133,7 +133,7 @@ onMounted(async () => {
       </div>
 
       <!-- Divider -->
-      <div class="max-w-7xl mx-auto px-6">
+      <div class="max-w-7xl mx-auto px-6 pt-2">
         <div class="h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent rounded-full"></div>
       </div>
     </div>
@@ -187,16 +187,16 @@ onMounted(async () => {
     </div>
 
     <!-- Divider for small screens -->
-    <div class="block md:hidden max-w-3xl mx-auto px-6 mt-15 mb-0">
+    <div class="block md:hidden max-w-3xl mx-auto px-6 mt-5 mb-0">
       <div class="h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent rounded-full"></div>
     </div>
 
     <!-- Skin Diseases Section -->
-    <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32 py-16 lg:py-20 xl:py-24">
+    <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32 py-5 lg:py-20 xl:py-24">
       <!-- Section Header -->
-      <div class="text-center mb-12 lg:mb-16">
+      <div class="text-center mb-6 lg:mb-16">
         <h2 class="inline-block bg-gradient-to-r from-[#00296B] to-[#0E67F6] text-white 
-               rounded-3xl px-8 py-4 lg:px-12 lg:py-5 
+               rounded-2xl px-23 py-4 lg:px-50 lg:py-5 
                text-2xl lg:text-4xl xl:text-5xl font-bold shadow-lg">
           Skin Diseases
         </h2>
