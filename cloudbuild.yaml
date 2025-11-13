@@ -1,0 +1,25 @@
+steps:
+  # Build the container image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/dermai-prod/dermai-api', '.']
+  
+  # Push the container image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/dermai-prod/dermai-api']
+  
+  # Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'dermai-api'
+      - '--image=gcr.io/dermai-prod/dermai-api'
+      - '--region=asia-southeast1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--set-env-vars'
+      - 'SUPABASE_URL=https://lzahqtbfnxeqjpmkpplt.supabase.co,SUPABASE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6YWhxdGJmbnhlcWpwbWtwcGx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkyODgxODMsImV4cCI6MjA3NDg2NDE4M30.gV0EUypSAmr0xQ5-V_b3xLvj2vt-rMsvl5KgRtIv--k'
+
+images:
+  - 'gcr.io/dermai-prod/dermai-api'
