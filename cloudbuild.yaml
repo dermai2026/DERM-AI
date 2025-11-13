@@ -1,7 +1,7 @@
 steps:
-  # Build the container image
+  # Build the container image from backend folder
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['build', '-t', 'gcr.io/dermai-prod/dermai-api', '.']
+    args: ['build', '-t', 'gcr.io/dermai-prod/dermai-api', './backend']
   
   # Push the container image to Container Registry
   - name: 'gcr.io/cloud-builders/docker'
