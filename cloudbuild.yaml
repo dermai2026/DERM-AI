@@ -23,3 +23,5 @@ steps:
 
 images:
   - 'gcr.io/dermai-prod/dermai-api'
+
+timeout: '1200s'
