@@ -2,7 +2,6 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { supabase } from "@/supabase";
-import PrivacyNotice from "@/components/PrivacyNotice.vue";
 
 const email = ref("");
 const password = ref("");
@@ -12,18 +11,14 @@ const showConfirmPassword = ref(false);
 const isLoading = ref(false);
 const showTerms = ref(false);
 const showPrivacy = ref(false);
-const showPrivacyNotice = ref(false);
 
 const router = useRouter();
-let isGoogleSignup = ref(false);
-
+const isGoogleSignup = ref(false);
 
 onMounted(() => {
   document.body.style.overflow = 'hidden';
   document.documentElement.style.overflow = 'hidden';
 
-  // Check if returning from Google OAuth
-  checkGoogleCallback();
 });
 
 onUnmounted(() => {
@@ -31,51 +26,22 @@ onUnmounted(() => {
   document.documentElement.style.overflow = '';
 });
 
-// Check if user just signed up with Google
-const checkGoogleCallback = async () => {
+const registerWithGoogle = async () => {
+  isLoading.value = true;
   try {
-    const { data: { session }, error } = await supabase.auth.getSession();
-
-    if (error) {
-      console.error("Session error:", error);
-      return;
-    }
-
-    if (session) {
-      console.log("Session found for user:", session.user.id);
-      console.log("User email:", session.user.email);
-      console.log("User created at:", session.user.created_at);
-
-      // Check if this is a new user (no privacy acceptance record)
-      const { data: privacyData, error: privacyError } = await supabase
-        .from('user_privacy_acceptance')
-        .select('*')
-        .eq('user_id', session.user.id)
-        .maybeSingle();
-
-      if (privacyError) {
-        console.error("Privacy check error:", privacyError);
-        // Continue anyway - treat as new user
-      }
-
-      console.log("Privacy data found:", privacyData);
-
-      if (!privacyData) {
-        // No privacy acceptance record - show privacy notice
-        // This handles both new users AND users who were deleted but are signing back in
-        console.log("No privacy acceptance found - showing privacy notice");
-        isGoogleSignup.value = true;
-        showPrivacyNotice.value = true;
-      } else {
-        // User already accepted, redirect to home
-        console.log("Privacy already accepted, redirecting to home");
-        router.push("/home");
-      }
-    } else {
-      console.log("No session found");
-    }
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + '/home',
+      },
+    });
+    if (error) throw error;
+    console.log("Google Sign Up started:", data);
   } catch (error) {
-    console.error("Error in checkGoogleCallback:", error);
+    console.error("Google sign up error:", error.message);
+    alert(error.message);
+  } finally {
+    isLoading.value = false;
   }
 };
 
@@ -89,16 +55,6 @@ const register = async () => {
     alert("Passwords do not match!");
     return;
   }
-
-  // Show Privacy Notice modal instead of checking acceptedTerms
-  showPrivacyNotice.value = true;
-  isGoogleSignup.value = false;
-};
-
-// Handle Privacy Notice Acceptance
-const handlePrivacyAccepted = async () => {
-  showPrivacyNotice.value = false;
-  isLoading.value = true;
 
   try {
     if (isGoogleSignup.value) {
@@ -130,70 +86,6 @@ const handlePrivacyAccepted = async () => {
   } finally {
     isLoading.value = false;
   }
-};
-
-// Save privacy acceptance for Google users
-const saveGooglePrivacyAcceptance = async () => {
-  isLoading.value = true;
-
-  try {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
-
-    if (userError) {
-      console.error("Error getting user:", userError);
-      throw userError;
-    }
-
-    if (user) {
-      console.log("Saving privacy acceptance for user:", user.id);
-
-      const { data: insertData, error: dbError } = await supabase
-        .from('user_privacy_acceptance')
-        .insert([
-          {
-            user_id: user.id,
-            email: user.email,
-            accepted_at: new Date().toISOString(),
-            terms_accepted: true,
-            data_processing_consent: true
-          }
-        ])
-        .select();
-
-      if (dbError) {
-        console.error("Error saving privacy acceptance:", dbError);
-        alert("Error saving privacy acceptance. Please try again.");
-        return;
-      }
-
-      console.log("Privacy acceptance saved:", insertData);
-
-      // Success - redirect to home
-      router.push("/home");
-    } else {
-      console.error("No user found");
-      alert("Session error. Please try signing in again.");
-      await supabase.auth.signOut();
-    }
-  } catch (error) {
-    console.error("Error:", error);
-    alert("An error occurred. Please try again.");
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-// Handle Privacy Notice Decline
-const handlePrivacyDeclined = async () => {
-  showPrivacyNotice.value = false;
-  alert("You must accept the Terms and Privacy Policy to create an account.");
-};
-
-// Google Sign Up
-const registerWithGoogle = async () => {
-  // Show Privacy Notice modal first
-  showPrivacyNotice.value = true;
-  isGoogleSignup.value = true;
 };
 
 // Handle Google Sign Up after privacy acceptance
@@ -406,9 +298,6 @@ const handleKeyPress = (event) => {
         </div>
       </div>
     </div>
-
-    <!-- Privacy Notice Modal -->
-    <PrivacyNotice :show="showPrivacyNotice" @accepted="handlePrivacyAccepted" @declined="handlePrivacyDeclined" />
 
     <!-- Terms Modal -->
     <div v-if="showTerms" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"

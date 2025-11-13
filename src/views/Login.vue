@@ -7,7 +7,6 @@ const email = ref(""); // User email
 const password = ref(""); // User password
 const showPassword = ref(false); // Toggle password visibility
 const isLoading = ref(false); // Loading state
-const showTerms = ref(false); // Show Terms of Service modal
 const showPrivacy = ref(false); // Show Privacy Policy modal
 const router = useRouter(); // Vue Router instance
 

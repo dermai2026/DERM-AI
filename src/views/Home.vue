@@ -291,15 +291,6 @@ onMounted(async () => {
             @error="handleImageError" loading="lazy" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
 
-          <!-- Close Button -->
-          <button class="absolute top-4 right-4 bg-red-500 hover:bg-red-600 text-white 
-                   rounded-full p-2 transition-all duration-200 hover:scale-110 shadow-lg" @click="closeDetails">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-              stroke="currentColor" class="w-6 h-6">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-            </svg>
-          </button>
-
           <!-- Title Overlay -->
           <div class="absolute bottom-0 left-0 right-0 p-6">
             <h2 class="text-3xl lg:text-4xl font-bold text-white drop-shadow-lg">
