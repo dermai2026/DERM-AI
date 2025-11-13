@@ -15,6 +15,8 @@ const showPrivacy = ref(false);
 const showPrivacyNotice = ref(false);
 
 const router = useRouter();
+let isGoogleSignup = ref(false);
+
 
 onMounted(() => {
   document.body.style.overflow = 'hidden';
@@ -90,6 +92,7 @@ const register = async () => {
 
   // Show Privacy Notice modal instead of checking acceptedTerms
   showPrivacyNotice.value = true;
+  isGoogleSignup.value = false;
 };
 
 // Handle Privacy Notice Acceptance
@@ -98,34 +101,29 @@ const handlePrivacyAccepted = async () => {
   isLoading.value = true;
 
   try {
-    const { data, error } = await supabase.auth.signUp({
-      email: email.value,
-      password: password.value,
-    });
+    if (isGoogleSignup.value) {
+      // Start Google OAuth
+      await handleGoogleSignup();
+    } else {
+      // Regular email/password sign-up
+      const { data, error } = await supabase.auth.signUp({
+        email: email.value,
+        password: password.value,
+      });
+      if (error) throw error;
 
-    if (error) throw error;
-
-    // Save privacy acceptance to database
-    if (data.user) {
-      const { error: dbError } = await supabase
-        .from('user_privacy_acceptance')
-        .insert([
-          {
-            user_id: data.user.id,
-            email: email.value,
-            accepted_at: new Date().toISOString(),
-            terms_accepted: true,
-            data_processing_consent: true
-          }
-        ]);
-
-      if (dbError) {
-        console.error("Error saving privacy acceptance:", dbError);
+      // Save privacy acceptance
+      if (data.user) {
+        await supabase.from('user_privacy_acceptance').insert({
+          user_id: data.user.id,
+          email: email.value,
+          accepted_at: new Date().toISOString(),
+          terms_accepted: true,
+          data_processing_consent: true,
+        });
       }
+      router.push("/login");
     }
-
-    alert("Account created! Check your email for a confirmation link.");
-    router.push("/login");
   } catch (error) {
     console.error("Registration error:", error.message);
     alert(error.message);
@@ -195,6 +193,7 @@ const handlePrivacyDeclined = async () => {
 const registerWithGoogle = async () => {
   // Show Privacy Notice modal first
   showPrivacyNotice.value = true;
+  isGoogleSignup.value = true;
 };
 
 // Handle Google Sign Up after privacy acceptance

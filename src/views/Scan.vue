@@ -116,43 +116,6 @@ const handleResize = () => applyResponsiveScroll();
 
 const isMobile = ref(window.innerWidth <= 950);
 
-// Image validation
-const validateImage = (file) => {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      const issues = [];
-
-      if (img.width < 300 || img.height < 300) {
-        issues.push('Image resolution too low. Use at least 300x300px');
-      }
-
-      if (file.size > 10 * 1024 * 1024) {
-        issues.push('Image file too large. Please use under 10MB');
-      }
-
-      if (file.size < 50 * 1024) {
-        issues.push('Image quality may be too low');
-      }
-
-      resolve({
-        valid: issues.length === 0,
-        issues,
-        dimensions: `${img.width}x${img.height}`,
-        size: (file.size / 1024 / 1024).toFixed(2) + 'MB'
-      });
-    };
-    img.onerror = () => {
-      resolve({
-        valid: false,
-        issues: ['Failed to load image'],
-        dimensions: 'Unknown',
-        size: 'Unknown'
-      });
-    };
-    img.src = URL.createObjectURL(file);
-  });
-};
 
 // Camera
 const startCamera = async () => {
@@ -377,14 +340,6 @@ const sendToBackend = async () => {
     uploadedImage.value = URL.createObjectURL(fileToSend);
   }
   if (!fileToSend) return;
-
-  const validation = await validateImage(fileToSend);
-  if (!validation.valid) {
-    errorMessage.value = 'Image Quality Issues:\n' + validation.issues.join('\n');
-    showError.value = true;
-    setTimeout(() => showError.value = false, 5000);
-    return;
-  }
 
   const formData = new FormData();
   formData.append("file", fileToSend);

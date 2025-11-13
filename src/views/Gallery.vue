@@ -9,6 +9,8 @@ const errorMessage = ref(""); // Error message state
 const deleting = ref(null); // ID of image being deleted
 const selectedImage = ref(null); // Image selected for fullscreen view
 const loadedImages = ref({}); // Track loaded images for fade-in effect
+const showDeleteConfirm = ref(false);
+const imageToDelete = ref(null);
 
 const fetchImages = async () => { //  Fetch images from Supabase
   loading.value = true;
@@ -54,31 +56,37 @@ const fetchImages = async () => { //  Fetch images from Supabase
   }
 };
 
-const deleteImage = async (img) => { // Delete image from Supabase
-  deleting.value = img.id;
+const confirmDelete = (img) => {
+  imageToDelete.value = img;
+  showDeleteConfirm.value = true;
+};
+
+const deleteConfirmedImage = async () => {
+  if (!imageToDelete.value) return;
+  deleting.value = imageToDelete.value.id;
+  showDeleteConfirm.value = false;
 
   try {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
+    const { data: { user } } = await supabase.auth.getUser();
     if (!user) return alert("Not logged in.");
 
-    await supabase.storage.from("user-images").remove([img.file_path]);
+    await supabase.storage.from("user-images").remove([imageToDelete.value.file_path]);
     await supabase
       .from("images")
       .delete()
-      .eq("id", img.id)
+      .eq("id", imageToDelete.value.id)
       .eq("user_id", user.id);
 
-    images.value = images.value.filter((i) => i.id !== img.id);
+    images.value = images.value.filter((i) => i.id !== imageToDelete.value.id);
   } catch (err) {
     console.error("Delete error:", err.message);
     alert("Failed to delete: " + err.message);
   } finally {
     deleting.value = null;
+    imageToDelete.value = null;
   }
 };
+
 
 const openImage = (img) => { // Open image in fullscreen modal
   selectedImage.value = img;
@@ -208,12 +216,13 @@ onMounted(fetchImages); // Fetch images when component is mounted
             </div>
 
             <!-- Delete button -->
-            <button @click="deleteImage(img)" :disabled="deleting === img.id" :class="[
-              'w-full py-1.5 rounded-full text-sm font-semibold shadow-md transition',
-              deleting === img.id
-                ? 'bg-red-300 text-white cursor-wait'
-                : 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50',
-            ]">
+            <button @click="confirmDelete(img)" :disabled="deleting === img.id" 
+              :class="[
+                'w-full py-1.5 rounded-full text-sm font-semibold shadow-md transition',
+                deleting === img.id
+                  ? 'bg-red-300 text-white cursor-wait'
+                  : 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50',
+              ]">
               <span v-if="deleting === img.id">Deleting...</span>
               <span v-else>Delete</span>
             </button>
@@ -221,6 +230,49 @@ onMounted(fetchImages); // Fetch images when component is mounted
         </div>
       </transition-group>
     </div>
+
+  <!-- Confirm Delete -->
+   <transition name="modal-fade">
+      <div
+        v-if="showDeleteConfirm"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+        @click.self="showDeleteConfirm = false"
+      >
+        <div
+          class="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full transform transition-all"
+        >
+          <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </div>
+
+          <h2 class="text-2xl font-bold text-gray-800 mb-2">Confirm Delete</h2>
+          <p class="text-gray-600 mb-6">Are you sure you want to delete this image? This action cannot be undone.</p>
+
+          <div class="flex gap-3">
+            <button
+              @click="showDeleteConfirm = false"
+              class="flex-1 px-6 py-3 rounded-xl bg-gray-200 text-gray-800 font-semibold hover:bg-gray-300 transition-all duration-300"
+            >
+              Cancel
+            </button>
+            <button
+              @click="deleteConfirmedImage"
+              class="flex-1 px-6 py-3 rounded-xl bg-red-500 text-white font-semibold hover:bg-red-600 transition-all duration-300 transform hover:scale-105"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
 
     <!-- Fullscreen modal -->
     <transition name="scale-fade">
@@ -288,6 +340,33 @@ onMounted(fetchImages); // Fetch images when component is mounted
 .loader-dots div {
   animation-delay: 0.4s;
 }
+
+.mobile-menu-enter-active,
+.mobile-menu-leave-active {
+  transition: all 0.3s ease;
+}
+.mobile-menu-enter-from,
+.mobile-menu-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+.modal-fade-enter-active > div,
+.modal-fade-leave-active > div {
+  transition: transform 0.3s ease;
+}
+.modal-fade-enter-from > div,
+.modal-fade-leave-to > div {
+  transform: scale(0.9);
+}
+
 
 @keyframes bounce {
   from {
