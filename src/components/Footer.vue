@@ -2,7 +2,7 @@
 </script>
 
 <template>
-  <footer class="bg-blue-900 text-white py-5 mt-20">
+  <footer class="bg-blue-900 text-white py-5">
     <div class="max-w-6xl mx-auto px-5 space-y-4 text-left">
 
       <!-- Logo & Description -->

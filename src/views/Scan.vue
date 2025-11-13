@@ -945,7 +945,7 @@ const printResults = () => {
 
     <!-- Mobile Info Button (Bottom Right FAB) -->
     <button v-if="isMobile && !showCropper && !showPrivacyNotice" @click="showMobileInfo = true"
-      class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 z-40"
+      class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-blue-600 to-blue-400 text-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 z-10"
       aria-label="Show help information">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1104,14 +1104,12 @@ const printResults = () => {
     </transition>
 
     <!-- Main Content -->
-    <div class="w-full flex flex-col items-center z-5 overflow-hidden">
-      <div
-        class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-start justify-center gap-8 transition duration-300"
-        :class="{ 'blur-sm opacity-70': showCropper }">
-
+    <div class="w-full flex flex-col items-center z-5 overflow-hidden py-8">
+      <div 
+        class="relative w-full max-w-[1300px] mx-auto flex flex-col pt-20 lg:pt-0 lg:flex-row items-start justify-center gap-8 transition duration-300 px-4">
         <!-- Scanner Card -->
         <transition name="fade-slide" appear>
-          <div v-if="showCard" class="relative shrink-0 w-full sm:w-[480px] bg-white
+          <div v-if="showCard" class="relative w-full lg:w-[480px] lg:shrink-0 bg-white
               rounded-2xl shadow-xl border border-blue-100
               p-6 sm:p-8 flex flex-col items-center space-y-5 transition">
             <!-- Logo -->
@@ -1232,7 +1230,7 @@ const printResults = () => {
         <!-- Enhanced Loading Section -->
         <transition name="fade-slide" appear>
           <div v-if="isLoading"
-            class="flex-1 min-h-[400px] flex flex-col items-center justify-center bg-white rounded-2xl shadow-xl border border-blue-100/50 p-8 backdrop-blur-md space-y-6">
+            class="w-full lg:flex-1 min-h-[400px] flex flex-col items-center justify-center bg-white rounded-2xl shadow-xl border border-blue-100/50 p-8 backdrop-blur-md space-y-6">
             <div class="loader-dots mb-4"></div>
             <p class="text-blue-700 font-medium text-lg">{{ loadingStage }}</p>
 
@@ -1250,7 +1248,7 @@ const printResults = () => {
         <!-- Enhanced Results Section -->
         <transition name="fade-slide" appear>
           <div v-if="showResults && predictions"
-            class="flex-1 bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300">
+            class="w-full lg:flex-1 bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300 mb-8">
             <div class="flex items-center justify-between">
               <div class="text-left space-y-1">
                 <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">

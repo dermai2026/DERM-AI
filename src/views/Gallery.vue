@@ -96,9 +96,9 @@ onMounted(fetchImages); // Fetch images when component is mounted
 </script>
 
 <template>
-  <div class="relative flex flex-col items-center justify-center min-h-[90vh]
+    <div class="relative flex flex-col items-center justify-center min-h-[90vh]
            bg-gradient-to-b from-white via-gray-100 to-gray-200
-           px-4 py-5 overflow-hidden">
+           px-4 pt-32 md:pt-12 pb-5 md:pb-12 overflow-hidden">
     <div class="w-full max-w-7xl flex flex-col items-center space-y-4 relative z-10">
 
       <!-- Title -->
@@ -167,17 +167,17 @@ onMounted(fetchImages); // Fetch images when component is mounted
               <div v-if="img.prediction.top1" class="border border-blue-300 rounded-lg p-3
                        bg-gradient-to-r from-blue-50 to-blue-100 shadow-md">
                 <div class="text-sm font-bold text-gray-800 mb-1">TOP 1</div>
-                <div class="text-xs text-gray-700">
-                  <strong>YOLO:</strong>
-                  {{ img.prediction.top1.yolo.label }} ({{ (img.prediction.top1.yolo.confidence * 100).toFixed(1) }}%)
+                <div class="text-xs text-blue-700 font-semibold">
+                  <strong>Fused:</strong>
+                  {{ img.prediction.top1.fused.label }} ({{ (img.prediction.top1.fused.confidence * 100).toFixed(1) }}%)
                 </div>
                 <div class="text-xs text-gray-700">
                   <strong>EffNet:</strong>
                   {{ img.prediction.top1.effnet.label }} ({{ (img.prediction.top1.effnet.confidence * 100).toFixed(1) }}%)
                 </div>
-                <div class="text-xs text-blue-700 font-semibold">
-                  <strong>Fused:</strong>
-                  {{ img.prediction.top1.fused.label }} ({{ (img.prediction.top1.fused.confidence * 100).toFixed(1) }}%)
+                <div class="text-xs text-gray-700">
+                  <strong>YOLO:</strong>
+                  {{ img.prediction.top1.yolo.label }} ({{ (img.prediction.top1.yolo.confidence * 100).toFixed(1) }}%)
                 </div>
               </div>
 

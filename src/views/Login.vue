@@ -51,10 +51,14 @@ const login = async () => {
 const loginWithGoogle = async () => {
   isLoading.value = true;
   try {
+    const redirectUrl = import.meta.env.DEV 
+      ? 'http://localhost:5173/home'
+      : 'https://dermai-woad.vercel.app/home';
+
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: "https://dermai-woad.vercel.app/home",
+        redirectTo: redirectUrl,
       },
     });
 
@@ -107,17 +111,6 @@ const handleKeyPress = (event) => {
             <!-- Right Column - Login Form -->
             <div class="p-5 sm:p-6 lg:p-7 space-y-2.5 lg:space-y-3">
 
-              <!-- Title (Mobile only) -->
-              <div class="md:hidden flex flex-col items-center space-y-1 mb-3">
-                <div class="flex text-3xl sm:text-4xl space-x-2 font-extrabold font-sans">
-                  <p class="text-[#0E67F6]">Log</p>
-                  <p class="text-gray-900">In</p>
-                </div>
-                <p class="text-gray-500 text-xs sm:text-sm">Welcome back to DermAI</p>
-              </div>
-              <!-- Right Column - Login Form -->
-              <div class="p-5 sm:p-6 lg:p-7 space-y-2.5 lg:space-y-3">
-
                 <!-- Title (Mobile only) -->
                 <div class="md:hidden flex flex-col items-center space-y-1 mb-3">
                   <div class="flex text-3xl sm:text-4xl space-x-2 font-extrabold font-sans">
@@ -127,19 +120,6 @@ const handleKeyPress = (event) => {
                   <p class="text-gray-500 text-xs sm:text-sm">Welcome back to DermAI</p>
                 </div>
 
-                <!-- Desktop Title -->
-                <div class="hidden md:block text-center mb-3">
-                  <h2 class="text-xl lg:text-2xl xl:text-3xl font-bold text-gray-900">Welcome Back</h2>
-                  <p class="text-gray-500 text-xs lg:text-sm mt-1">Sign in to continue to DermAI</p>
-                </div>
-
-                <!-- Email input -->
-                <div class="space-y-1">
-                  <label class="text-xs sm:text-sm font-semibold text-gray-700 ml-1">Email Address</label>
-                  <input v-model="email" type="email" placeholder="Enter your email" @keypress="handleKeyPress" class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
-                       focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200
-                       hover:border-gray-300" />
-                </div>
                 <!-- Desktop Title -->
                 <div class="hidden md:block text-center mb-3">
                   <h2 class="text-xl lg:text-2xl xl:text-3xl font-bold text-gray-900">Welcome Back</h2>
@@ -430,5 +410,4 @@ const handleKeyPress = (event) => {
         </div>
       </div>
     </div>
-  </div>
 </template>

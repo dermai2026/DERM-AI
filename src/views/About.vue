@@ -24,13 +24,13 @@ const teamMembers = ref([
   },
   { 
     name: 'Ernest Vincent Lato', 
-    link: 'https://www.linkedin.com/in/ernest-vincent-lato',
+    link: 'https://www.linkedin.com/in/ernest-vincent-lato-575937385/',
     img: '/img/menju.png',
     role: 'Team Member'
   },
   { 
     name: 'Steven Louis Balais', 
-    link: null,
+    link: 'https://www.linkedin.com/in/steven-louis-ballais-6554b3384/',
     img: '/img/menju.png',
     role: 'Team Member'
   }

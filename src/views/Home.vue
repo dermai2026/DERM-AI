@@ -139,46 +139,51 @@ onMounted(async () => {
     </div>
 
     <!-- Hero Section - Mobile -->
-    <div class="block md:hidden relative">
-      <div class="relative overflow-hidden">
-        <img src="../assets/header.png" alt="DermAI Header" class="w-full h-auto max-h-[85vh] object-cover" />
+    <div class="block md:hidden relative min-h-screen flex flex-col justify-end">
+      <div class="absolute inset-0">
+        <img 
+            src="../assets/header.png" 
+            alt="DermAI Header" 
+            class="absolute inset-0 w-full h-full object-cover object-center scale-100" 
+            style="transform-origin: center;"
+          />
+      </div>
 
-        <!-- Overlay Content Box -->
-        <div
-          class="absolute bottom-8 right-6 bg-white/20 backdrop-blur-lg rounded-2xl px-4 py-3 shadow-2xl z-30 max-w-[45%]">
-          <!-- Logo -->
-          <div class="flex justify-center items-baseline gap-1.5 text-[7vw] font-extrabold mb-1">
-            <h1 class="text-[#0E67F6]">Derm</h1>
-            <h1 class="text-gray-900">AI</h1>
-          </div>
+      <!-- Overlay Content Box -->
+      <div
+        class="relative z-30 mb-8 mr-6 self-end bg-white/20 backdrop-blur-lg rounded-2xl px-4 py-3 shadow-2xl max-w-[50%]">
+        <!-- Logo -->
+        <div class="flex justify-center items-baseline gap-1.5 text-[7vw] font-extrabold mb-1">
+          <h1 class="text-[#0E67F6]">Derm</h1>
+          <h1 class="text-gray-900">AI</h1>
+        </div>
 
-          <!-- Tagline -->
-          <p class="text-right text-[#0E67F6] text-[4vw] font-bold mb-2">
-            AI that cares for your skin
-          </p>
+        <!-- Tagline -->
+        <p class="text-right text-[#0E67F6] text-[4vw] font-bold mb-2">
+          AI that cares for your skin
+        </p>
 
-          <!-- CTA Button -->
-          <button @click="goToGuide" class="w-full bg-[#3F86F9] hover:bg-blue-600 text-white font-semibold 
-                   py-1.5 rounded-xl border-b-4 border-[#0E12F6] shadow-lg transition-all
-                   flex items-center justify-center gap-2 text-[3vw]">
-            Scan My Skin
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-              stroke="currentColor" class="bg-blue-600 rounded-xl p-1.5 w-[8vw] h-[8vw]">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-            </svg>
-          </button>
+        <!-- CTA Button -->
+        <button @click="goToGuide" class="w-full bg-[#3F86F9] hover:bg-blue-600 text-white font-semibold 
+                py-1.5 rounded-xl border-b-4 border-[#0E12F6] shadow-lg transition-all
+                flex items-center justify-center gap-2 text-[3vw]">
+          Scan My Skin
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+            stroke="currentColor" class="bg-blue-600 rounded-xl p-1.5 w-[8vw] h-[8vw]">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
 
-          <!-- Learn More Link -->
-          <div class="text-center mt-2">
-            <a href="/guide" class="text-gray-700 hover:text-black text-[3vw] font-medium transition-colors">
-              Learn How it Works
-            </a>
-          </div>
+        <!-- Learn More Link -->
+        <div class="text-center mt-2">
+          <a href="/guide" class="text-gray-700 hover:text-black text-[3vw] font-medium transition-colors">
+            Learn How it Works
+          </a>
         </div>
       </div>
 
-      <!-- Divider -->
-      <div class="px-4 my-6">
+      <!-- Divider at bottom -->
+      <div class="px-4 w-full absolute bottom-0 left-0">
         <div class="h-0.5 bg-blue-500 rounded-full"></div>
       </div>
     </div>
