@@ -408,9 +408,16 @@ const sendToBackend = async () => {
 
     const res = await axios.post(`${API_BASE_URL}/predict`, formData, {
       headers: { "Content-Type": "multipart/form-data" },
-      timeout: 30000
+      timeout: 60000 // increased timeout
     });
 
+    if (res.data.success === false) {
+      isLoading.value = false;
+      errorMessage.value = res.data.message || "No results detected.";
+      showError.value = true;
+      setTimeout(() => showError.value = false, 5000);
+      return;
+    }
     predictions.value = res.data;
 
     loadingStage.value = 'Finalizing results...';
@@ -1250,8 +1257,9 @@ const printResults = () => {
 
         <!-- Enhanced Results Section -->
         <transition name="fade-slide" appear>
-          <div v-if="showResults && predictions"
+          <div v-if="showResults && predictions?.top1?.fused"
             class="flex-1 bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300">
+
             <div class="flex items-center justify-between">
               <div class="text-left space-y-1">
                 <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">

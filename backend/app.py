@@ -211,18 +211,23 @@ async def predict(file: UploadFile = File(...)):
 
         t_start = time.time()
 
-        # YOLO detection
+        # YOLO detection (lowered conf threshold)
         results = yolo_model.predict(
             source=str(img_path),
             save=False,
-            conf=0.25,
+            conf=0.10,   # Lowered to catch weak detections
             iou=0.55,
             imgsz=640,
             verbose=False
         )
 
+        # Handle no detection gracefully
         if not results or len(results[0].boxes) == 0:
-            return JSONResponse({"error": "No skin region detected"}, status_code=400)
+            return JSONResponse({
+                "success": False,
+                "message": "No skin region detected. Please use a clearer or closer image.",
+                "top1": None
+            }, status_code=200)
 
         r = results[0]
         best_idx = int(r.boxes.conf.argmax())
@@ -246,7 +251,6 @@ async def predict(file: UploadFile = File(...)):
             probs = effnet_predict(crop, effnet_model)
             effnet_time = time.time() - t0
 
-            # Entropy-based fusion
             eps = 1e-9
             entropy = -np.sum(probs * np.log(probs + eps))
             entropy_norm = np.clip(1 - entropy / np.log(len(CLASS_NAMES)), 0.0, 1.0)
@@ -254,7 +258,7 @@ async def predict(file: UploadFile = File(...)):
             effnet_top3 = topk_from_probs(probs, k=3)
             effnet_result = effnet_top3[0]
 
-            if entropy_norm < 0.25:  # high uncertainty fallback
+            if entropy_norm < 0.25:
                 weighted = np.zeros_like(probs)
                 weights = np.array([1.0, 0.7, 0.5])
                 idx = probs.argsort()[-3:][::-1]
@@ -277,27 +281,31 @@ async def predict(file: UploadFile = File(...)):
 
         total_time = time.time() - t_start
 
-        log.info(f"Prediction: {final_label} ({final_conf:.2f}) | "
+        log.info(f"✅ Prediction: {final_label} ({final_conf:.2f}) | "
                  f"YOLO: {yolo_conf:.3f}, EffNet: {effnet_time:.3f}, Total: {total_time:.3f}")
 
         return JSONResponse({
+            "success": True,
             "top1": {
-                "yolo": {"label": yolo_label, "confidence": round(yolo_conf,3)},
+                "yolo": {"label": yolo_label, "confidence": round(yolo_conf, 3)},
                 "effnet": effnet_result,
                 "fused": {"label": final_label, "confidence": final_conf}
             },
             "top2": top2,
             "top3": top3,
             "timing": {
-                "yolo_seconds": round(yolo_conf,3),
-                "effnet_seconds": round(effnet_time,3),
-                "total_seconds": round(total_time,3)
+                "yolo_seconds": round(yolo_conf, 3),
+                "effnet_seconds": round(effnet_time, 3),
+                "total_seconds": round(total_time, 3)
             }
         })
 
     except Exception as e:
         log.exception("Prediction error")
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return JSONResponse(status_code=500, content={
+            "success": False,
+            "message": f"Internal server error: {str(e)}"
+        })
     finally:
         try:
             if img_path.exists():
