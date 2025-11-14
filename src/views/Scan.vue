@@ -573,7 +573,6 @@ function closeDetails() {
   selectedDisease.value = null;
 }
 
-// Enhanced PDF generation
 const printResults = () => {
   if (!predictions.value) {
     alert("No results available to print!");
@@ -589,12 +588,7 @@ const printResults = () => {
   let y = 20;
 
   const logo = new Image();
-  logo.src = logoSrc;
-
-  logo.onerror = () => {
-    console.error("Logo failed to load, continuing without it.");
-    addResultsSection(pdf, y + 10);
-  };
+  logo.src = "src/assets/Logo(BlackAi).jpg";
 
   logo.onload = () => {
     const logoWidth = 55;
@@ -602,7 +596,7 @@ const printResults = () => {
     const logoX = 20;
     const logoY = y - 8;
 
-    pdf.addImage(logo, "JPEG", logoX, logoY, logoWidth, logoHeight);
+    pdf.addImage(logo, "PNG", logoX, logoY, logoWidth, logoHeight);
 
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(0, 51, 153);
@@ -614,6 +608,7 @@ const printResults = () => {
     const titleX = pageWidth - textWidth - 20;
 
     pdf.text(title, titleX, y);
+
     y += 10;
 
     pdf.setFont("helvetica", "normal");
@@ -636,27 +631,22 @@ const printResults = () => {
     y += 12;
 
     if (uploadedImage.value) {
-      const img = new Image();
-      img.src = uploadedImage.value;
-
-      img.onload = () => {
-        try {
+      try {
+        const img = new Image();
+        img.src = uploadedImage.value;
+        img.onload = () => {
           const imgWidth = 90;
           const imgHeight = 90;
           const x = (210 - imgWidth) / 2;
           pdf.addImage(img, "PNG", x, y, imgWidth, imgHeight);
           y += imgHeight + 10;
           addResultsSection(pdf, y);
-        } catch (error) {
-          console.error("Failed to add uploaded image:", error);
-          addResultsSection(pdf, y);
-        }
-      };
-
-      img.onerror = (err) => {
-        console.error("Uploaded image failed to load:", err);
+        };
+        return;
+      } catch (error) {
+        console.error("Image failed to load:", error);
         addResultsSection(pdf, y);
-      };
+      }
     } else {
       addResultsSection(pdf, y);
     }
@@ -670,81 +660,48 @@ const printResults = () => {
     pdf.text("Top Predictions:", 20, y);
     y += 8;
 
-    const chartData = [
-      { label: predictions.value.top1.fused.label, value: predictions.value.top1.fused.confidence * 100 },
-      { label: predictions.value.top2?.label || '', value: (predictions.value.top2?.confidence || 0) * 100 },
-      { label: predictions.value.top3?.label || '', value: (predictions.value.top3?.confidence || 0) * 100 },
-    ].filter(d => d.value > 0);
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(12);
-    pdf.text("Confidence Comparison:", 20, y);
-    y += 8;
-
-    chartData.forEach((item) => {
-      pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(10);
-      pdf.text(item.label, 25, y);
-
-      const barWidth = (item.value / 100) * 140;
-      pdf.setFillColor(66, 133, 244);
-      pdf.rect(25, y + 2, barWidth, 4, 'F');
-
-      pdf.setFillColor(220, 220, 220);
-      pdf.rect(25 + barWidth, y + 2, 140 - barWidth, 4, 'F');
-
-      pdf.text(`${item.value.toFixed(1)}%`, 170, y + 5);
-      y += 10;
-    });
-
-    y += 5;
-
     pdf.setFont("helvetica", "bold");
     pdf.setTextColor(0, 51, 153);
-    pdf.setFontSize(12);
-    pdf.text(`TOP 1: ${predictions.value.top1.fused.label}`, 20, y);
+    pdf.text(`TOP 1: ${predictions.value.top1.fused.label}`, 25, y);
     y += 6;
 
     pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(10);
     pdf.setTextColor(0, 0, 0);
     pdf.text(
       `YOLO: ${predictions.value.top1.yolo.label} (${(
         predictions.value.top1.yolo.confidence * 100
       ).toFixed(1)}%)`,
-      25,
+      30,
       y
     );
-    y += 5;
+    y += 6;
     pdf.text(
       `EffNet: ${predictions.value.top1.effnet.label} (${(
         predictions.value.top1.effnet.confidence * 100
       ).toFixed(1)}%)`,
-      25,
+      30,
       y
     );
-    y += 5;
+    y += 6;
     pdf.text(
       `Fused: ${predictions.value.top1.fused.label} (${(
         predictions.value.top1.fused.confidence * 100
       ).toFixed(1)}%)`,
-      25,
+      30,
       y
     );
     y += 10;
 
     if (predictions.value.top2) {
       pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(11);
       pdf.setTextColor(0, 51, 153);
-      pdf.text(`TOP 2: ${predictions.value.top2.label}`, 20, y);
+      pdf.text(`TOP 2: ${predictions.value.top2.label}`, 25, y);
       y += 6;
       pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(10);
       pdf.setTextColor(0, 0, 0);
       pdf.text(
         `Confidence: ${(predictions.value.top2.confidence * 100).toFixed(1)}%`,
-        25,
+        30,
         y
       );
       y += 10;
@@ -752,16 +709,14 @@ const printResults = () => {
 
     if (predictions.value.top3) {
       pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(11);
       pdf.setTextColor(0, 51, 153);
-      pdf.text(`TOP 3: ${predictions.value.top3.label}`, 20, y);
+      pdf.text(`TOP 3: ${predictions.value.top3.label}`, 25, y);
       y += 6;
       pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(10);
       pdf.setTextColor(0, 0, 0);
       pdf.text(
         `Confidence: ${(predictions.value.top3.confidence * 100).toFixed(1)}%`,
-        25,
+        30,
         y
       );
       y += 10;
@@ -769,33 +724,8 @@ const printResults = () => {
 
     pdf.setDrawColor(200, 200, 200);
     pdf.line(20, y, 190, y);
-    y += 8;
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(12);
-    pdf.setTextColor(0, 51, 153);
-    pdf.text("Recommendations:", 20, y);
-    y += 7;
-
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(10);
-    pdf.setTextColor(0, 0, 0);
-    const recommendations = [
-      "• Consult a dermatologist for professional diagnosis",
-      "• Monitor the condition regularly",
-      "• Avoid self-medication without professional advice",
-      "• Take photos periodically to track changes"
-    ];
-
-    recommendations.forEach(rec => {
-      pdf.text(rec, 25, y);
-      y += 6;
-    });
-
-    y += 5;
-
+    y += 10;
     pdf.setFont("helvetica", "italic");
-    pdf.setFontSize(9);
     pdf.setTextColor(150, 0, 0);
     pdf.text(
       "Disclaimer: Derm-AI assists in identifying possible skin conditions but is not a substitute for medical advice.",
@@ -1111,7 +1041,7 @@ const printResults = () => {
     </transition>
 
     <!-- Main Content -->
-    <div class="w-full flex flex-col items-center z-5 overflow-hidden pt-20 lg:pt-0">
+    <div class="w-full flex flex-col items-center z-5 overflow-hidden pt-20 lg:pt-0 pb-10 lg:pb-12">
       <div class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row 
          items-center lg:items-start justify-center content-start
          gap-8 lg:gap-10 transition duration-300" :class="{ 'blur-sm opacity-70': showCropper }">
@@ -1259,7 +1189,6 @@ const printResults = () => {
         <transition name="fade-slide" appear>
           <div v-if="showResults && predictions?.top1?.fused"
             class="flex-1 bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300">
-
             <div class="flex items-center justify-between">
               <div class="text-left space-y-1">
                 <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
@@ -1424,50 +1353,78 @@ const printResults = () => {
     </transition>
   </div>
 
-  <!-- Modal -->
-  <div v-if="selectedDisease" class="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-200 max-w-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex mt-6 absolute top-4 right-8">
-        <button
-          class="bg-red-500 rounded-4xl font-bold text-lg px-4 text-white hover:bg-red-600 transition border-3 border-black opacity-80 hover:opacity-100"
-          @click="closeDetails">
-          X
-        </button>
-      </div>
+  <!-- Disease Details Modal -->
+    <div v-if="selectedDisease"
+      class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+      @click.self="closeDetails">
+      <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
 
-      <img :src="selectedDisease.image" :alt="selectedDisease.name" class="rounded-xl w-full h-64 object-cover mb-4" />
+        <!-- Modal Header -->
+        <div class="relative h-56 lg:h-72 overflow-hidden bg-gray-100">
+          <img :src="selectedDisease.image" :alt="selectedDisease.name" class="w-full h-full object-cover"
+            @error="handleImageError" loading="lazy" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
 
-      <h2
-        class="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-400 text-center text-white rounded-2xl p-2">
-        {{ selectedDisease.name }}
-      </h2>
+          <!-- Title Overlay -->
+          <div class="absolute bottom-0 left-0 right-0 p-6">
+            <h2 class="text-3xl lg:text-4xl font-bold text-white drop-shadow-lg">
+              {{ selectedDisease.name }}
+            </h2>
+          </div>
+        </div>
 
-      <div class="w-full h-1 bg-blue-500 mx-auto my-3 rounded-full"></div>
+        <!-- Modal Content -->
+        <div class="overflow-y-auto p-6 lg:p-8 space-y-6">
+          <div class="h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent"></div>
 
-      <div class="space-y-5">
-        <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Description:</span>
-          {{ selectedDisease.description }}
-        </p>
-        <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Cause:</span>
-          {{ selectedDisease.cause }}
-        </p>
-        <p class="text-gray-700 mb-3 text-justify max-sm:text-sm lg:text-lg md:text-md">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Symptoms:</span>
-          {{ selectedDisease.symptoms.join(', ') }}
-        </p>
-        <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">When to Seek Help:</span>
-          {{ selectedDisease.should_seek_professional }}
-        </p>
-        <p class="text-gray-700 text-justify max-sm:text-sm lg:text-lg md:text-md font-semibold italic">
-          <span class="text-blue-800 text-lg font-bold max-sm:text-md lg:text-xl2 md:text-lg">Reference:</span>
-          {{ selectedDisease.references }}
-        </p>
+          <div class="space-y-5 text-gray-700">
+            <div>
+              <p class="text-base lg:text-lg leading-relaxed text-justify">
+                <span class="font-bold text-[#0E67F6] text-lg">Description:</span><br />
+                {{ selectedDisease.description }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-base lg:text-lg leading-relaxed text-justify">
+                <span class="font-bold text-[#0E67F6] text-lg">Cause:</span><br />
+                {{ selectedDisease.cause }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-base lg:text-lg leading-relaxed text-justify">
+                <span class="font-bold text-[#0E67F6] text-lg">Symptoms:</span><br />
+                {{ selectedDisease.symptoms.join(', ') }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-base lg:text-lg leading-relaxed text-justify">
+                <span class="font-bold text-[#0E67F6] text-lg">When to Seek Help:</span><br />
+                {{ selectedDisease.should_seek_professional }}
+              </p>
+            </div>
+
+            <div class="bg-blue-50 rounded-2xl p-5 border-l-4 border-[#0E67F6]">
+              <p class="text-sm lg:text-base text-gray-600 italic leading-relaxed">
+                <span class="font-bold text-[#0E67F6] not-italic">Reference:</span><br />
+                {{ selectedDisease.references }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="border-t border-gray-200 p-4 lg:p-6 bg-gray-50">
+          <button @click="closeDetails" class="w-full py-3 lg:py-4 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] 
+                   hover:from-[#0E67F6] hover:to-[#3F86F9] text-white font-bold text-base lg:text-lg
+                   rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300">
+            Close
+          </button>
+        </div>
       </div>
     </div>
-  </div>
 </template>
 
 <style scoped>

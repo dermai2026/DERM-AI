@@ -286,7 +286,7 @@ onMounted(async () => {
       <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
 
         <!-- Modal Header -->
-        <div class="relative h-56 lg:h-72 overflow-hidden bg-gray-100">
+        <div class="relative h-200 lg:h-250 overflow-hidden bg-gray-100">
           <img :src="selectedDisease.image" :alt="selectedDisease.name" class="w-full h-full object-cover"
             @error="handleImageError" loading="lazy" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>

@@ -85,7 +85,7 @@ watch(showGuide, (val) => { // Watch for changes to showGuide to toggle body ove
 <template>
   <div class="flex flex-col items-center justify-center min-h-[calc(99vh-64px)]
            bg-gradient-to-b from-white to-blue-50
-           relative overflow-hidden px-6 transition-colors duration-300">
+           relative overflow-hidden px-6 pt-15 lg:pt:0 transition-colors duration-300">
     <!-- Blurred Background Shapes -->
     <div class="absolute top-10 left-10 w-32 h-32 bg-blue-200/30 rounded-full blur-2xl"></div>
     <div class="absolute bottom-16 right-16 w-40 h-40 bg-blue-300/20 rounded-full blur-3xl"></div>
@@ -158,7 +158,7 @@ watch(showGuide, (val) => { // Watch for changes to showGuide to toggle body ove
           <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-700 mb-4 sm:mb-6">Upload</h2>
 
           <p class="text-gray-600 mb-8 sm:mb-10 text-justify leading-relaxed text-sm sm:text-base">
-            Upload a clear photo of your skin condition…
+            Upload a clear photo of your skin condition. This method ensure a clear image for scanning and detection of possible skin condition…
           </p>
 
           <button @click="openGuide('upload')" class="px-6 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-blue-600 to-blue-400
@@ -223,6 +223,8 @@ watch(showGuide, (val) => { // Watch for changes to showGuide to toggle body ove
         </div>
       </div>
     </transition>
+
+    <BottomNav />
   </div>
 </template>
 

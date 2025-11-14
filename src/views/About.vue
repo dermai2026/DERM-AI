@@ -62,7 +62,7 @@ const coreValues = ref([
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
+  <div class="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 overflow-hidden dark:to-gray-800 transition-colors duration-300">
     
     <!-- Header section with parallax effect -->
     <section
@@ -316,5 +316,9 @@ const coreValues = ref([
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+body{
+  overflow-x: hidden;
 }
 </style>
