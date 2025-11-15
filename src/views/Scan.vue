@@ -588,7 +588,7 @@ const printResults = () => {
   let y = 20;
 
   const logo = new Image();
-  logo.src = "src/assets/Logo(BlackAi).jpg";
+  logo.src = logoSrc;
 
   logo.onload = () => {
     const logoWidth = 55;
