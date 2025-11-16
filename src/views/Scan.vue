@@ -1,11 +1,10 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, nextTick, computed } from "vue";
+import { ref, onMounted, onBeforeUnmount, nextTick, computed, watch } from "vue";
 import Cropper from "cropperjs";
 import "cropperjs/dist/cropper.min.css";
 import axios from "axios";
 import { supabase } from "@/supabase";
 import { jsPDF } from "jspdf";
-import { watch } from 'vue'
 import logoSrc from "@/assets/Logo(BlackAi).jpg";
 
 const showCard = ref(false);
@@ -49,7 +48,12 @@ const isScrollLocked = ref(false);
 // Mobile info panel state
 const showMobileInfo = ref(false);
 
-// Accessibility: Close mobile panel with Escape key
+// Print confirmation modal state
+const showPrintConfirm = ref(false);
+
+const isMobile = ref(window.innerWidth <= 950);
+
+// Accessibility: Close modals with Escape key
 const handleEscapeKey = (event) => {
   if (event.key === 'Escape' && showMobileInfo.value) {
     showMobileInfo.value = false;
@@ -60,11 +64,10 @@ const handleEscapeKey = (event) => {
   if (event.key === 'Escape' && selectedDisease.value) {
     closeDetails();
   }
+  if (event.key === 'Escape' && showPrintConfirm.value) {
+    showPrintConfirm.value = false;
+  }
 };
-
-window.addEventListener("resize", () => {
-  isMobile.value = window.innerWidth <= 950;
-});
 
 // Terms & Conditions functions
 const forceShowTNC = () => {
@@ -84,7 +87,8 @@ const onDeclined = () => {
   stopCamera();
   stopCameraHint();
   setPageScroll(false);
-  router.replace("/");
+  // Redirect to home or just close
+  window.location.href = "/";
 };
 
 // Scroll control functions
@@ -112,9 +116,10 @@ const applyResponsiveScroll = () => {
   }
 };
 
-const handleResize = () => applyResponsiveScroll();
-
-const isMobile = ref(window.innerWidth <= 950);
+const handleResize = () => {
+  isMobile.value = window.innerWidth <= 950;
+  applyResponsiveScroll();
+};
 
 // Image validation
 const validateImage = (file) => {
@@ -408,7 +413,7 @@ const sendToBackend = async () => {
 
     const res = await axios.post(`${API_BASE_URL}/predict`, formData, {
       headers: { "Content-Type": "multipart/form-data" },
-      timeout: 60000 // increased timeout
+      timeout: 60000
     });
 
     if (res.data.success === false) {
@@ -427,7 +432,6 @@ const sendToBackend = async () => {
       isLoading.value = false;
       showResults.value = true;
       loadingProgress.value = 100;
-
     }, 1000);
 
     const {
@@ -474,6 +478,7 @@ const sendToBackend = async () => {
   }
 };
 
+// Flash functionality
 const hasFlash = ref(false);
 const isFlashOn = ref(false);
 
@@ -487,8 +492,8 @@ const checkFlashAvailability = async () => {
       }
     };
 
-    const stream = await navigator.mediaDevices.getUserMedia(constraints);
-    const tracks = stream.getTracks();
+    const testStream = await navigator.mediaDevices.getUserMedia(constraints);
+    const tracks = testStream.getTracks();
     hasFlash.value = tracks.some(track => track.getCapabilities().torch !== undefined);
     tracks.forEach(track => track.stop());
   } catch (error) {
@@ -518,47 +523,10 @@ const toggleFlash = async () => {
   }
 };
 
-onMounted(() => {
-  setTimeout(() => (showCard.value = true), 300);
-  window.addEventListener("resize", () => {
-    isMobile.value = window.innerWidth <= 950;
-  });
-
-  checkFlashAvailability();
-
-  forceShowTNC();
-  applyResponsiveScroll();
-  window.addEventListener('resize', handleResize);
-  window.addEventListener('keydown', handleEscapeKey);
-});
-
-onBeforeUnmount(() => {
-  stopCamera();
-  stopCameraHint();
-  if (cropperInstance) cropperInstance.destroy();
-  document.body.style.overflow = "";
-  window.removeEventListener('resize', handleResize);
-  window.removeEventListener('keydown', handleEscapeKey);
-});
-
-watch(showCropper, () => applyResponsiveScroll());
-
-// Load your JSON data
-onMounted(async () => {
-  try {
-    const res = await fetch("/data.json");
-    const data = await res.json();
-    skinConditions.value = data.skinConditions;
-    console.log("✅ Skin conditions loaded:", skinConditions.value);
-  } catch (err) {
-    console.error("Error loading JSON:", err);
-  }
-});
-
-// Function to open modal with correct disease info
+// Disease Details functions
 function openDetails(diseaseLabel) {
   const match = skinConditions.value.find(
-    (d) => d.name.toLowerCase() == diseaseLabel.toLowerCase()
+    (d) => d.name.toLowerCase() === diseaseLabel.toLowerCase()
   );
 
   if (match) {
@@ -568,14 +536,22 @@ function openDetails(diseaseLabel) {
   }
 }
 
-// Function to close modal
 function closeDetails() {
   selectedDisease.value = null;
 }
 
+// Print functions
+const confirmPrintResults = () => {
+  showPrintConfirm.value = true;
+};
+
 const printResults = () => {
+  showPrintConfirm.value = false;
+
   if (!predictions.value) {
-    alert("No results available to print!");
+    errorMessage.value = 'No results available to print!';
+    showError.value = true;
+    setTimeout(() => showError.value = false, 5000);
     return;
   }
 
@@ -738,6 +714,37 @@ const printResults = () => {
   }
 };
 
+// Lifecycle hooks
+onMounted(() => {
+  setTimeout(() => (showCard.value = true), 300);
+  checkFlashAvailability();
+  forceShowTNC();
+  applyResponsiveScroll();
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('keydown', handleEscapeKey);
+});
+
+onMounted(async () => {
+  try {
+    const res = await fetch("/data.json");
+    const data = await res.json();
+    skinConditions.value = data.skinConditions;
+    console.log("✅ Skin conditions loaded:", skinConditions.value);
+  } catch (err) {
+    console.error("Error loading JSON:", err);
+  }
+});
+
+onBeforeUnmount(() => {
+  stopCamera();
+  stopCameraHint();
+  if (cropperInstance) cropperInstance.destroy();
+  document.body.style.overflow = "";
+  window.removeEventListener('resize', handleResize);
+  window.removeEventListener('keydown', handleEscapeKey);
+});
+
+watch(showCropper, () => applyResponsiveScroll());
 </script>
 
 <template>
@@ -890,7 +897,7 @@ const printResults = () => {
       </svg>
     </button>
 
-    <!-- Mobile Info Panel (Bottom Sheet) -->
+    <!-- Mobile Info Panel -->
     <transition name="slide-up">
       <div v-if="showMobileInfo && isMobile" class="fixed inset-0 z-50 flex items-end"
         @click.self="showMobileInfo = false">
@@ -1166,7 +1173,7 @@ const printResults = () => {
           </div>
         </transition>
 
-        <!-- Enhanced Loading Section -->
+        <!-- Loading Section -->
         <transition name="fade-slide" appear>
           <div v-if="isLoading" class="relative w-full sm:w-[480px] bg-white rounded-2xl shadow-xl border border-blue-100/50
          p-6 sm:p-8 flex flex-col items-center justify-center space-y-6 transition">
@@ -1185,7 +1192,7 @@ const printResults = () => {
           </div>
         </transition>
 
-        <!-- Enhanced Results Section -->
+        <!-- Results Section -->
         <transition name="fade-slide" appear>
           <div v-if="showResults && predictions?.top1?.fused"
             class="flex-1 bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300">
@@ -1199,7 +1206,7 @@ const printResults = () => {
                 </p>
               </div>
 
-              <button @click="printResults"
+              <button @click="confirmPrintResults"
                 class="text-sm sm:text-base font-semibold text-white bg-blue-700 px-4 py-2 rounded-lg shadow hover:bg-blue-800 transition-all duration-200">
                 Print Result
               </button>
@@ -1351,80 +1358,112 @@ const printResults = () => {
         </div>
       </div>
     </transition>
+
+    <!-- Print Confirmation Modal -->
+    <transition name="modal-fade">
+      <div v-if="showPrintConfirm"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+        @click.self="showPrintConfirm = false">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full transform transition-all">
+          <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+          </div>
+
+          <h2 class="text-2xl font-bold text-gray-800 mb-2">Print Results?</h2>
+          <p class="text-gray-600 mb-6">
+            This will generate a PDF containing your analysis results. Make sure your printer is ready.
+          </p>
+
+          <div class="flex gap-3">
+            <button @click="showPrintConfirm = false"
+              class="flex-1 px-6 py-3 rounded-xl bg-gray-200 text-gray-800 font-semibold hover:bg-gray-300 transition-all duration-300">
+              Cancel
+            </button>
+            <button @click="printResults"
+              class="flex-1 px-6 py-3 rounded-xl bg-blue-500 text-white font-semibold hover:bg-blue-600 transition-all duration-300 transform hover:scale-105">
+              Print
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
   </div>
 
   <!-- Disease Details Modal -->
-    <div v-if="selectedDisease"
-      class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
-      @click.self="closeDetails">
-      <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+  <div v-if="selectedDisease"
+    class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+    @click.self="closeDetails">
+    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
 
-        <!-- Modal Header -->
-        <div class="relative h-56 lg:h-72 overflow-hidden bg-gray-100">
-          <img :src="selectedDisease.image" :alt="selectedDisease.name" class="w-full h-full object-cover"
-            @error="handleImageError" loading="lazy" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <!-- Modal Header -->
+      <div class="relative h-56 lg:h-72 overflow-hidden bg-gray-100">
+        <img :src="selectedDisease.image" :alt="selectedDisease.name" class="w-full h-full object-cover"
+          loading="lazy" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
 
-          <!-- Title Overlay -->
-          <div class="absolute bottom-0 left-0 right-0 p-6">
-            <h2 class="text-3xl lg:text-4xl font-bold text-white drop-shadow-lg">
-              {{ selectedDisease.name }}
-            </h2>
-          </div>
-        </div>
-
-        <!-- Modal Content -->
-        <div class="overflow-y-auto p-6 lg:p-8 space-y-6">
-          <div class="h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent"></div>
-
-          <div class="space-y-5 text-gray-700">
-            <div>
-              <p class="text-base lg:text-lg leading-relaxed text-justify">
-                <span class="font-bold text-[#0E67F6] text-lg">Description:</span><br />
-                {{ selectedDisease.description }}
-              </p>
-            </div>
-
-            <div>
-              <p class="text-base lg:text-lg leading-relaxed text-justify">
-                <span class="font-bold text-[#0E67F6] text-lg">Cause:</span><br />
-                {{ selectedDisease.cause }}
-              </p>
-            </div>
-
-            <div>
-              <p class="text-base lg:text-lg leading-relaxed text-justify">
-                <span class="font-bold text-[#0E67F6] text-lg">Symptoms:</span><br />
-                {{ selectedDisease.symptoms.join(', ') }}
-              </p>
-            </div>
-
-            <div>
-              <p class="text-base lg:text-lg leading-relaxed text-justify">
-                <span class="font-bold text-[#0E67F6] text-lg">When to Seek Help:</span><br />
-                {{ selectedDisease.should_seek_professional }}
-              </p>
-            </div>
-
-            <div class="bg-blue-50 rounded-2xl p-5 border-l-4 border-[#0E67F6]">
-              <p class="text-sm lg:text-base text-gray-600 italic leading-relaxed">
-                <span class="font-bold text-[#0E67F6] not-italic">Reference:</span><br />
-                {{ selectedDisease.references }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Modal Footer -->
-        <div class="border-t border-gray-200 p-4 lg:p-6 bg-gray-50">
-          <button @click="closeDetails" class="w-full py-3 lg:py-4 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] 
-                   hover:from-[#0E67F6] hover:to-[#3F86F9] text-white font-bold text-base lg:text-lg
-                   rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300">
-            Close
-          </button>
+        <!-- Title Overlay -->
+        <div class="absolute bottom-0 left-0 right-0 p-6">
+          <h2 class="text-3xl lg:text-4xl font-bold text-white drop-shadow-lg">
+            {{ selectedDisease.name }}
+          </h2>
         </div>
       </div>
+
+      <!-- Modal Content -->
+      <div class="overflow-y-auto p-6 lg:p-8 space-y-6">
+        <div class="h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent"></div>
+
+        <div class="space-y-5 text-gray-700">
+          <div>
+            <p class="text-base lg:text-lg leading-relaxed text-justify">
+              <span class="font-bold text-[#0E67F6] text-lg">Description:</span><br />
+              {{ selectedDisease.description }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-base lg:text-lg leading-relaxed text-justify">
+              <span class="font-bold text-[#0E67F6] text-lg">Cause:</span><br />
+              {{ selectedDisease.cause }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-base lg:text-lg leading-relaxed text-justify">
+              <span class="font-bold text-[#0E67F6] text-lg">Symptoms:</span><br />
+              {{ selectedDisease.symptoms.join(', ') }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-base lg:text-lg leading-relaxed text-justify">
+              <span class="font-bold text-[#0E67F6] text-lg">When to Seek Help:</span><br />
+              {{ selectedDisease.should_seek_professional }}
+            </p>
+          </div>
+
+          <div class="bg-blue-50 rounded-2xl p-5 border-l-4 border-[#0E67F6]">
+            <p class="text-sm lg:text-base text-gray-600 italic leading-relaxed">
+              <span class="font-bold text-[#0E67F6] not-italic">Reference:</span><br />
+              {{ selectedDisease.references }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="border-t border-gray-200 p-4 lg:p-6 bg-gray-50">
+        <button @click="closeDetails" class="w-full py-3 lg:py-4 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] 
+                   hover:from-[#0E67F6] hover:to-[#3F86F9] text-white font-bold text-base lg:text-lg
+                   rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300">
+          Close
+        </button>
+      </div>
     </div>
+  </div>
 </template>
 
 <style scoped>
@@ -1556,5 +1595,26 @@ const printResults = () => {
 /* Active state for buttons */
 .active\:scale-98:active {
   transform: scale(0.98);
+}
+
+/* Modal fade transition */
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-fade-enter-active .bg-white,
+.modal-fade-leave-active .bg-white {
+  transition: transform 0.3s ease;
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+.modal-fade-enter-from .bg-white,
+.modal-fade-leave-to .bg-white {
+  transform: scale(0.95);
 }
 </style>
