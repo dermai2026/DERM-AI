@@ -172,25 +172,25 @@ onMounted(fetchImages); // Fetch images when component is mounted
             <div v-if="img.prediction" class="space-y-3">
 
               <!-- TOP 1 -->
-              <div v-if="img.prediction.top1" class="border border-blue-300 rounded-lg p-3
+              <div v-if="img.prediction.top1?.fused?.label" class="border border-blue-300 rounded-lg p-3
                        bg-gradient-to-r from-blue-50 to-blue-100 shadow-md">
                 <div class="text-sm font-bold text-gray-800 mb-1">TOP 1</div>
                 <div class="text-xs text-blue-700 font-semibold">
                   <strong>Fused:</strong>
                   {{ img.prediction.top1.fused.label }} ({{ (img.prediction.top1.fused.confidence * 100).toFixed(1) }}%)
                 </div>
-                <div class="text-xs text-gray-700">
+                <div v-if="img.prediction.top1.effnet?.label" class="text-xs text-gray-700">
                   <strong>EffNet:</strong>
                   {{ img.prediction.top1.effnet.label }} ({{ (img.prediction.top1.effnet.confidence * 100).toFixed(1) }}%)
                 </div>
-                <div class="text-xs text-gray-700">
+                <div v-if="img.prediction.top1.yolo?.label" class="text-xs text-gray-700">
                   <strong>YOLO:</strong>
                   {{ img.prediction.top1.yolo.label }} ({{ (img.prediction.top1.yolo.confidence * 100).toFixed(1) }}%)
                 </div>
               </div>
 
               <!-- TOP 2 -->
-              <div v-if="img.prediction.top2" class="border border-blue-100 rounded-lg p-2 bg-white/80">
+              <div v-if="img.prediction.top2?.label" class="border border-blue-100 rounded-lg p-2 bg-white/80">
                 <div class="text-xs font-semibold text-gray-700">TOP 2</div>
                 <p class="text-xs text-gray-700">
                   {{ img.prediction.top2.label }} ({{ (img.prediction.top2.confidence * 100).toFixed(1) }}%)
@@ -198,11 +198,17 @@ onMounted(fetchImages); // Fetch images when component is mounted
               </div>
 
               <!-- TOP 3 -->
-              <div v-if="img.prediction.top3" class="border border-blue-100 rounded-lg p-2 bg-white/80">
+              <div v-if="img.prediction.top3?.label" class="border border-blue-100 rounded-lg p-2 bg-white/80">
                 <div class="text-xs font-semibold text-gray-700">TOP 3</div>
                 <p class="text-xs text-gray-700">
                   {{ img.prediction.top3.label }} ({{ (img.prediction.top3.confidence * 100).toFixed(1) }}%)
                 </p>
+              </div>
+
+              <!-- No valid predictions message -->
+              <div v-if="!img.prediction.top1?.fused?.label && !img.prediction.top2?.label && !img.prediction.top3?.label" 
+                   class="border border-gray-300 rounded-lg p-3 bg-gray-50">
+                <p class="text-xs text-gray-600 italic">No prediction data available</p>
               </div>
             </div>
 
