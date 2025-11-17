@@ -41,7 +41,7 @@
               <router-link to="/Guide" class="hover:text-blue-300 transition underline">Guide</router-link>
             </li>
             <li>
-              <router-link to="/PrivacyNotice" class="hover:text-blue-300 transition underline">Privacy
+              <router-link to="/PrivacyNoticePage" class="hover:text-blue-300 transition underline">Privacy
                 Policy</router-link>
             </li>
           </ul>

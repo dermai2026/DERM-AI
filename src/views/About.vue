@@ -7,31 +7,31 @@ const teamMembers = ref([
   { 
     name: 'James Patrick Medina', 
     link: 'https://www.linkedin.com/in/james-patrick-medina-8685b0368',
-    img: '/img/menju.png',
+    img: '/img/james.png',
     role: 'Team Member'
   },
   { 
     name: 'Keith Ashley Vallestero', 
     link: 'https://www.linkedin.com/in/keith-vallestero-3875aa368',
-    img: '/img/menju.png',
+    img: '/img/keith.png',
     role: 'Team Member'
   },
   { 
     name: 'John Menju Cordial', 
     link: 'https://www.linkedin.com/in/john-menju-cordial?',
-    img: '/img/menju.png',
+    img: '/img/menju.jpg',
     role: 'Team Member'
   },
   { 
     name: 'Ernest Vincent Lato', 
     link: 'https://www.linkedin.com/in/ernest-vincent-lato-575937385/',
-    img: '/img/menju.png',
+    img: '/img/ernest.jpg',
     role: 'Team Member'
   },
   { 
     name: 'Steven Louis Balais', 
     link: 'https://www.linkedin.com/in/steven-louis-ballais-6554b3384/',
-    img: '/img/menju.png',
+    img: '/img/steven.jpg',
     role: 'Team Member'
   }
 ])

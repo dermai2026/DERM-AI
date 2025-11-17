@@ -7,7 +7,7 @@ import Guide from "../views/Guide.vue"
 import Register from "../views/Register.vue"
 import Login from "../views/Login.vue"
 import Scan from "../views/Scan.vue"
-import PrivacyNotice from "../components/PrivacyNotice.vue"
+import PrivacyNoticePage from "../views/PrivacyNoticePage.vue"
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -19,7 +19,7 @@ const router = createRouter({
     { path: "/guide", name: "guide", component: Guide },
     { path: "/register", name: "register", component: Register },
     { path: "/login", name: "login", component: Login },
-    { path: "/notice", name: "notice", component: PrivacyNotice },
+    { path: "/PrivacyNotice", name: "notice", component: PrivacyNoticePage },
     { path: "/gallery", name: "gallery", component: () => import("../views/Gallery.vue"), meta: { requiresAuth: true },},
   ],
 })
