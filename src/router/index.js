@@ -19,7 +19,7 @@ const router = createRouter({
     { path: "/guide", name: "guide", component: Guide },
     { path: "/register", name: "register", component: Register },
     { path: "/login", name: "login", component: Login },
-    { path: "/PrivacyNotice", name: "notice", component: PrivacyNoticePage },
+    { path: "/PrivacyNoticePage", name: "notice", component: PrivacyNoticePage },
     { path: "/gallery", name: "gallery", component: () => import("../views/Gallery.vue"), meta: { requiresAuth: true },},
   ],
 })

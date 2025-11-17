@@ -299,8 +299,7 @@ const handleKeyPress = (event) => {
       </div>
     </div>
 
-    <!-- Terms Modal -->
-    <div v-if="showTerms" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+    <div v-if="showTerms" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center pt-20 z-50 p-4"
       @click.self="showTerms = false">
       <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
         <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">
@@ -316,26 +315,67 @@ const handleKeyPress = (event) => {
           <p class="text-sm text-gray-500 italic">Last updated: November 12, 2025</p>
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">1. Acceptance of Terms</h3>
-            <p class="leading-relaxed">By accessing and using DermAI, you accept and agree to be bound by the terms and
-              provision of this agreement.</p>
+            <p class="leading-relaxed">By accessing and using DermAI, you accept and agree to be bound by the terms
+              and provision of this agreement.</p>
           </section>
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">2. Service Description</h3>
             <p class="leading-relaxed">DermAI is a research-based AI tool that provides preliminary insights into skin
               health.</p>
           </section>
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">3. Medical Disclaimer</h3>
+            <p class="leading-relaxed">
+              DermAI does not provide medical advice, diagnosis, or treatment. Always seek the advice of your
+              physician or
+              other qualified health provider with any questions you may have regarding a medical condition. Never
+              disregard
+              professional medical advice or delay in seeking it because of something you have read or learned through
+              DermAI.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">4. User Responsibilities</h3>
+            <p class="leading-relaxed">
+              You agree to provide accurate information, maintain the security of your account, and use the service in
+              compliance with all applicable laws and regulations. You are responsible for all activities that occur
+              under
+              your account.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">5. Limitation of Liability</h3>
+            <p class="leading-relaxed">
+              DermAI and its creators shall not be liable for any indirect, incidental, special, consequential, or
+              punitive
+              damages resulting from your use of or inability to use the service. We do not guarantee the accuracy,
+              reliability,
+              or completeness of any content provided through the service.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">6. Changes to Terms</h3>
+            <p class="leading-relaxed">
+              We reserve the right to modify these terms at any time. Your continued use of DermAI after any such
+              changes
+              constitutes your acceptance of the new terms.
+            </p>
+          </section>
         </div>
         <div class="border-t border-gray-200 p-4 bg-gray-50">
           <button @click="showTerms = false"
             class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all">
-            Close
+            I Understand
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Privacy Modal -->
-    <div v-if="showPrivacy" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+    <!-- Privacy Policy Modal -->
+    <div v-if="showPrivacy" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center pt-20 z-50 p-4"
       @click.self="showPrivacy = false">
       <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
         <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">
@@ -351,13 +391,78 @@ const handleKeyPress = (event) => {
           <p class="text-sm text-gray-500 italic">Last updated: November 12, 2025</p>
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">1. Information We Collect</h3>
-            <p class="leading-relaxed">We collect information you provide directly to us.</p>
+            <p class="leading-relaxed">
+              We collect information you provide directly to us, including your email address, account credentials,
+              and
+              images you upload for skin analysis. We also collect usage data and device information when you interact
+              with our service.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">2. How We Use Your Information</h3>
+            <p class="leading-relaxed">
+              Your information is used to provide and improve our AI skin analysis service, maintain your account,
+              communicate with you about the service, and conduct research to enhance our algorithms. Images uploaded
+              are processed by our AI model and may be used anonymously to improve our service.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">3. Data Security</h3>
+            <p class="leading-relaxed">
+              We implement appropriate technical and organizational measures to protect your personal information.
+              However, no method of transmission over the Internet or electronic storage is 100% secure. While we
+              strive to protect your data, we cannot guarantee its absolute security.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">4. Image Data</h3>
+            <p class="leading-relaxed">
+              Images you upload are stored securely and used solely for providing skin analysis results. We do not
+              share your images with third parties without your explicit consent. You may request deletion of your
+              images at any time by contacting us.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">5. Third-Party Services</h3>
+            <p class="leading-relaxed">
+              We use third-party services (such as authentication providers) that may collect information used to
+              identify you. These services have their own privacy policies governing their use of information.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">6. Your Rights</h3>
+            <p class="leading-relaxed">
+              You have the right to access, correct, or delete your personal information. You may also object to
+              processing or request data portability. To exercise these rights, please contact us at
+              privacy@dermai.com.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">7. Changes to Privacy Policy</h3>
+            <p class="leading-relaxed">
+              We may update this privacy policy from time to time. We will notify you of any changes by posting the
+              new privacy policy on this page and updating the "Last updated" date.
+            </p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="text-xl font-bold text-gray-900">8. Contact Us</h3>
+            <p class="leading-relaxed">
+              If you have any questions about this privacy policy, please contact us at privacy@dermai.com or through
+              our contact form.
+            </p>
           </section>
         </div>
         <div class="border-t border-gray-200 p-4 bg-gray-50">
           <button @click="showPrivacy = false"
             class="w-full py-3 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] text-white font-semibold rounded-2xl hover:shadow-lg transition-all">
-            Close
+            I Understand
           </button>
         </div>
       </div>

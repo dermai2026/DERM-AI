@@ -8,6 +8,7 @@ const password = ref(""); // User password
 const showPassword = ref(false); // Toggle password visibility
 const isLoading = ref(false); // Loading state
 const showPrivacy = ref(false); // Show Privacy Policy modal
+const showTerms = ref(false); // Show Terms of Service modal
 const router = useRouter(); // Vue Router instance
 
 onMounted(() => {
@@ -238,7 +239,7 @@ const handleKeyPress = (event) => {
       </div>
 
       <!-- Terms of Service Modal -->
-      <div v-if="showTerms" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+      <div v-if="showTerms" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 pt-20 p-4"
         @click.self="showTerms = false">
         <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
           <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">
@@ -315,7 +316,7 @@ const handleKeyPress = (event) => {
 
       <!-- Privacy Policy Modal -->
       <div v-if="showPrivacy"
-        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 pt-20 p-4"
         @click.self="showPrivacy = false">
         <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
           <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">

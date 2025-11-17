@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import BottomNav from "../components/Footer.vue";
 
 const showGuide = ref(false); //  Whether to show the guide modal
 const currentGuide = ref(""); // "live" or "upload"
@@ -223,9 +224,9 @@ watch(showGuide, (val) => { // Watch for changes to showGuide to toggle body ove
         </div>
       </div>
     </transition>
-
-    <BottomNav />
   </div>
+
+   <BottomNav />
 </template>
 
 <style>

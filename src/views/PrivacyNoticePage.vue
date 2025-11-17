@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 py-12 px-4">
+  <div class="min-h-screen bg-gray-50 py-12 pt-25 lg:pt-10 px-4">
     <div class="max-w-4xl mx-auto">
       <!-- Header -->
       <div class="bg-white rounded-2xl shadow-2xl border border-gray-200">
@@ -148,11 +148,12 @@
       </div>
     </div>
   </div>
+  <BottomNav />
 </template>
 
 <script setup>
 import { onMounted } from 'vue'
-
+import BottomNav from "../components/Footer.vue";
 onMounted(() => {
   // Scroll to top when component mounts
   window.scrollTo(0, 0)
