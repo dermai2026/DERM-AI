@@ -1,12 +1,18 @@
 <script setup>
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import { onMounted } from 'vue'
 import BottomNav from "../components/Footer.vue";
 
 const showGuide = ref(false); //  Whether to show the guide modal
 const currentGuide = ref(""); // "live" or "upload"
 const currentStep = ref(0); // Current step index in the guide
 const router = useRouter(); // Vue Router instance
+
+onMounted(() => {
+  // Mark that the user has seen the guide
+  localStorage.setItem('hasSeenGuide', 'true')
+})
 
 const liveSteps = [ // Steps for live camera guide
   {

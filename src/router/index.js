@@ -20,8 +20,26 @@ const router = createRouter({
     { path: "/register", name: "register", component: Register },
     { path: "/login", name: "login", component: Login },
     { path: "/PrivacyNoticePage", name: "notice", component: PrivacyNoticePage },
-    { path: "/gallery", name: "gallery", component: () => import("../views/Gallery.vue"), meta: { requiresAuth: true },},
+    { path: "/gallery", name: "gallery", component: () => import("../views/Gallery.vue"), meta: { requiresAuth: true } },
   ],
+  // 📜 Scroll behavior - always scroll to top on navigation
+  scrollBehavior(to, from, savedPosition) {
+    // If user clicked browser back/forward, restore their position
+    if (savedPosition) {
+      return savedPosition
+    }
+    
+    // If navigating to a hash link (e.g., /page#section)
+    if (to.hash) {
+      return {
+        el: to.hash,
+        behavior: 'smooth',
+      }
+    }
+    
+    // Default: scroll to top with smooth animation
+    return { top: 0, behavior: 'smooth' }
+  }
 })
 
 // 🔒 Auth guard

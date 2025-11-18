@@ -12,7 +12,16 @@ const isLoading = ref(true)
 const loadError = ref(false)
 
 function goToGuide() {
-  router.push('/guide')
+  // Check if user has seen the guide before
+  const hasSeenGuide = localStorage.getItem('hasSeenGuide')
+  
+  if (hasSeenGuide === 'true') {
+    // Skip guide and go directly to scan
+    router.push('/scan')
+  } else {
+    // Go to guide for first-time users
+    router.push('/guide')
+  }
 }
 
 function openDetails(disease) {

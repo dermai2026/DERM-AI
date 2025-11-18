@@ -39,7 +39,7 @@ const hintColor = ref("bg-gray-700");
 let hintInterval = null;
 
 // Terms & Conditions state
-const showPrivacyNotice = ref(true);
+const showPrivacyNotice = ref(false);
 const tncAccepted = ref(false);
 
 // Scroll control state
@@ -70,6 +70,16 @@ const handleEscapeKey = (event) => {
 };
 
 // Terms & Conditions functions
+const checkTNCAcceptance = () => {
+  const hasAcceptedTNC = localStorage.getItem('hasAcceptedTNC');
+  if (hasAcceptedTNC === 'true') {
+    tncAccepted.value = true;
+    showPrivacyNotice.value = false;
+  } else {
+    showPrivacyNotice.value = true;
+  }
+};
+
 const forceShowTNC = () => {
   tncAccepted.value = false;
   showPrivacyNotice.value = true;
@@ -81,6 +91,8 @@ const forceShowTNC = () => {
 const onAccepted = () => {
   tncAccepted.value = true;
   showPrivacyNotice.value = false;
+  // Store acceptance in localStorage
+  localStorage.setItem('hasAcceptedTNC', 'true');
 };
 
 const onDeclined = () => {
@@ -105,15 +117,12 @@ const setPageScroll = (locked) => {
 };
 
 const applyResponsiveScroll = () => {
-  if (showCropper.value) {
+  if (showCropper.value || showPrivacyNotice.value) {
     setPageScroll(true);
     return;
   }
-  if (window.matchMedia("(min-width: 1025px)").matches) {
-    setPageScroll(true);
-  } else {
-    setPageScroll(false);
-  }
+  // Allow scrolling on all screen sizes
+  setPageScroll(false);
 };
 
 const handleResize = () => {
@@ -718,7 +727,7 @@ const printResults = () => {
 onMounted(() => {
   setTimeout(() => (showCard.value = true), 300);
   checkFlashAvailability();
-  forceShowTNC();
+  checkTNCAcceptance(); // Check if user has already accepted T&C
   applyResponsiveScroll();
   window.addEventListener('resize', handleResize);
   window.addEventListener('keydown', handleEscapeKey);
@@ -1048,10 +1057,10 @@ watch(showCropper, () => applyResponsiveScroll());
     </transition>
 
     <!-- Main Content -->
-    <div class="w-full flex flex-col items-center z-5 overflow-hidden pt-20 lg:pt-0 pb-10 lg:pb-12">
-      <div class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row 
-         items-center lg:items-start justify-center content-start
-         gap-8 lg:gap-10 transition duration-300" :class="{ 'blur-sm opacity-70': showCropper }">
+    <div class="w-full flex flex-col items-center pb-10 z-5 overflow-hidden">
+      <div
+        class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-stretch justify-center gap-8 transition duration-300"
+        :class="{ 'blur-sm opacity-70': showCropper }">
 
         <!-- Scanner Card -->
         <transition name="fade-slide" appear>
@@ -1193,10 +1202,12 @@ watch(showCropper, () => applyResponsiveScroll());
         </transition>
 
         <!-- Results Section -->
+
         <transition name="fade-slide" appear>
-          <div v-if="showResults && predictions?.top1?.fused"
-            class="flex-1 bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300">
+          <div v-if="showResults && predictions"
+            class="flex-[1.2] bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300">
             <div class="flex items-center justify-between">
+              <!-- Left: Title and Subtitle -->
               <div class="text-left space-y-1">
                 <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
                   Results & Analysis
@@ -1206,46 +1217,40 @@ watch(showCropper, () => applyResponsiveScroll());
                 </p>
               </div>
 
-              <button @click="confirmPrintResults"
+              <!-- Right: Print Button -->
+              <button @click="printResults"
                 class="text-sm sm:text-base font-semibold text-white bg-blue-700 px-4 py-2 rounded-lg shadow hover:bg-blue-800 transition-all duration-200">
                 Print Result
               </button>
             </div>
 
-            <!-- Results Cards with Visual Confidence Meters -->
-            <div class="flex flex-col gap-4 flex-1">
+            <!-- Results Cards -->
+            <div id="results-section" class="flex flex-col gap-4 flex-1">
               <!-- Top 1 Card -->
-              <div class="flex flex-col justify-between border-4 border-blue-500 bg-blue-50 p-4 rounded-xl shadow-lg">
+              <div
+                class="flex flex-col justify-between border-blue-500 border-5 bg-blue-50 p-4 rounded-xl shadow-lg h-50">
                 <div>
                   <div class="text-lg font-bold text-blue-800 mb-2">TOP 1</div>
-                  <div class="text-sm text-gray-700 mb-2">
-                    <strong>Fused:</strong> {{ predictions.top1.fused.label }}
+                  <div class="text-sm text-blue-700 font-bold">
+                    <strong>Fused:</strong> {{ predictions.top1.fused.label }} ({{
+                      (predictions.top1.fused.confidence * 100).toFixed(1)
+                    }}%)
                   </div>
-
-                  <!-- Visual Confidence Bar -->
-                  <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden mb-2">
-                    <div class="h-3 rounded-full transition-all duration-1000 ease-out" :class="[
-                      predictions.top1.fused.confidence > 0.7 ? 'bg-green-500' :
-                        predictions.top1.fused.confidence > 0.5 ? 'bg-yellow-500' : 'bg-orange-500'
-                    ]" :style="{ width: (predictions.top1.fused.confidence * 100) + '%' }"></div>
+                  <div class="text-sm text-gray-700 mb-1">
+                    <strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{
+                      (predictions.top1.yolo.confidence * 100).toFixed(1)
+                    }}%)
                   </div>
-
-                  <p class="text-xs text-gray-600 mb-3">
-                    {{ (predictions.top1.fused.confidence * 100).toFixed(1) }}% -
-                    {{ predictions.top1.fused.confidence > 0.7 ? 'High confidence' :
-                      predictions.top1.fused.confidence > 0.5 ? 'Moderate confidence' : 'Low confidence' }}
-                  </p>
-
-                  <div class="text-xs text-gray-700 space-y-1">
-                    <div><strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{
-                      (predictions.top1.effnet.confidence * 100).toFixed(1) }}%)</div>
-                    <div><strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{ (predictions.top1.yolo.confidence
-                      * 100).toFixed(1) }}%)</div>
+                  <div class="text-sm text-gray-700 mb-1">
+                    <strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{
+                      (predictions.top1.effnet.confidence * 100).toFixed(1)
+                    }}%)
                   </div>
                 </div>
 
-                <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
-                  <button @click="openDetails(predictions.top1.fused.label)"
+                <!-- Footer Button -->
+                <div class="mt-4 flex justify-end border-t border-blue-200 pt-2 ">
+                  <button @click="openDetails(predictions.top1.yolo.label)"
                     class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
                     View Details
                   </button>
@@ -1254,26 +1259,16 @@ watch(showCropper, () => applyResponsiveScroll());
 
               <!-- Top 2 Card -->
               <div v-if="predictions.top2"
-                class="flex flex-col justify-between border-3 border-blue-400 bg-blue-50 p-4 rounded-xl shadow-md">
+                class="flex flex-col justify-between border-3 border-blue-400 bg-blue-50 p-4 rounded-xl shadow-md h-40">
                 <div>
                   <div class="text-md font-bold text-blue-700 mb-2">TOP 2</div>
-                  <div class="text-sm text-gray-700 mb-2">
+                  <div class="text-sm text-gray-700">
                     {{ predictions.top2.label }}
+                    ({{ (predictions.top2.confidence * 100).toFixed(1) }}%)
                   </div>
-
-                  <!-- Visual Confidence Bar -->
-                  <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden mb-2">
-                    <div class="h-2.5 rounded-full transition-all duration-1000 ease-out" :class="[
-                      predictions.top2.confidence > 0.7 ? 'bg-green-500' :
-                        predictions.top2.confidence > 0.5 ? 'bg-yellow-500' : 'bg-orange-500'
-                    ]" :style="{ width: (predictions.top2.confidence * 100) + '%' }"></div>
-                  </div>
-
-                  <p class="text-xs text-gray-600">
-                    {{ (predictions.top2.confidence * 100).toFixed(1) }}%
-                  </p>
                 </div>
 
+                <!-- Footer Button -->
                 <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
                   <button @click="openDetails(predictions.top2.label)"
                     class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
@@ -1284,26 +1279,16 @@ watch(showCropper, () => applyResponsiveScroll());
 
               <!-- Top 3 Card -->
               <div v-if="predictions.top3"
-                class="flex flex-col justify-between border-2 border-blue-300 bg-blue-50 p-4 rounded-xl shadow-sm">
+                class="flex flex-col justify-between border-2 border-blue-300 bg-blue-50 p-4 rounded-xl shadow-sm h-35">
                 <div>
                   <div class="text-md font-bold text-blue-600 mb-2">TOP 3</div>
-                  <div class="text-sm text-gray-700 mb-2">
+                  <div class="text-sm text-gray-700">
                     {{ predictions.top3.label }}
+                    ({{ (predictions.top3.confidence * 100).toFixed(1) }}%)
                   </div>
-
-                  <!-- Visual Confidence Bar -->
-                  <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden mb-2">
-                    <div class="h-2.5 rounded-full transition-all duration-1000 ease-out" :class="[
-                      predictions.top3.confidence > 0.7 ? 'bg-green-500' :
-                        predictions.top3.confidence > 0.5 ? 'bg-yellow-500' : 'bg-orange-500'
-                    ]" :style="{ width: (predictions.top3.confidence * 100) + '%' }"></div>
-                  </div>
-
-                  <p class="text-xs text-gray-600">
-                    {{ (predictions.top3.confidence * 100).toFixed(1) }}%
-                  </p>
                 </div>
 
+                <!-- Footer Button -->
                 <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
                   <button @click="openDetails(predictions.top3.label)"
                     class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
@@ -1313,6 +1298,7 @@ watch(showCropper, () => applyResponsiveScroll());
               </div>
             </div>
 
+
             <!-- Disclaimer -->
             <div class="text-xs border border-blue-100 bg-blue-50 rounded-xl px-3 py-2 text-gray-700">
               <span class="font-semibold text-red-600">DISCLAIMER:</span>
@@ -1321,7 +1307,6 @@ watch(showCropper, () => applyResponsiveScroll());
             </div>
           </div>
         </transition>
-
       </div>
     </div>
 
@@ -1399,9 +1384,9 @@ watch(showCropper, () => applyResponsiveScroll());
     <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
 
       <!-- Modal Header -->
-      <div class="relative h-56 lg:h-72 overflow-hidden bg-gray-100">
+      <div class="relative h-200 lg:h-250 overflow-hidden bg-gray-100">
         <img :src="selectedDisease.image" :alt="selectedDisease.name" class="w-full h-full object-cover"
-          loading="lazy" />
+          @error="handleImageError" loading="lazy" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
 
         <!-- Title Overlay -->
