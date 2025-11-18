@@ -1057,7 +1057,7 @@ watch(showCropper, () => applyResponsiveScroll());
     </transition>
 
     <!-- Main Content -->
-    <div class="w-full flex flex-col items-center pb-10 z-5 overflow-hidden">
+    <div class="w-full flex flex-col items-center pt-20 lg:pt-0 z-5 overflow-hidden">
       <div
         class="relative w-full max-w-[1300px] mx-auto flex flex-col lg:flex-row items-stretch justify-center gap-8 transition duration-300"
         :class="{ 'blur-sm opacity-70': showCropper }">
@@ -1066,7 +1066,7 @@ watch(showCropper, () => applyResponsiveScroll());
         <transition name="fade-slide" appear>
           <div v-if="showCard" class="relative shrink-0 w-full sm:w-[480px] bg-white
               rounded-2xl shadow-xl border border-blue-100
-              p-6 sm:p-8 flex flex-col items-center space-y-5 transition">
+              p-6 sm:p-8 flex flex-col items-center space-y-5 transition self-start">
             <!-- Logo -->
             <div class="flex items-center space-x-1 mb-0.5">
               <span class="text-3xl sm:text-4xl font-extrabold text-blue-700 border-b-4 border-blue-700 pr-1">
@@ -1225,79 +1225,151 @@ watch(showCropper, () => applyResponsiveScroll());
             </div>
 
             <!-- Results Cards -->
-            <div id="results-section" class="flex flex-col gap-4 flex-1">
+            <div id="results-section" class="flex flex-col gap-5 flex-1">
               <!-- Top 1 Card -->
               <div
-                class="flex flex-col justify-between border-blue-500 border-5 bg-blue-50 p-4 rounded-xl shadow-lg h-50">
-                <div>
-                  <div class="text-lg font-bold text-blue-800 mb-2">TOP 1</div>
-                  <div class="text-sm text-blue-700 font-bold">
-                    <strong>Fused:</strong> {{ predictions.top1.fused.label }} ({{
-                      (predictions.top1.fused.confidence * 100).toFixed(1)
-                    }}%)
+                class="flex flex-col bg-white rounded-2xl shadow-xl border-4 border-blue-600 hover:shadow-2xl transition-all duration-300">
+
+                <!-- Main Content Card -->
+                <div class="p-4">
+                  <!-- Header Inside -->
+                  <div class="flex items-center justify-between mb-3 pb-3 border-b-2 border-blue-100">
+                    <div class="flex items-center gap-2">
+                      <div
+                        class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                        1
+                      </div>
+                      <div class="text-lg font-bold text-blue-700">Highest Confidence</div>
+                    </div>
+                    <div class="px-3 py-1.5 bg-blue-600 text-white text-sm font-bold rounded-full shadow-lg">
+                      {{ (predictions.top1.fused.confidence * 100).toFixed(1) }}%
+                    </div>
                   </div>
-                  <div class="text-sm text-gray-700 mb-1">
-                    <strong>YOLO:</strong> {{ predictions.top1.yolo.label }} ({{
-                      (predictions.top1.yolo.confidence * 100).toFixed(1)
-                    }}%)
+
+                  <!-- Fused Result -->
+                  <div class="mb-3">
+                    <div class="text-xs font-bold text-blue-700 mb-1.5">Fused Model</div>
+                    <div class="text-lg font-bold text-gray-900 mb-2">{{ predictions.top1.fused.label }}</div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden shadow-inner">
+                      <div
+                        class="bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 h-2.5 rounded-full transition-all duration-700"
+                        :style="{ width: (predictions.top1.fused.confidence * 100) + '%' }">
+                      </div>
+                    </div>
                   </div>
-                  <div class="text-sm text-gray-700 mb-1">
-                    <strong>EffNet:</strong> {{ predictions.top1.effnet.label }} ({{
-                      (predictions.top1.effnet.confidence * 100).toFixed(1)
-                    }}%)
+
+                  <!-- Supporting Models -->
+                  <div class="space-y-2 pt-3 border-t border-gray-200">
+                    <!-- YOLO Result -->
+                    <div class="flex items-center justify-between">
+                      <div class="flex-1">
+                        <div class="text-xs font-semibold text-gray-600">YOLO: {{ predictions.top1.yolo.label }}</div>
+                      </div>
+                      <span class="text-xs font-semibold text-gray-700 ml-3">
+                        {{ (predictions.top1.yolo.confidence * 100).toFixed(1) }}%
+                      </span>
+                    </div>
+
+                    <!-- EffNet Result -->
+                    <div class="flex items-center justify-between">
+                      <div class="flex-1">
+                        <div class="text-xs font-semibold text-gray-600">EfficientNet: {{ predictions.top1.effnet.label
+                          }}</div>
+                      </div>
+                      <span class="text-xs font-semibold text-gray-700 ml-3">
+                        {{ (predictions.top1.effnet.confidence * 100).toFixed(1) }}%
+                      </span>
+                    </div>
                   </div>
                 </div>
 
                 <!-- Footer Button -->
-                <div class="mt-4 flex justify-end border-t border-blue-200 pt-2 ">
-                  <button @click="openDetails(predictions.top1.yolo.label)"
-                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
-                    View Details
-                  </button>
-                </div>
+                <div class="mt-4 flex justify-end border-t border-blue-200 pt-2 pb-4 pr-5">
+                    <button @click="openDetails(predictions.top1.yolo.label)"
+                      class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
+                      View Details
+                    </button>
+                  </div>
               </div>
 
               <!-- Top 2 Card -->
               <div v-if="predictions.top2"
-                class="flex flex-col justify-between border-3 border-blue-400 bg-blue-50 p-4 rounded-xl shadow-md h-40">
-                <div>
-                  <div class="text-md font-bold text-blue-700 mb-2">TOP 2</div>
-                  <div class="text-sm text-gray-700">
-                    {{ predictions.top2.label }}
-                    ({{ (predictions.top2.confidence * 100).toFixed(1) }}%)
-                  </div>
-                </div>
+                class="flex flex-col bg-white rounded-2xl shadow-lg border-3 border-blue-400 hover:shadow-xl transition-all duration-300">
 
-                <!-- Footer Button -->
-                <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
-                  <button @click="openDetails(predictions.top2.label)"
-                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
-                    View Details
-                  </button>
+                <div class="p-5">
+                  <!-- Header Inside -->
+                  <div class="flex items-center justify-between mb-4 pb-3 border-b border-blue-100">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 rounded-lg bg-blue-400 flex items-center justify-center text-white font-bold text-lg shadow-md">
+                        2
+                      </div>
+                      <div class="text-lg font-bold text-blue-700">Second Match</div>
+                    </div>
+                    <div class="px-3 py-1.5 bg-blue-400 text-white text-sm font-bold rounded-full">
+                      {{ (predictions.top2.confidence * 100).toFixed(1) }}%
+                    </div>
+                  </div>
+
+                  <!-- Disease Name -->
+                  <div class="mb-4">
+                    <div class="text-lg font-semibold text-gray-800 mb-3">{{ predictions.top2.label }}</div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                      <div
+                        class="bg-gradient-to-r from-blue-400 to-blue-300 h-2.5 rounded-full transition-all duration-500"
+                        :style="{ width: (predictions.top2.confidence * 100) + '%' }"></div>
+                    </div>
+                  </div>
+
+                  <!-- Footer Button -->
+                  <div class="mt-4 flex justify-end border-t border-blue-200 pt-2 ">
+                    <button @click="openDetails(predictions.top1.yolo.label)"
+                      class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
+                      View Details
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <!-- Top 3 Card -->
               <div v-if="predictions.top3"
-                class="flex flex-col justify-between border-2 border-blue-300 bg-blue-50 p-4 rounded-xl shadow-sm h-35">
-                <div>
-                  <div class="text-md font-bold text-blue-600 mb-2">TOP 3</div>
-                  <div class="text-sm text-gray-700">
-                    {{ predictions.top3.label }}
-                    ({{ (predictions.top3.confidence * 100).toFixed(1) }}%)
-                  </div>
-                </div>
+                class="flex flex-col bg-white rounded-2xl shadow-md border-2 border-blue-300 hover:shadow-lg transition-all duration-300">
 
-                <!-- Footer Button -->
-                <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
-                  <button @click="openDetails(predictions.top3.label)"
-                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
-                    View Details
-                  </button>
+                <div class="p-5">
+                  <!-- Header Inside -->
+                  <div class="flex items-center justify-between mb-4 pb-3 border-b border-blue-100">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-9 h-9 rounded-lg bg-blue-300 flex items-center justify-center text-white font-bold shadow-sm">
+                        3
+                      </div>
+                      <div class="text-base font-bold text-blue-600">Third Match</div>
+                    </div>
+                    <div class="px-3 py-1.5 bg-blue-300 text-white text-sm font-bold rounded-full">
+                      {{ (predictions.top3.confidence * 100).toFixed(1) }}%
+                    </div>
+                  </div>
+
+                  <!-- Disease Name -->
+                  <div class="mb-4">
+                    <div class="text-lg font-semibold text-gray-800 mb-3">{{ predictions.top3.label }}</div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                      <div
+                        class="bg-gradient-to-r from-blue-300 to-blue-200 h-2.5 rounded-full transition-all duration-500"
+                        :style="{ width: (predictions.top3.confidence * 100) + '%' }"></div>
+                    </div>
+                  </div>
+
+                  <!-- Footer Button -->
+                  <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
+                    <button @click="openDetails(predictions.top1.yolo.label)"
+                      class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
+                      View Details
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-
 
             <!-- Disclaimer -->
             <div class="text-xs border border-blue-100 bg-blue-50 rounded-xl px-3 py-2 text-gray-700">
