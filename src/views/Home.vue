@@ -14,7 +14,7 @@ const loadError = ref(false)
 function goToGuide() {
   // Check if user has seen the guide before
   const hasSeenGuide = localStorage.getItem('hasSeenGuide')
-  
+
   if (hasSeenGuide === 'true') {
     // Skip guide and go directly to scan
     router.push('/scan')
@@ -75,10 +75,10 @@ onMounted(async () => {
     <!-- Hero Section - Desktop & Tablet -->
     <div class="hidden md:block">
       <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32">
-        <div class="grid md:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center min-h-[85vh] py-1">
+        <div class="grid md:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center min-h-[85vh] py-3">
 
           <!-- Left Column - Content -->
-          <div class="space-y-6 lg:space-y-8 xl:space-y-10">
+          <div class="space-y-6 lg:space-y-8 xl:space-y-5">
             <!-- Logo -->
             <div class="flex items-baseline gap-2 md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-extrabold">
               <h1 class="text-[#0E67F6]">Derm</h1>
@@ -164,24 +164,12 @@ onMounted(async () => {
         </div>
 
         <div class="flex justify-center items-center mt-1">
-          <button
-            @click="goToGuide"
-            class="flex justify-center items-center gap-2 bg-[#3F86F9] text-white font-semibold py-1 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors cursor-pointer w-[35vw]"
-          >
+          <button @click="goToGuide"
+            class="flex justify-center items-center gap-2 bg-[#3F86F9] text-white font-semibold py-1 rounded-4xl border-b-4 border-[#0E12F6] hover:bg-blue-600 transition-colors cursor-pointer w-[35vw]">
             <span class="text-center text-[3vw]">Scan My Skin</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke-width="1.5"
-              stroke="currentColor"
-              class="bg-blue-600 rounded-4xl p-2 size-[8vw]"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
-              />
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+              stroke="currentColor" class="bg-blue-600 rounded-4xl p-2 size-[8vw]">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
             </svg>
           </button>
         </div>
@@ -201,18 +189,18 @@ onMounted(async () => {
     </div>
 
     <!-- Skin Diseases Section -->
-    <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32 py-5 lg:py-20 xl:py-24">
+    <div class="max-w-[2000px] mx-auto px-6 lg:px-12 xl:px-20 2xl:px-32 py-5 lg:py-20 xl:py-8">
       <!-- Section Header -->
-      <div class="text-center mb-6 lg:mb-16">
+      <div class="text-center mb-4 lg:mb-8">
         <h2 class="inline-block bg-gradient-to-r from-[#00296B] to-[#0E67F6] text-white 
-               rounded-2xl px-23 py-4 lg:px-50 lg:py-5 
-               text-2xl lg:text-4xl xl:text-5xl font-bold shadow-lg">
+         rounded-2xl px-23 py-4 lg:px-50 lg:py-5 
+         text-2xl lg:text-4xl xl:text-5xl font-bold shadow-lg">
           Skin Diseases
         </h2>
       </div>
 
       <!-- Study Description -->
-      <div class="max-w-5xl mx-auto mb-12 lg:mb-16">
+      <div class="max-w-5xl mx-auto mb-8 lg:mb-12 pt-0">
         <div class="bg-white rounded-3xl shadow-lg border border-gray-200 p-6 lg:p-8 xl:p-10">
           <p class="text-gray-700 text-base lg:text-lg xl:text-xl leading-relaxed text-justify">
             The study focuses on Normal Skin, Acne, Eczema, Moles, Psoriasis, Basal Cell Carcinoma (BCC),

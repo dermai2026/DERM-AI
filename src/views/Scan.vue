@@ -1218,7 +1218,7 @@ watch(showCropper, () => applyResponsiveScroll());
               </div>
 
               <!-- Right: Print Button -->
-              <button @click="printResults"
+              <button @click="confirmPrintResults"
                 class="text-sm sm:text-base font-semibold text-white bg-blue-700 px-4 py-2 rounded-lg shadow hover:bg-blue-800 transition-all duration-200">
                 Print Result
               </button>
