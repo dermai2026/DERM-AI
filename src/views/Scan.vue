@@ -105,15 +105,21 @@ const onDeclined = () => {
 
 // Scroll control functions
 const setPageScroll = (locked) => {
-  const val = locked ? "hidden" : "";
-  const h = locked ? "100%" : "";
-  const ob = locked ? "none" : "";
-  document.documentElement.style.overflow = val;
-  document.body.style.overflow = val;
-  document.documentElement.style.height = h;
-  document.body.style.height = h;
-  document.documentElement.style.overscrollBehavior = ob;
-  document.body.style.overscrollBehavior = ob;
+  if (locked) {
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.height = "100%";
+    document.body.style.height = "100%";
+    document.documentElement.style.overscrollBehavior = "none";
+    document.body.style.overscrollBehavior = "none";
+  } else {
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    document.documentElement.style.height = "";
+    document.body.style.height = "";
+    document.documentElement.style.overscrollBehavior = "";
+    document.body.style.overscrollBehavior = "";
+  }
 };
 
 const applyResponsiveScroll = () => {
