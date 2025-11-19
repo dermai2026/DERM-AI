@@ -7,7 +7,7 @@ const teamMembers = ref([
   { 
     name: 'James Patrick Medina', 
     link: 'https://www.linkedin.com/in/james-patrick-medina-8685b0368',
-    img: '/img/james.png',
+    img: '/img/james.jpg',
     role: 'Team Member'
   },
   { 
@@ -66,7 +66,7 @@ const coreValues = ref([
 
     <!-- Header section with parallax effect -->
     <section
-      class="relative w-full bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 pt-24 pb-48 md:pb-56 lg:pb-64 flex flex-col justify-start items-center overflow-visible transition-colors duration-300"
+      class="relative w-full bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 pt-28 sm:pt-24 md:pt-20 pb-12 sm:pb-16 md:pb-20 flex flex-col justify-start items-center overflow-visible transition-colors duration-300"
     >
       <!-- Decorative background pattern -->
       <div class="absolute inset-0 opacity-10">
@@ -74,16 +74,16 @@ const coreValues = ref([
       </div>
 
       <h1
-        class="text-white text-3xl md:text-5xl lg:text-6xl font-extrabold z-20 tracking-wide drop-shadow-lg animate-fade-in mb-20 md:mb-24"
+        class="text-white text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold z-20 tracking-wide drop-shadow-lg animate-fade-in mb-8 sm:mb-10 md:mb-12 px-4 text-center"
       >
         ABOUT US
       </h1>
 
-      <div class="w-full flex justify-center px-4 md:px-8">
+      <div class="w-full flex justify-center px-4 md:px-8 z-20">
         <img 
           src="/src/assets/About_us.png" 
           alt="About Us - DERM-AI Team" 
-          class="w-full max-w-5xl rounded-3xl shadow-2xl object-cover transform hover:scale-[1.02] transition-transform duration-500 border-4 border-white"
+          class="w-full max-w-2xl md:max-w-4xl lg:max-w-5xl rounded-2xl sm:rounded-3xl shadow-2xl object-cover transform hover:scale-[1.02] transition-transform duration-500 border-2 sm:border-4 border-white"
         />
       </div>
     </section>
@@ -96,22 +96,22 @@ const coreValues = ref([
           <img
             src="/src/assets/Group_pic_2.jpg"
             alt="DERM-AI Team Photo"
-            class="rounded-3xl shadow-2xl w-full max-w-lg object-cover transform hover:scale-105 transition-transform duration-500"
+            class="rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-lg object-cover transform hover:scale-105 transition-transform duration-500 h-[250px] sm:h-[300px] md:h-auto"
           />
         </div>
 
         <div
-          class="bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl rounded-3xl p-6 md:p-8 lg:p-10 order-2 lg:order-1 transition-all duration-300 hover:shadow-2xl"
+          class="bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl rounded-2xl sm:rounded-3xl p-6 sm:p-7 md:p-8 lg:p-10 order-2 lg:order-1 transition-all duration-300 hover:shadow-2xl min-h-[350px] sm:min-h-[320px] flex flex-col justify-center"
           data-aos="fade-right"
         >
           <div class="flex items-center gap-3 mb-6">
-            <div class="h-1 w-12 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full"></div>
-            <h2 class="text-2xl md:text-3xl lg:text-4xl font-bold text-blue-900">
+            <div class="h-1 w-10 sm:w-12 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full"></div>
+            <h2 class="text-2xl sm:text-3xl md:text-3xl lg:text-4xl font-bold text-blue-900">
               Our History
             </h2>
           </div>
 
-          <p class="text-base md:text-lg text-gray-700 leading-relaxed">
+          <p class="text-base sm:text-lg md:text-lg text-gray-700 leading-relaxed">
             DERM-AI began as a thesis project by a group of Computer Engineering students 
             passionate about leveraging artificial intelligence to solve real-world healthcare 
             challenges. What started as an academic endeavor has evolved into a comprehensive 
@@ -124,7 +124,7 @@ const coreValues = ref([
     </section>
 
     <!-- Mission section -->
-    <section class="relative py-20 md:py-32 my-12 overflow-hidden">
+    <section class="relative py-16 sm:py-20 md:py-32 my-8 sm:my-12 overflow-hidden">
 
       <div class="absolute inset-0">
         <picture>
@@ -135,23 +135,23 @@ const coreValues = ref([
             class="w-full h-full object-cover"
           />
         </picture>
-        <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/50 to-black/40"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/60 to-black/50"></div>
       </div>
 
       <div class="relative z-10 flex items-center justify-center px-4">
         <div
-          class="bg-white/90 backdrop-blur-xl border border-white/50 shadow-2xl rounded-3xl p-8 md:p-12 lg:p-16 max-w-4xl w-full transition-all duration-300 hover:shadow-3xl transform hover:scale-[1.02]"
+          class="bg-white/95 backdrop-blur-xl border border-white/50 shadow-2xl rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-12 lg:p-16 max-w-4xl w-full transition-all duration-300 hover:shadow-3xl transform hover:scale-[1.02] min-h-[380px] sm:min-h-[350px] flex flex-col justify-center"
           data-aos="zoom-in"
         >
-          <div class="flex items-center justify-center gap-3 mb-6">
-            <div class="h-1 w-16 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full"></div>
-            <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-blue-900 text-center">
+          <div class="flex items-center justify-center gap-2 sm:gap-3 mb-6">
+            <div class="h-1 w-12 sm:w-16 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full"></div>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-blue-900 text-center">
               Our Mission
             </h2>
-            <div class="h-1 w-16 bg-gradient-to-l from-blue-600 to-blue-400 rounded-full"></div>
+            <div class="h-1 w-12 sm:w-16 bg-gradient-to-l from-blue-600 to-blue-400 rounded-full"></div>
           </div>
 
-          <p class="text-lg md:text-xl lg:text-2xl text-gray-800 font-medium leading-relaxed text-center">
+          <p class="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-800 font-medium leading-relaxed text-center">
             Our mission is to create an AI-powered dermatologic analysis tool that empowers 
             individuals to take proactive steps toward skin health. By combining cutting-edge 
             technology with user-friendly design, we aim to bridge the gap between advanced 
@@ -169,36 +169,36 @@ const coreValues = ref([
           <img
             src="/src/assets/Title_Defense.jpg"
             alt="DERM-AI Title Defense Presentation"
-            class="rounded-3xl shadow-2xl w-full max-w-lg object-cover transform hover:scale-105 transition-transform duration-500"
+            class="rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-lg object-cover transform hover:scale-105 transition-transform duration-500 h-[250px] sm:h-[300px] md:h-auto"
           />
         </div>
 
         <div
-          class="bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl rounded-3xl p-6 md:p-8 lg:p-10 transition-all duration-300 hover:shadow-2xl"
+          class="bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl rounded-2xl sm:rounded-3xl p-6 sm:p-7 md:p-8 lg:p-10 transition-all duration-300 hover:shadow-2xl min-h-[500px] sm:min-h-[450px] flex flex-col justify-center"
           data-aos="fade-left"
         >
-          <div class="flex items-center gap-3 mb-8">
-            <div class="h-1 w-12 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full"></div>
-            <h2 class="text-2xl md:text-3xl lg:text-4xl font-bold text-blue-900">
+          <div class="flex items-center gap-3 mb-6 sm:mb-8">
+            <div class="h-1 w-10 sm:w-12 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full"></div>
+            <h2 class="text-2xl sm:text-3xl md:text-3xl lg:text-4xl font-bold text-blue-900">
               Core Values
             </h2>
           </div>
 
-          <div class="space-y-6">
+          <div class="space-y-4 sm:space-y-6">
             <div 
               v-for="(value, index) in coreValues" 
               :key="value.title"
-              class="group p-4 rounded-2xl bg-gradient-to-r from-blue-50 to-transparent hover:from-blue-100 transition-all duration-300 border-l-4 border-blue-500"
+              class="group p-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-blue-50 to-transparent hover:from-blue-100 transition-all duration-300 border-l-4 border-blue-500"
             >
               <div class="flex items-start gap-3">
-                <span class="text-2xl flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+                <span class="text-xl sm:text-2xl flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
                   {{ value.icon }}
                 </span>
                 <div>
-                  <h3 class="font-bold text-lg text-blue-700 mb-2">
+                  <h3 class="font-bold text-base sm:text-lg text-blue-700 mb-1 sm:mb-2">
                     {{ value.title }}
                   </h3>
-                  <p class="text-gray-700 text-sm md:text-base leading-relaxed">
+                  <p class="text-gray-700 text-sm sm:text-base leading-relaxed">
                     {{ value.description }}
                   </p>
                 </div>
@@ -295,7 +295,13 @@ html {
   scroll-behavior: smooth;
   overflow-x: hidden;
 }
-body{
+
+body {
   overflow-x: hidden;
+}
+
+/* Aspect ratio for consistent image sizing */
+.aspect-square {
+  aspect-ratio: 1 / 1;
 }
 </style>

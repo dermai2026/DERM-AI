@@ -25,6 +25,7 @@ const toggleRegAndLog = () => {
 
 const navLinks = [
   { name: "Home", href: "/home" },
+  { name: "Scan", href: "/scan" },
   { name: "Guide", href: "/guide" },
   { name: "About Us", href: "/about" },
   { name: "Gallery", href: "/gallery" },

@@ -272,7 +272,7 @@ const startCameraHint = () => {
       cameraHint.value = "Too close. Move camera back slightly.";
       hintColor.value = "bg-yellow-500/80";
     } else {
-      cameraHint.value = "Good image. Keep steady.";
+      cameraHint.value = "";  // No text when perfect
       hintColor.value = "bg-green-600/80";
     }
   }, 100);
@@ -1145,7 +1145,7 @@ watch(showCropper, () => applyResponsiveScroll());
               <div v-if="isCameraOn && cameraHint"
                 class="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div :class="[
-                  'text-white px-4 py-2 rounded-full text-sm sm:text-base font-medium shadow-lg transition-all duration-300',
+                  'text-white px-4 py-2 rounded-full text-sm sm:text-base font-medium shadow-lg animate-pulse',
                   hintColor,
                 ]">
                   {{ cameraHint }}
@@ -1280,7 +1280,7 @@ watch(showCropper, () => applyResponsiveScroll());
                     <div class="flex items-center justify-between">
                       <div class="flex-1">
                         <div class="text-xs font-semibold text-gray-600">EfficientNet: {{ predictions.top1.effnet.label
-                          }}</div>
+                        }}</div>
                       </div>
                       <span class="text-xs font-semibold text-gray-700 ml-3">
                         {{ (predictions.top1.effnet.confidence * 100).toFixed(1) }}%
@@ -1291,11 +1291,11 @@ watch(showCropper, () => applyResponsiveScroll());
 
                 <!-- Footer Button -->
                 <div class="mt-4 flex justify-end border-t border-blue-200 pt-2 pb-4 pr-5">
-                    <button @click="openDetails(predictions.top1.yolo.label)"
-                      class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
-                      View Details
-                    </button>
-                  </div>
+                  <button @click="openDetails(predictions.top1.fused.label)"
+                    class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
+                    View Details
+                  </button>
+                </div>
               </div>
 
               <!-- Top 2 Card -->
@@ -1329,7 +1329,7 @@ watch(showCropper, () => applyResponsiveScroll());
 
                   <!-- Footer Button -->
                   <div class="mt-4 flex justify-end border-t border-blue-200 pt-2 ">
-                    <button @click="openDetails(predictions.top1.yolo.label)"
+                    <button @click="openDetails(predictions.top2.label)"
                       class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
                       View Details
                     </button>
@@ -1368,7 +1368,7 @@ watch(showCropper, () => applyResponsiveScroll());
 
                   <!-- Footer Button -->
                   <div class="mt-4 flex justify-end border-t border-blue-200 pt-2">
-                    <button @click="openDetails(predictions.top1.yolo.label)"
+                    <button @click="openDetails(predictions.top3.label)"
                       class="text-sm font-semibold text-blue-800 px-4 py-1.5 rounded-lg hover:bg-blue-700 hover:text-white transition-all duration-200">
                       View Details
                     </button>

@@ -9,6 +9,7 @@ const showPassword = ref(false); // Toggle password visibility
 const isLoading = ref(false); // Loading state
 const showPrivacy = ref(false); // Show Privacy Policy modal
 const showTerms = ref(false); // Show Terms of Service modal
+const showDevModal = ref(false); // Show Development modal
 const router = useRouter(); // Vue Router instance
 
 onMounted(() => {
@@ -71,6 +72,12 @@ const loginWithGoogle = async () => {
   } finally {
     isLoading.value = false;
   }
+};
+
+// Handle Forgot Password click
+const handleForgotPassword = (e) => {
+  e.preventDefault();
+  showDevModal.value = true;
 };
 
 // Handle Enter key press
@@ -160,7 +167,7 @@ const handleKeyPress = (event) => {
 
                 <!-- Forgot Password -->
                 <div class="flex justify-end">
-                  <a href="/forgot-password"
+                  <a href="#" @click="handleForgotPassword"
                     class="text-xs lg:text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors">
                     Forgot Password?
                   </a>
@@ -234,6 +241,50 @@ const handleKeyPress = (event) => {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Development Modal -->
+      <div v-if="showDevModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4"
+        @click.self="showDevModal = false">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+          <div class="bg-gradient-to-r from-yellow-500 to-orange-500 p-6 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+              <div class="bg-white/20 rounded-full p-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <h2 class="text-2xl font-bold text-white">In Development</h2>
+            </div>
+            <button @click="showDevModal = false" class="text-white hover:bg-white/20 rounded-full p-2 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="p-8 text-center space-y-4">
+            <div class="flex justify-center">
+              <div class="bg-yellow-100 rounded-full p-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <h3 class="text-xl font-bold text-gray-900">Feature Coming Soon</h3>
+              <p class="text-gray-600 leading-relaxed">
+                Password reset functionality is currently under development. We're working hard to bring you this feature soon!
+              </p>
+            </div>
+          </div>
+          <div class="border-t border-gray-200 p-4 bg-gray-50">
+            <button @click="showDevModal = false"
+              class="w-full py-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-semibold rounded-2xl hover:shadow-lg transition-all">
+              Got it!
+            </button>
           </div>
         </div>
       </div>
