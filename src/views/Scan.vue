@@ -656,16 +656,18 @@ const printResults = () => {
     pdf.text(`TOP 1: ${predictions.value.top1.fused.label}`, 25, y);
     y += 6;
 
-    pdf.setFont("helvetica", "normal");
-    pdf.setTextColor(0, 0, 0);
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(26, 43, 255);
     pdf.text(
-      `YOLO: ${predictions.value.top1.yolo.label} (${(
-        predictions.value.top1.yolo.confidence * 100
+      `Fused: ${predictions.value.top1.fused.label} (${(
+        predictions.value.top1.fused.confidence * 100
       ).toFixed(1)}%)`,
       30,
       y
     );
     y += 6;
+    pdf.setTextColor(0, 0, 0);
+    pdf.setFont("helvetica", "normal");
     pdf.text(
       `EffNet: ${predictions.value.top1.effnet.label} (${(
         predictions.value.top1.effnet.confidence * 100
@@ -674,9 +676,11 @@ const printResults = () => {
       y
     );
     y += 6;
+    pdf.setTextColor(0, 0, 0);
+    pdf.setFont("helvetica", "normal");
     pdf.text(
-      `Fused: ${predictions.value.top1.fused.label} (${(
-        predictions.value.top1.fused.confidence * 100
+      `YOLO: ${predictions.value.top1.yolo.label} (${(
+        predictions.value.top1.yolo.confidence * 100
       ).toFixed(1)}%)`,
       30,
       y
