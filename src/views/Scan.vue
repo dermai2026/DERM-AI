@@ -29,6 +29,9 @@ const selectedFile = ref(null);
 const loadingStage = ref('');
 const loadingProgress = ref(0);
 
+// Prediction duration — time taken by backend/model only (in seconds)
+const predictionDuration = ref(null);
+
 // Error handling
 const errorMessage = ref('');
 const showError = ref(false);
@@ -394,10 +397,7 @@ const sendToBackend = async () => {
   let fileToSend = selectedFile.value;
   if (isCameraOn.value) {
     fileToSend = await captureFrame();
-    if (!fileToSend) return;
-    const capturedUrl = URL.createObjectURL(fileToSend);
-    stopCamera(); // Stop camera so the preview box shows the captured image
-    uploadedImage.value = capturedUrl;
+    uploadedImage.value = URL.createObjectURL(fileToSend);
   }
   if (!fileToSend) return;
 
@@ -429,10 +429,12 @@ const sendToBackend = async () => {
       loadingProgress.value = 75;
     }, 1500);
 
+    const apiStart = Date.now();
     const res = await axios.post(`${API_BASE_URL}/predict`, formData, {
       headers: { "Content-Type": "multipart/form-data" },
       timeout: 60000
     });
+    predictionDuration.value = ((Date.now() - apiStart) / 1000).toFixed(2);
 
     if (res.data.success === false) {
       isLoading.value = false;
@@ -1141,8 +1143,6 @@ watch(showCropper, () => applyResponsiveScroll());
                 @change="handleFileUpload" :disabled="isLoading" />
             </div>
 
-
-
             <!-- Camera or Image Preview -->
             <div class="relative w-full h-[240px] border-2 border-dashed border-blue-200
               rounded-2xl bg-blue-50
@@ -1227,9 +1227,19 @@ watch(showCropper, () => applyResponsiveScroll());
                 <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
                   Results & Analysis
                 </h2>
-                <p class="text-xs sm:text-sm text-gray-600">
-                  YOLO + EfficientNet Fusion (Top 3)
-                </p>
+                <div class="flex items-center gap-2">
+                  <p class="text-xs sm:text-sm text-gray-600">
+                    YOLO + EfficientNet Fusion (Top 3)
+                  </p>
+                  <span v-if="predictionDuration"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-xs text-blue-600 font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {{ predictionDuration }}s
+                  </span>
+                </div>
               </div>
 
               <!-- Right: Print Button -->
