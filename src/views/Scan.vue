@@ -397,7 +397,11 @@ const sendToBackend = async () => {
   let fileToSend = selectedFile.value;
   if (isCameraOn.value) {
     fileToSend = await captureFrame();
-    uploadedImage.value = URL.createObjectURL(fileToSend);
+    if (!fileToSend) return;
+    const capturedUrl = URL.createObjectURL(fileToSend);
+    selectedFile.value = fileToSend;
+    stopCamera(); // Stop camera so preview box shows the captured image
+    uploadedImage.value = capturedUrl;
   }
   if (!fileToSend) return;
 
