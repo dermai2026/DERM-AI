@@ -47,7 +47,7 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 # Model candidate paths
 EFFNET_TFLITE_CANDIDATES = [
     MODELS_DIR / "effnet_b5_new.tflite",
-    MODELS_DIR / "effnet_b7_converted.tflite",
+    MODELS_DIR / "effnet_b7_new.tflite",
     MODELS_DIR / "effnet_b5.tflite",
 ]
 

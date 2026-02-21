@@ -394,7 +394,10 @@ const sendToBackend = async () => {
   let fileToSend = selectedFile.value;
   if (isCameraOn.value) {
     fileToSend = await captureFrame();
-    uploadedImage.value = URL.createObjectURL(fileToSend);
+    if (!fileToSend) return;
+    const capturedUrl = URL.createObjectURL(fileToSend);
+    stopCamera(); // Stop camera so the preview box shows the captured image
+    uploadedImage.value = capturedUrl;
   }
   if (!fileToSend) return;
 
@@ -1137,6 +1140,8 @@ watch(showCropper, () => applyResponsiveScroll());
               <input ref="fileInputRef" type="file" id="fileInput" accept="image/*" class="hidden"
                 @change="handleFileUpload" :disabled="isLoading" />
             </div>
+
+
 
             <!-- Camera or Image Preview -->
             <div class="relative w-full h-[240px] border-2 border-dashed border-blue-200
