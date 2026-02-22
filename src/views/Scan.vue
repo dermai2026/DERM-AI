@@ -22,6 +22,9 @@ const selectedDisease = ref(null);
 let cropperInstance = null;
 let stream = null;
 
+const currentFacingMode = ref("environment");
+const hasMultipleCameras = ref(false);
+
 const predictions = ref(null);
 const selectedFile = ref(null);
 
@@ -184,7 +187,7 @@ const startCamera = async () => {
     selectedFile.value = null;
     stream = await navigator.mediaDevices.getUserMedia({
       video: {
-        facingMode: "environment",
+        facingMode: currentFacingMode.value,
         width: { ideal: 1920 },
         height: { ideal: 1080 }
       },
@@ -192,9 +195,40 @@ const startCamera = async () => {
     if (videoRef.value) videoRef.value.srcObject = stream;
     isCameraOn.value = true;
     startCameraHint();
+
+    // Detect if device has multiple cameras
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const videoInputs = devices.filter(d => d.kind === "videoinput");
+    hasMultipleCameras.value = videoInputs.length > 1;
   } catch (e) {
     console.error("Camera error:", e);
     errorMessage.value = 'Camera access denied. Please enable camera permissions.';
+    showError.value = true;
+    setTimeout(() => showError.value = false, 5000);
+  }
+};
+
+const flipCamera = async () => {
+  currentFacingMode.value = currentFacingMode.value === "environment" ? "user" : "environment";
+  // Stop existing stream
+  if (stream) {
+    stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+  }
+  stopCameraHint();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: currentFacingMode.value,
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      },
+    });
+    if (videoRef.value) videoRef.value.srcObject = stream;
+    startCameraHint();
+  } catch (e) {
+    console.error("Flip camera error:", e);
+    errorMessage.value = 'Could not switch camera.';
     showError.value = true;
     setTimeout(() => showError.value = false, 5000);
   }
@@ -1180,6 +1214,16 @@ watch(showCropper, () => applyResponsiveScroll());
                 </svg>
                 <svg v-else class="w-6 h-6 text-yellow-500" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </button>
+
+              <!-- Flip Camera Button (mobile only, shown when camera is on and multiple cameras exist) -->
+              <button v-if="isMobile && isCameraOn && hasMultipleCameras" @click="flipCamera"
+                class="absolute bottom-4 left-4 w-12 h-12 bg-white/90 backdrop-blur-sm text-gray-800 rounded-full shadow-lg flex items-center justify-center hover:scale-110 active:scale-95 transition z-40 border-2 border-blue-500"
+                aria-label="Flip camera">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
               </button>
             </div>
