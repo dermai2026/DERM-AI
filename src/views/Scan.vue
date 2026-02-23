@@ -215,6 +215,7 @@ const flipCamera = async () => {
     stream.getTracks().forEach((t) => t.stop());
     stream = null;
   }
+  isFlashOn.value = false;
   stopCameraHint();
   try {
     stream = await navigator.mediaDevices.getUserMedia({
@@ -247,72 +248,9 @@ const stopCamera = () => {
   }
 };
 
-// Floating Camera Hint Logic
+// Floating Camera Hint Logic (disabled)
 const startCameraHint = () => {
-  stopCameraHint();
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-
-  hintInterval = setInterval(() => {
-    if (!videoRef.value || videoRef.value.readyState < 2) return;
-    const w = videoRef.value.videoWidth;
-    const h = videoRef.value.videoHeight;
-    if (!w || !h) return;
-
-    canvas.width = w;
-    canvas.height = h;
-    ctx.drawImage(videoRef.value, 0, 0, w, h);
-    const frame = ctx.getImageData(0, 0, w, h);
-    const data = frame.data;
-
-    let brightness = 0;
-    let skinCount = 0;
-
-    for (let i = 0; i < data.length; i += 4) {
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      const gray = (r + g + b) / 3;
-      brightness += gray;
-      const isSkin =
-        r > 90 &&
-        g > 40 &&
-        b > 20 &&
-        r > b &&
-        r - g > 15 &&
-        !(r > 230 && g > 230 && b > 230);
-      if (isSkin) skinCount++;
-    }
-
-    const mean = brightness / (data.length / 4);
-    const skinRatio = (skinCount / (data.length / 4)) * 100;
-    let sumSq = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      const gray = (data[i] + data[i + 1] + data[i + 2]) / 3;
-      sumSq += (gray - mean) ** 2;
-    }
-    const contrast = Math.sqrt(sumSq / (data.length / 4));
-
-    if (mean < 60) {
-      cameraHint.value = "Too dark. Move to better lighting.";
-      hintColor.value = "bg-red-600/80";
-    } else if (mean > 200) {
-      cameraHint.value = "Too bright. Reduce glare or light.";
-      hintColor.value = "bg-yellow-500/80";
-    } else if (contrast < 20) {
-      cameraHint.value = "Blurry image. Hold steady and refocus.";
-      hintColor.value = "bg-red-600/80";
-    } else if (skinRatio < 60) {
-      cameraHint.value = "Too far. Move closer until skin fills view.";
-      hintColor.value = "bg-yellow-500/80";
-    } else if (skinRatio > 99) {
-      cameraHint.value = "Too close. Move camera back slightly.";
-      hintColor.value = "bg-yellow-500/80";
-    } else {
-      cameraHint.value = "";  // No text when perfect
-      hintColor.value = "bg-green-600/80";
-    }
-  }, 100);
+  // Hints disabled
 };
 
 const stopCameraHint = () => {
@@ -324,18 +262,40 @@ const stopCameraHint = () => {
 
 const captureFrame = () => {
   if (!videoRef.value) return null;
+  const video = videoRef.value;
+  const videoW = video.videoWidth || 640;
+  const videoH = video.videoHeight || 480;
+
+  // Match the preview box aspect ratio (full width : 240px height)
+  const previewEl = video.parentElement;
+  const boxW = previewEl ? previewEl.clientWidth : 480;
+  const boxH = previewEl ? previewEl.clientHeight : 240;
+  const boxAspect = boxW / boxH;
+  const videoAspect = videoW / videoH;
+
+  let srcX = 0, srcY = 0, srcW = videoW, srcH = videoH;
+  if (videoAspect > boxAspect) {
+    // Video is wider than box — crop sides
+    srcH = videoH;
+    srcW = videoH * boxAspect;
+    srcX = (videoW - srcW) / 2;
+  } else {
+    // Video is taller than box — crop top/bottom
+    srcW = videoW;
+    srcH = videoW / boxAspect;
+    srcY = (videoH - srcH) / 2;
+  }
+
   const canvas = document.createElement("canvas");
-  canvas.width = videoRef.value.videoWidth || 640;
-  canvas.height = videoRef.value.videoHeight || 480;
+  canvas.width = Math.round(srcW);
+  canvas.height = Math.round(srcH);
   const ctx = canvas.getContext("2d");
-  ctx.drawImage(videoRef.value, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(video, srcX, srcY, srcW, srcH, 0, 0, canvas.width, canvas.height);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => {
       if (blob) {
-        const file = new File([blob], "camera_snapshot.png", {
-          type: "image/png",
-        });
+        const file = new File([blob], "camera_snapshot.png", { type: "image/png" });
         resolve(file);
       } else resolve(null);
     }, "image/png");
@@ -1217,7 +1177,7 @@ watch(showCropper, () => applyResponsiveScroll());
               </div>
 
               <img v-if="uploadedImage && !isCameraOn" :src="uploadedImage" alt="Uploaded Preview"
-                class="w-full h-full object-contain rounded-2xl" />
+                class="w-full h-full object-cover rounded-2xl" />
 
               <div v-show="!isCameraOn && !uploadedImage" class="text-gray-400 italic text-sm">
                 📷 Ready
