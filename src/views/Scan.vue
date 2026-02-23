@@ -302,10 +302,10 @@ const startCameraHint = () => {
     } else if (contrast < 20) {
       cameraHint.value = "Blurry image. Hold steady and refocus.";
       hintColor.value = "bg-red-600/80";
-    } else if (skinRatio < 90) {
+    } else if (skinRatio < 60) {
       cameraHint.value = "Too far. Move closer until skin fills view.";
       hintColor.value = "bg-yellow-500/80";
-    } else if (skinRatio > 98) {
+    } else if (skinRatio > 99) {
       cameraHint.value = "Too close. Move camera back slightly.";
       hintColor.value = "bg-yellow-500/80";
     } else {
@@ -578,6 +578,23 @@ const toggleFlash = async () => {
     errorMessage.value = 'Failed to toggle flash. Please try again.';
     showError.value = true;
     setTimeout(() => showError.value = false, 5000);
+  }
+};
+
+// Retake Photo
+const retakePhoto = () => {
+  uploadedImage.value = null;
+  selectedFile.value = null;
+  predictions.value = null;
+  showResults.value = false;
+  predictionDuration.value = null;
+  isFlashOn.value = false;
+  // Turn off torch if it was on
+  if (stream) {
+    const track = stream.getVideoTracks()[0];
+    if (track && track.getCapabilities().torch !== undefined) {
+      track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+    }
   }
 };
 
@@ -1205,9 +1222,14 @@ watch(showCropper, () => applyResponsiveScroll());
               <div v-show="!isCameraOn && !uploadedImage" class="text-gray-400 italic text-sm">
                 📷 Ready
               </div>
-              <button v-if="hasFlash && isCameraOn" @click="toggleFlash"
-                class="absolute bottom-4 right-4 w-12 h-12 bg-white/90 backdrop-blur-sm text-gray-800 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition z-40 border-2 border-blue-500"
-                :class="{ 'ring-4 ring-yellow-400': isFlashOn }">
+              <button v-if="hasFlash && isCameraOn" @click="toggleFlash" :disabled="isLoading"
+                class="absolute bottom-4 right-4 w-12 h-12 bg-white/90 backdrop-blur-sm text-gray-800 rounded-full shadow-lg flex items-center justify-center transition z-40 border-2"
+                :class="[
+                  isLoading
+                    ? 'opacity-40 cursor-not-allowed border-gray-400'
+                    : 'hover:scale-110 border-blue-500',
+                  isFlashOn ? 'ring-4 ring-yellow-400' : ''
+                ]">
                 <svg v-if="!isFlashOn" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -1227,6 +1249,21 @@ watch(showCropper, () => applyResponsiveScroll());
                 </svg>
               </button>
             </div>
+
+            <!-- Retake Photo Button -->
+            <button v-if="uploadedImage && !isCameraOn" @click="retakePhoto" :disabled="isLoading" :class="[
+              'w-full sm:w-2/3 py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
+              isLoading
+                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                : 'bg-gradient-to-r from-gray-500 to-gray-400 text-white hover:scale-105 hover:shadow-gray-400/50',
+            ]">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>Retake Photo</span>
+            </button>
 
             <!-- Predict Button -->
             <button @click="sendToBackend" :disabled="!canPredict || isLoading" :class="[
