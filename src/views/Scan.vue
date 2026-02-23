@@ -27,6 +27,7 @@ const hasMultipleCameras = ref(false);
 
 const predictions = ref(null);
 const selectedFile = ref(null);
+const photoCaptured = ref(false); // true after camera snapshot taken, before prediction
 
 // Loading progress
 const loadingStage = ref('');
@@ -453,16 +454,25 @@ const canPredict = computed(() => {
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
+// Step 1: capture frame from camera and show preview
+const takePhoto = async () => {
+  const fileToSend = await captureFrame();
+  if (!fileToSend) return;
+  selectedFile.value = fileToSend;
+  uploadedImage.value = URL.createObjectURL(fileToSend);
+  stopCamera();
+  photoCaptured.value = true;
+};
+
+// Step 2: run the actual prediction
 const sendToBackend = async () => {
-  let fileToSend = selectedFile.value;
+  // If camera is on and no photo taken yet, just capture first
   if (isCameraOn.value) {
-    fileToSend = await captureFrame();
-    if (!fileToSend) return;
-    const capturedUrl = URL.createObjectURL(fileToSend);
-    selectedFile.value = fileToSend;
-    stopCamera(); // Stop camera so preview box shows the captured image
-    uploadedImage.value = capturedUrl;
+    await takePhoto();
+    return;
   }
+
+  const fileToSend = selectedFile.value;
   if (!fileToSend) return;
 
   const validation = await validateImage(fileToSend);
@@ -516,6 +526,7 @@ const sendToBackend = async () => {
       isLoading.value = false;
       showResults.value = true;
       loadingProgress.value = 100;
+      photoCaptured.value = false;
     }, 1000);
 
     const {
@@ -615,6 +626,7 @@ const retakePhoto = async () => {
   showResults.value = false;
   predictionDuration.value = null;
   isFlashOn.value = false;
+  photoCaptured.value = false;
   await startCamera();
 };
 
@@ -1179,16 +1191,22 @@ watch(showCropper, () => applyResponsiveScroll());
 
             <!-- Camera & Upload Buttons -->
             <div class="flex flex-row flex-wrap justify-center items-center gap-4 w-full">
-              <!-- Start/Stop Camera -->
-              <button @click="isCameraOn ? stopCamera() : startCamera()" :disabled="isLoading" :class="[
+              <!-- Start/Stop/Retake Camera -->
+              <button @click="photoCaptured ? retakePhoto() : isCameraOn ? stopCamera() : startCamera()" :disabled="isLoading" :class="[
                 'w-full sm:w-[48%] py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
                 isLoading
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : isCameraOn
-                    ? 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50'
-                    : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
+                  : photoCaptured
+                    ? 'bg-gradient-to-r from-orange-500 to-orange-400 text-white hover:scale-105 hover:shadow-orange-400/50'
+                    : isCameraOn
+                      ? 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50'
+                      : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
               ]">
-                <svg v-if="!isCameraOn" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                <svg v-if="photoCaptured" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <svg v-else-if="!isCameraOn" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
                   viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M3 7h2l2-3h10l2 3h2a1 1 0 011 1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V8a1 1 0 011-1z" />
@@ -1197,7 +1215,7 @@ watch(showCropper, () => applyResponsiveScroll());
                 <svg v-else xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="h-4 w-4">
                   <rect x="6" y="6" width="12" height="12" rx="2" />
                 </svg>
-                <span>{{ isCameraOn ? "Stop Camera" : "Start Camera" }}</span>
+                <span>{{ photoCaptured ? "Retake Photo" : isCameraOn ? "Stop Camera" : "Start Camera" }}</span>
               </button>
 
               <!-- Upload Button -->
@@ -1270,34 +1288,24 @@ watch(showCropper, () => applyResponsiveScroll());
               </button>
             </div>
 
-            <!-- Retake Photo Button -->
-            <button v-if="uploadedImage && !isCameraOn" @click="retakePhoto" :disabled="isLoading" :class="[
-              'w-full sm:w-2/3 py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
-              isLoading
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-gray-500 to-gray-400 text-white hover:scale-105 hover:shadow-gray-400/50',
-            ]">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span>Retake Photo</span>
-            </button>
-
-            <!-- Predict Button -->
+            <!-- Predict / Take Photo Button -->
             <button @click="sendToBackend" :disabled="!canPredict || isLoading" :class="[
               'w-full sm:w-2/3 py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
               !canPredict || isLoading
                 ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
             ]">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+              <svg v-if="isCameraOn" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <circle cx="12" cy="13" r="3" stroke-width="2" />
+              </svg>
+              <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z" />
               </svg>
-              <span>Predict Image</span>
+              <span>{{ isCameraOn ? "Take Photo" : "Predict Image" }}</span>
             </button>
           </div>
         </transition>
