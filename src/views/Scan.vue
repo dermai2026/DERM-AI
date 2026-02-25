@@ -28,6 +28,7 @@ const hasMultipleCameras = ref(false);
 const predictions = ref(null);
 const selectedFile = ref(null);
 const photoCaptured = ref(false); // true after camera snapshot taken, before prediction
+const hasPredicted = ref(false);  // true after a successful prediction; resets on new image
 
 // Ref for auto-scrolling to results
 const resultsRef = ref(null);
@@ -189,6 +190,7 @@ const startCamera = async () => {
   try {
     uploadedImage.value = null;
     selectedFile.value = null;
+    hasPredicted.value = false;
     stream = await navigator.mediaDevices.getUserMedia({
       video: {
         facingMode: currentFacingMode.value,
@@ -377,6 +379,7 @@ const handleFileUpload = async (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
   stopCamera();
+  hasPredicted.value = false;
 
   if (cropperInstance) {
     cropperInstance.destroy();
@@ -452,7 +455,7 @@ const cancelCrop = () => {
 
 // Predict + Save
 const canPredict = computed(() => {
-  return (isCameraOn.value || uploadedImage.value !== null) && !isLoading.value;
+  return (isCameraOn.value || uploadedImage.value !== null) && !isLoading.value && !hasPredicted.value;
 });
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -530,6 +533,7 @@ const sendToBackend = async () => {
       showResults.value = true;
       loadingProgress.value = 100;
       photoCaptured.value = false;
+      hasPredicted.value = true;
       await nextTick();
       resultsRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 1000);
@@ -632,6 +636,7 @@ const retakePhoto = async () => {
   predictionDuration.value = null;
   isFlashOn.value = false;
   photoCaptured.value = false;
+  hasPredicted.value = false;
   await startCamera();
 };
 
@@ -1294,13 +1299,18 @@ watch(showCropper, () => applyResponsiveScroll());
             </div>
 
             <!-- Predict / Take Photo Button -->
-            <button @click="sendToBackend" :disabled="!canPredict || isLoading" :class="[
+            <button @click="sendToBackend" :disabled="!canPredict || isLoading || hasPredicted" :class="[
               'w-full sm:w-2/3 py-2.5 rounded-full font-semibold shadow-lg flex items-center justify-center space-x-2 text-sm sm:text-base transition-all duration-300',
-              !canPredict || isLoading
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
+              hasPredicted
+                ? 'bg-green-200 text-green-700 cursor-not-allowed'
+                : !canPredict || isLoading
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50',
             ]">
-              <svg v-if="isCameraOn" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg v-if="hasPredicted" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              <svg v-else-if="isCameraOn" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 <circle cx="12" cy="13" r="3" stroke-width="2" />
@@ -1310,7 +1320,7 @@ watch(showCropper, () => applyResponsiveScroll());
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M13 16h-1v-4h-1m1-4h.01M12 9h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z" />
               </svg>
-              <span>{{ isCameraOn ? "Take Photo" : "Predict Image" }}</span>
+              <span>{{ isCameraOn ? "Take Photo" : hasPredicted ? "Prediction Complete" : "Predict Image" }}</span>
             </button>
           </div>
         </transition>
