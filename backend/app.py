@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import asynccontextmanager
 import io
 import logging
 import os
@@ -208,9 +209,15 @@ def get_yolo_model():
 
 
 class EffnetWrapper:
-    """Thin wrapper around a TFLite interpreter for EfficientNet."""
+    """Thin wrapper around a TFLite interpreter for EfficientNet.
+
+    TFLite interpreters are NOT thread-safe. Fix #21: a per-instance lock
+    ensures only one thread invokes the interpreter at a time.
+    """
 
     def __init__(self, interpreter: tf.lite.Interpreter) -> None:
+        import threading
+        self._lock = threading.Lock()
         self.interpreter = interpreter
         self.interpreter.allocate_tensors()
         self.input_details = self.interpreter.get_input_details()
@@ -225,9 +232,10 @@ class EffnetWrapper:
         ) if len(ishape) == 4 else (400, 400)
 
     def predict(self, x: np.ndarray) -> np.ndarray:
-        self.interpreter.set_tensor(self.input_idx, x.astype(np.float32))
-        self.interpreter.invoke()
-        return self.interpreter.get_tensor(self.output_idx)
+        with self._lock:  # Fix #21: serialize interpreter calls
+            self.interpreter.set_tensor(self.input_idx, x.astype(np.float32))
+            self.interpreter.invoke()
+            return self.interpreter.get_tensor(self.output_idx)
 
 
 @lru_cache(maxsize=1)
@@ -346,16 +354,25 @@ def _compute_confidence_level(
     """
     Determine a human-readable confidence level and inconclusive flag.
 
+    entropy_score is a CERTAINTY score (0 = maximally uncertain, 1 = certain).
+    Fix #20: previously the logic required entropy_score >= HIGH_ENTROPY_THRESHOLD
+    to reach "high" level, which was inverted — a high certainty score should
+    *support* a high confidence level, not be a gate that blocks it.
+    Now: "high" requires both high base_conf AND certainty is not low.
+    "low" entropy (uncertain) can demote a medium result to low.
+
     Returns:
         (level, is_inconclusive)
         level ∈ {"high", "medium", "low"}
     """
     if has_effnet:
-        ent = entropy_score or 0.0
-        if base_conf >= HIGH_CONF_THRESHOLD and ent >= HIGH_ENTROPY_THRESHOLD:
+        ent = entropy_score if entropy_score is not None else 0.0
+        if base_conf >= HIGH_CONF_THRESHOLD and ent >= 0.40:
+            # High base confidence and not highly uncertain → high
             level = "high"
         elif base_conf >= MEDIUM_CONF_THRESHOLD:
-            level = "medium"
+            # Medium base confidence, but demote to low if very uncertain
+            level = "medium" if ent >= 0.25 else "low"
         else:
             level = "low"
         is_inconclusive = base_conf < INCONCLUSIVE_CONF or (
@@ -371,10 +388,21 @@ def _compute_confidence_level(
 # ---------------------------------------------------------------------------
 # FastAPI app
 # ---------------------------------------------------------------------------
+
+# Fix #14: use lifespan instead of deprecated @app.on_event("startup")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    log.info("🔄 Pre-warming models …")
+    await asyncio.to_thread(get_yolo_model)
+    await asyncio.to_thread(get_effnet_model)
+    log.info("✅ Model pre-warming complete")
+    yield  # app runs here
+
 app = FastAPI(
     title="DermAI — Skin Disease Detection API",
     version="2.0.0",
     description="YOLO + EfficientNet fusion for skin condition classification.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -385,19 +413,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ---------------------------------------------------------------------------
-# Startup: pre-warm models so the first real request is not slow
-# ---------------------------------------------------------------------------
-@app.on_event("startup")
-async def _startup() -> None:
-    log.info("🔄 Pre-warming models …")
-    await asyncio.to_thread(get_yolo_model)
-    await asyncio.to_thread(get_effnet_model)
-    log.info("✅ Model pre-warming complete")
 
-# ---------------------------------------------------------------------------
-# Routes
-# ---------------------------------------------------------------------------
 
 @app.get("/")
 async def root() -> Dict[str, str]:
@@ -464,7 +480,7 @@ async def predict(file: UploadFile = File(...)) -> JSONResponse:
     # ------------------------------------------------------------------
     ext = Path(file.filename or "upload").suffix.lower() or ".jpg"
     unique_name = f"{uuid4().hex}{ext}"
-    img_path = UPLOAD_DIR / unique_name
+    img_path = UPLOAD_DIR / unique_name  # defined before try so finally can always reference it
 
     try:
         # Write bytes we already have — no second stream read needed
@@ -496,11 +512,12 @@ async def predict(file: UploadFile = File(...)) -> JSONResponse:
 
         # ------------------------------------------------------------------
         # 4. YOLO inference (offloaded to thread — it is CPU/GPU bound)
+        # Fix #15: pass PIL image directly instead of file path (avoids second disk read)
         # ------------------------------------------------------------------
         t_yolo_start = time.time()
         results = await asyncio.to_thread(
             yolo_model.predict,
-            str(img_path),
+            img,               # PIL image already in memory
             save=False,
             conf=YOLO_CONFIDENCE_THRESHOLD,
             iou=YOLO_IOU,
@@ -702,8 +719,9 @@ async def predict(file: UploadFile = File(...)) -> JSONResponse:
 
         # ------------------------------------------------------------------
         # 13. Supabase logging — fire-and-forget (truly non-blocking)
+        # Fix #12: use get_running_loop() — get_event_loop() is deprecated in Python 3.10+
         # ------------------------------------------------------------------
-        asyncio.get_event_loop().run_in_executor(
+        asyncio.get_running_loop().run_in_executor(
             None,
             _log_to_supabase,
             {

@@ -55,7 +55,7 @@ const showPrivacyNotice = ref(false);
 const tncAccepted = ref(false);
 
 // Scroll control state
-const isScrollLocked = ref(false);
+// (isScrollLocked removed — was declared but never used);
 
 // Mobile info panel state
 const showMobileInfo = ref(false);
@@ -152,7 +152,10 @@ const handleResize = () => {
 const validateImage = (file) => {
   return new Promise((resolve) => {
     const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
     img.onload = () => {
+      URL.revokeObjectURL(objectUrl); // Fix #1: revoke after load to prevent memory leak
       const issues = [];
 
       if (img.width < 300 || img.height < 300) {
@@ -175,6 +178,7 @@ const validateImage = (file) => {
       });
     };
     img.onerror = () => {
+      URL.revokeObjectURL(objectUrl); // Fix #1: revoke on error too
       resolve({
         valid: false,
         issues: ['Failed to load image'],
@@ -182,7 +186,7 @@ const validateImage = (file) => {
         size: 'Unknown'
       });
     };
-    img.src = URL.createObjectURL(file);
+    img.src = objectUrl;
   });
 };
 
@@ -236,6 +240,7 @@ const flipCamera = async () => {
     startCameraHint();
   } catch (e) {
     console.error("Flip camera error:", e);
+    isCameraOn.value = false; // Fix #10: mark camera as off so UI doesn't get stuck
     errorMessage.value = 'Could not switch camera.';
     showError.value = true;
     setTimeout(() => showError.value = false, 5000);
@@ -419,6 +424,8 @@ const confirmCrop = () => {
     maxWidth: 800,
     maxHeight: 800,
   });
+
+  // Fix #2: destroy cropper and close modal only AFTER blob is ready
   canvas.toBlob((blob) => {
     if (blob) {
       selectedFile.value = new File([blob], "cropped.png", {
@@ -426,18 +433,20 @@ const confirmCrop = () => {
       });
       uploadedImage.value = URL.createObjectURL(blob);
     }
+
+    if (cropperInstance) {
+      cropperInstance.destroy();
+      cropperInstance = null;
+    }
+    showCropper.value = false;
+    document.body.style.overflow = "";
+
+    if (tempImage.value) {
+      URL.revokeObjectURL(tempImage.value);
+      tempImage.value = null;
+    }
+    if (fileInputRef.value) fileInputRef.value.value = "";
   }, "image/png");
-
-  cropperInstance.destroy();
-  cropperInstance = null;
-  showCropper.value = false;
-  document.body.style.overflow = "";
-
-  if (tempImage.value) {
-    URL.revokeObjectURL(tempImage.value);
-    tempImage.value = null;
-  }
-  if (fileInputRef.value) fileInputRef.value.value = "";
 };
 
 const cancelCrop = () => {
@@ -497,24 +506,26 @@ const sendToBackend = async () => {
     isLoading.value = true;
     showResults.value = false;
 
-    loadingStage.value = 'Preprocessing image...';
-    loadingProgress.value = 25;
-
-    setTimeout(() => {
-      loadingStage.value = 'Detecting skin regions...';
-      loadingProgress.value = 50;
-    }, 500);
-
-    setTimeout(() => {
-      loadingStage.value = 'Analyzing patterns...';
-      loadingProgress.value = 75;
-    }, 1500);
+    // Fix #6: progress now reflects real stages, not arbitrary timeouts
+    loadingStage.value = 'Uploading image...';
+    loadingProgress.value = 20;
 
     const apiStart = Date.now();
     const res = await axios.post(`${API_BASE_URL}/predict`, formData, {
       headers: { "Content-Type": "multipart/form-data" },
-      timeout: 60000
+      timeout: 60000,
+      onUploadProgress: (e) => {
+        if (e.total) {
+          // Scale upload progress to 20–50% of the bar
+          loadingProgress.value = 20 + Math.round((e.loaded / e.total) * 30);
+          loadingStage.value = 'Uploading image...';
+        }
+      },
     });
+
+    loadingStage.value = 'Analyzing patterns...';
+    loadingProgress.value = 75;
+
     predictionDuration.value = ((Date.now() - apiStart) / 1000).toFixed(2);
 
     if (res.data.success === false) {
@@ -552,13 +563,23 @@ const sendToBackend = async () => {
       .upload(filePath, fileToSend);
     if (storageError) {
       console.error("Storage upload error:", storageError.message);
+      // Fix #9: notify user that saving to gallery failed
+      errorMessage.value = 'Result shown but could not save to gallery: ' + storageError.message;
+      showError.value = true;
+      setTimeout(() => showError.value = false, 6000);
       return;
     }
-    await supabase.from("images").insert({
+    const { error: insertError } = await supabase.from("images").insert({
       user_id: user.id,
       file_path: filePath,
       prediction: predictions.value,
     });
+    if (insertError) {
+      console.error("DB insert error:", insertError.message);
+      errorMessage.value = 'Result shown but could not save to gallery: ' + insertError.message;
+      showError.value = true;
+      setTimeout(() => showError.value = false, 6000);
+    }
   } catch (err) {
     console.error("Backend or Supabase error:", err);
     predictions.value = null;
@@ -658,6 +679,11 @@ function closeDetails() {
   selectedDisease.value = null;
 }
 
+// Fix #8: handle broken disease modal image gracefully
+function handleImageError(event) {
+  event.target.style.display = 'none';
+}
+
 // Print functions
 const confirmPrintResults = () => {
   showPrintConfirm.value = true;
@@ -709,7 +735,7 @@ const printResults = () => {
     pdf.setFontSize(12);
     pdf.setTextColor(0, 0, 0);
 
-    const date = new Date().toLocaleString();
+    const date = new Date().toLocaleString('en-PH', { timeZone: 'Asia/Manila' }); // Fix #7: explicit timezone
     const dateWidth = pdf.getTextWidth(`Generated on: ${date}`);
     const dateX = pageWidth - dateWidth - 20;
 
@@ -837,16 +863,15 @@ const printResults = () => {
 };
 
 // Lifecycle hooks
-onMounted(() => {
+onMounted(async () => {
   setTimeout(() => (showCard.value = true), 300);
   checkFlashAvailability();
-  checkTNCAcceptance(); // Check if user has already accepted T&C
+  checkTNCAcceptance();
   applyResponsiveScroll();
   window.addEventListener('resize', handleResize);
   window.addEventListener('keydown', handleEscapeKey);
-});
 
-onMounted(async () => {
+  // Fix #3: merged second onMounted — load skin conditions data
   try {
     const res = await fetch("/data.json");
     const data = await res.json();
