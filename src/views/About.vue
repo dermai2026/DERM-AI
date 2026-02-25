@@ -94,7 +94,7 @@ const coreValues = ref([
 
         <div class="flex justify-center order-1 lg:order-2" data-aos="fade-left">
           <img
-            src="/src/assets/Group_pic_2.jpg"
+            src="/src/assets/Group_pic_3.jpg"
             alt="DERM-AI Team Photo"
             class="rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-lg object-cover transform hover:scale-105 transition-transform duration-500 h-[250px] sm:h-[300px] md:h-auto"
           />

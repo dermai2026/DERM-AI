@@ -92,40 +92,40 @@ watch(showGuide, (val) => { // Watch for changes to showGuide to toggle body ove
 <template>
   <div class="flex flex-col items-center justify-center min-h-[calc(99vh-64px)]
            bg-gradient-to-b from-white to-blue-50
-           relative overflow-hidden px-6 pt-15 lg:pt:0 transition-colors duration-300">
+           relative overflow-hidden px-4 sm:px-6 transition-colors duration-300">
     <!-- Blurred Background Shapes -->
     <div class="absolute top-10 left-10 w-32 h-32 bg-blue-200/30 rounded-full blur-2xl"></div>
     <div class="absolute bottom-16 right-16 w-40 h-40 bg-blue-300/20 rounded-full blur-3xl"></div>
 
     <div
-      class="relative w-full max-w-6xl flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16 z-10 transition duration-300 mt-20 mb-16 lg:mt-10 lg:mb-10"
+      class="relative w-full max-w-6xl flex flex-col lg:flex-row items-center justify-center gap-3 sm:gap-6 lg:gap-16 z-10 transition duration-300 mt-4 mb-4 lg:mt-10 lg:mb-10"
       :class="{ 'blur-sm opacity-70': showGuide }">
       <!-- LIVE OPTION -->
       <transition name="fade-slide" appear>
         <div class="flex-1 w-full max-w-sm lg:max-w-md flex flex-col items-center text-center
-                 py-10 px-6 sm:px-8 rounded-2xl shadow-lg
+                 py-5 sm:py-10 px-4 sm:px-8 rounded-2xl shadow-lg
                  bg-white
                  hover:scale-[1.02] hover:shadow-2xl
                  transition-transform duration-300">
           <div
-            class="w-14 h-14 sm:w-16 sm:h-16 mb-4 flex items-center justify-center bg-blue-100 rounded-full shadow-md">
+            class="w-10 h-10 sm:w-16 sm:h-16 mb-2 sm:mb-4 flex items-center justify-center bg-blue-100 rounded-full shadow-md">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"
-              class="w-7 h-7 sm:w-8 sm:h-8 text-blue-600">
+              class="w-5 h-5 sm:w-8 sm:h-8 text-blue-600">
               <path
                 d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z" />
               <path
                 d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0" />
             </svg>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-700 mb-4 sm:mb-6">Live</h2>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-blue-700 mb-2 sm:mb-6">Live</h2>
 
-          <p class="text-gray-600 mb-8 sm:mb-10 text-justify leading-relaxed text-sm sm:text-base">
+          <p class="text-gray-600 mb-4 sm:mb-10 text-justify leading-relaxed text-xs sm:text-base">
             Use your device's camera to scan your skin in real-time. This method provides
             an instant preview of possible conditions…
           </p>
 
-          <button @click="openGuide('live')" class="px-6 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-blue-600 to-blue-400
-                   text-white rounded-full font-semibold text-base sm:text-lg
+          <button @click="openGuide('live')" class="px-5 sm:px-8 py-1.5 sm:py-3 bg-gradient-to-r from-blue-600 to-blue-400
+                   text-white rounded-full font-semibold text-sm sm:text-lg
                    hover:opacity-90 active:scale-95 transition">
             Start Live Scan
           </button>
@@ -141,7 +141,7 @@ watch(showGuide, (val) => { // Watch for changes to showGuide to toggle body ove
         <div class="w-px h-12 sm:h-16 bg-blue-300"></div>
       </div>
 
-      <div class="flex lg:hidden items-center w-full my-6">
+      <div class="flex lg:hidden items-center w-full my-1">
         <div class="flex-grow h-px bg-blue-300"></div>
         <span class="mx-3 bg-white text-blue-600 px-3 py-1 rounded-full shadow">OR</span>
         <div class="flex-grow h-px bg-blue-300"></div>
@@ -149,27 +149,27 @@ watch(showGuide, (val) => { // Watch for changes to showGuide to toggle body ove
       <!-- UPLOAD OPTION -->
       <transition name="fade-slide" appear>
         <div class="flex-1 w-full max-w-sm lg:max-w-md flex flex-col items-center text-center
-                 py-10 px-6 sm:px-8 rounded-2xl shadow-lg
+                 py-5 sm:py-10 px-4 sm:px-8 rounded-2xl shadow-lg
                  bg-white
                  hover:scale-[1.02] hover:shadow-2xl
                  transition-transform duration-300">
           <div
-            class="w-14 h-14 sm:w-16 sm:h-16 mb-4 flex items-center justify-center bg-blue-100 rounded-full shadow-md">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 sm:w-8 sm:h-8 text-blue-600" fill="none"
+            class="w-10 h-10 sm:w-16 sm:h-16 mb-2 sm:mb-4 flex items-center justify-center bg-blue-100 rounded-full shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-8 sm:h-8 text-blue-600" fill="none"
               viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M4 4v16h16V4H4zm8 12v-4m0 0v-4m0 4h4m-4 0H8" />
             </svg>
           </div>
 
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-blue-700 mb-4 sm:mb-6">Upload</h2>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-blue-700 mb-2 sm:mb-6">Upload</h2>
 
-          <p class="text-gray-600 mb-8 sm:mb-10 text-justify leading-relaxed text-sm sm:text-base">
+          <p class="text-gray-600 mb-4 sm:mb-10 text-justify leading-relaxed text-xs sm:text-base">
             Upload a clear photo of your skin condition. This method ensure a clear image for scanning and detection of possible skin condition…
           </p>
 
-          <button @click="openGuide('upload')" class="px-6 sm:px-8 py-2 sm:py-3 bg-gradient-to-r from-blue-600 to-blue-400
-                   text-white rounded-full font-semibold text-base sm:text-lg
+          <button @click="openGuide('upload')" class="px-5 sm:px-8 py-1.5 sm:py-3 bg-gradient-to-r from-blue-600 to-blue-400
+                   text-white rounded-full font-semibold text-sm sm:text-lg
                    hover:opacity-90 active:scale-95 transition">
             Upload Image
           </button>

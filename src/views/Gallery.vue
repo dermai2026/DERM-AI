@@ -2,6 +2,8 @@
 import { ref, onMounted } from "vue";
 import { supabase } from "@/supabase";
 import BottomNav from "../components/Footer.vue";
+import { jsPDF } from "jspdf";
+import logoSrc from "@/assets/Logo(BlackAi).jpg";
 
 const images = ref([]); // Array to hold fetched images
 const loading = ref(true); // Loading state
@@ -11,6 +13,10 @@ const selectedImage = ref(null); // Image selected for fullscreen view
 const loadedImages = ref({}); // Track loaded images for fade-in effect
 const showDeleteConfirm = ref(false);
 const imageToDelete = ref(null);
+
+// Print state
+const showPrintConfirm = ref(false);
+const imageToPrint = ref(null);
 
 const fetchImages = async () => { //  Fetch images from Supabase
   loading.value = true;
@@ -87,7 +93,6 @@ const deleteConfirmedImage = async () => {
   }
 };
 
-
 const openImage = (img) => { // Open image in fullscreen modal
   selectedImage.value = img;
 };
@@ -98,6 +103,191 @@ const closeImage = () => { // Close fullscreen modal
 
 const markImageLoaded = (id) => { // Mark image as loaded for fade-in effect
   loadedImages.value[id] = true;
+};
+
+// Print functions
+const confirmPrintResults = (img) => {
+  imageToPrint.value = img;
+  showPrintConfirm.value = true;
+};
+
+const printResults = () => {
+  showPrintConfirm.value = false;
+
+  const img = imageToPrint.value;
+  if (!img || !img.prediction) return;
+
+  const predictions = img.prediction;
+  const scanDate = new Date(img.created_at).toLocaleString();
+
+  const pdf = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+  });
+
+  let y = 20;
+
+  const logo = new Image();
+  logo.src = logoSrc;
+
+  logo.onload = () => {
+    const logoWidth = 55;
+    const logoHeight = 25;
+    const logoX = 20;
+    const logoY = y - 8;
+
+    pdf.addImage(logo, "PNG", logoX, logoY, logoWidth, logoHeight);
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(0, 51, 153);
+    pdf.setFontSize(18);
+
+    const title = "DermAI Results & Analysis";
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const textWidth = pdf.getTextWidth(title);
+    const titleX = pageWidth - textWidth - 20;
+
+    pdf.text(title, titleX, y);
+    y += 10;
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(12);
+    pdf.setTextColor(0, 0, 0);
+
+    const generatedDate = new Date().toLocaleString();
+    const dateWidth = pdf.getTextWidth(`Generated on: ${generatedDate}`);
+    const dateX = pageWidth - dateWidth - 20;
+    pdf.text(`Generated on: ${generatedDate}`, dateX, y);
+    y += 6;
+
+    // Scan date (original scan timestamp from gallery record)
+    const scanDateWidth = pdf.getTextWidth(`Scan date: ${scanDate}`);
+    const scanDateX = pageWidth - scanDateWidth - 20;
+    pdf.text(`Scan date: ${scanDate}`, scanDateX, y);
+    y += 8;
+
+    pdf.setDrawColor(100, 149, 237);
+    pdf.line(20, y, 190, y);
+    y += 10;
+
+    pdf.setFont("helvetica", "italic");
+    pdf.text("Model: YOLO + EfficientNet Fusion (Top 3 Predictions)", 20, y);
+    y += 12;
+
+    // Try to embed the scan image
+    if (img.url) {
+      try {
+        const scanImg = new Image();
+        scanImg.crossOrigin = "anonymous";
+        scanImg.src = img.url;
+        scanImg.onload = () => {
+          const imgWidth = 90;
+          const imgHeight = 90;
+          const x = (210 - imgWidth) / 2;
+          pdf.addImage(scanImg, "PNG", x, y, imgWidth, imgHeight);
+          y += imgHeight + 10;
+          addResultsSection(pdf, y, predictions);
+        };
+        scanImg.onerror = () => {
+          // If CORS or network blocks the image, skip it and go to results
+          addResultsSection(pdf, y, predictions);
+        };
+        return;
+      } catch (error) {
+        console.error("Image failed to load:", error);
+        addResultsSection(pdf, y, predictions);
+      }
+    } else {
+      addResultsSection(pdf, y, predictions);
+    }
+  };
+
+  function addResultsSection(pdf, yStart, predictions) {
+    let y = yStart;
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(0, 51, 153);
+    pdf.text("Top Predictions:", 20, y);
+    y += 8;
+
+    if (predictions.top1?.fused?.label) {
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(0, 51, 153);
+      pdf.text(`TOP 1: ${predictions.top1.fused.label}`, 25, y);
+      y += 6;
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(26, 43, 255);
+      pdf.text(
+        `Fused: ${predictions.top1.fused.label} (${(predictions.top1.fused.confidence * 100).toFixed(1)}%)`,
+        30, y
+      );
+      y += 6;
+
+      if (predictions.top1.effnet?.label) {
+        pdf.setTextColor(0, 0, 0);
+        pdf.setFont("helvetica", "normal");
+        pdf.text(
+          `EffNet: ${predictions.top1.effnet.label} (${(predictions.top1.effnet.confidence * 100).toFixed(1)}%)`,
+          30, y
+        );
+        y += 6;
+      }
+
+      if (predictions.top1.yolo?.label) {
+        pdf.setTextColor(0, 0, 0);
+        pdf.setFont("helvetica", "normal");
+        pdf.text(
+          `YOLO: ${predictions.top1.yolo.label} (${(predictions.top1.yolo.confidence * 100).toFixed(1)}%)`,
+          30, y
+        );
+        y += 10;
+      }
+    }
+
+    if (predictions.top2?.label) {
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(0, 51, 153);
+      pdf.text(`TOP 2: ${predictions.top2.label}`, 25, y);
+      y += 6;
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(0, 0, 0);
+      pdf.text(
+        `Confidence: ${(predictions.top2.confidence * 100).toFixed(1)}%`,
+        30, y
+      );
+      y += 10;
+    }
+
+    if (predictions.top3?.label) {
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(0, 51, 153);
+      pdf.text(`TOP 3: ${predictions.top3.label}`, 25, y);
+      y += 6;
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(0, 0, 0);
+      pdf.text(
+        `Confidence: ${(predictions.top3.confidence * 100).toFixed(1)}%`,
+        30, y
+      );
+      y += 10;
+    }
+
+    pdf.setDrawColor(200, 200, 200);
+    pdf.line(20, y, 190, y);
+    y += 10;
+
+    pdf.setFont("helvetica", "italic");
+    pdf.setTextColor(150, 0, 0);
+    pdf.text(
+      "Disclaimer: Derm-AI assists in identifying possible skin conditions but is not a substitute for medical advice.",
+      20, y,
+      { maxWidth: 170 }
+    );
+
+    pdf.save(`DermAI_Results_${Date.now()}.pdf`);
+  }
 };
 
 onMounted(fetchImages); // Fetch images when component is mounted
@@ -221,17 +411,29 @@ onMounted(fetchImages); // Fetch images when component is mounted
               </span>
             </div>
 
-            <!-- Delete button -->
-            <button @click="confirmDelete(img)" :disabled="deleting === img.id" 
-              :class="[
-                'w-full py-1.5 rounded-full text-sm font-semibold shadow-md transition',
-                deleting === img.id
-                  ? 'bg-red-300 text-white cursor-wait'
-                  : 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50',
-              ]">
-              <span v-if="deleting === img.id">Deleting...</span>
-              <span v-else>Delete</span>
-            </button>
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+              <!-- Print button (only shown if prediction data exists) -->
+              <button
+                v-if="img.prediction"
+                @click="confirmPrintResults(img)"
+                class="flex-1 py-1.5 rounded-full text-sm font-semibold shadow-md transition
+                       bg-gradient-to-r from-blue-600 to-blue-400 text-white hover:scale-105 hover:shadow-blue-400/50">
+                Print Result
+              </button>
+
+              <!-- Delete button -->
+              <button @click="confirmDelete(img)" :disabled="deleting === img.id"
+                :class="[
+                  'flex-1 py-1.5 rounded-full text-sm font-semibold shadow-md transition',
+                  deleting === img.id
+                    ? 'bg-red-300 text-white cursor-wait'
+                    : 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50',
+                ]">
+                <span v-if="deleting === img.id">Deleting...</span>
+                <span v-else>Delete</span>
+              </button>
+            </div>
           </div>
         </div>
       </transition-group>
@@ -279,6 +481,43 @@ onMounted(fetchImages); // Fetch images when component is mounted
       </div>
     </transition>
 
+  <!-- Print Confirmation Modal -->
+  <transition name="modal-fade">
+    <div
+      v-if="showPrintConfirm"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4"
+      @click.self="showPrintConfirm = false"
+    >
+      <div class="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full transform transition-all">
+        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+        </div>
+
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Print Results?</h2>
+        <p class="text-gray-600 mb-6">
+          This will generate a PDF containing your analysis results. Make sure your printer is ready.
+        </p>
+
+        <div class="flex gap-3">
+          <button
+            @click="showPrintConfirm = false"
+            class="flex-1 px-6 py-3 rounded-xl bg-gray-200 text-gray-800 font-semibold hover:bg-gray-300 transition-all duration-300"
+          >
+            Cancel
+          </button>
+          <button
+            @click="printResults"
+            class="flex-1 px-6 py-3 rounded-xl bg-blue-500 text-white font-semibold hover:bg-blue-600 transition-all duration-300 transform hover:scale-105"
+          >
+            Print
+          </button>
+        </div>
+      </div>
+    </div>
+  </transition>
 
     <!-- Fullscreen modal -->
     <transition name="scale-fade">

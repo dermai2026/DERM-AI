@@ -29,6 +29,9 @@ const predictions = ref(null);
 const selectedFile = ref(null);
 const photoCaptured = ref(false); // true after camera snapshot taken, before prediction
 
+// Ref for auto-scrolling to results
+const resultsRef = ref(null);
+
 // Loading progress
 const loadingStage = ref('');
 const loadingProgress = ref(0);
@@ -522,11 +525,13 @@ const sendToBackend = async () => {
     loadingStage.value = 'Finalizing results...';
     loadingProgress.value = 90;
 
-    setTimeout(() => {
+    setTimeout(async () => {
       isLoading.value = false;
       showResults.value = true;
       loadingProgress.value = 100;
       photoCaptured.value = false;
+      await nextTick();
+      resultsRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 1000);
 
     const {
@@ -1333,6 +1338,7 @@ watch(showCropper, () => applyResponsiveScroll());
 
         <transition name="fade-slide" appear>
           <div v-if="showResults && predictions"
+            ref="resultsRef"
             class="flex-[1.2] bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300">
             <div class="flex items-center justify-between">
               <!-- Left: Title and Subtitle -->
