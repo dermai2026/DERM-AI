@@ -32,6 +32,7 @@ const hasPredicted = ref(false);  // true after a successful prediction; resets 
 
 // Ref for auto-scrolling to results
 const resultsRef = ref(null);
+const top1Ref = ref(null);
 
 // Loading progress
 const loadingStage = ref('');
@@ -535,7 +536,7 @@ const sendToBackend = async () => {
       photoCaptured.value = false;
       hasPredicted.value = true;
       await nextTick();
-      resultsRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      (top1Ref.value || resultsRef.value)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 1000);
 
     const {
@@ -1379,7 +1380,7 @@ watch(showCropper, () => applyResponsiveScroll());
             <!-- Results Cards -->
             <div id="results-section" class="flex flex-col gap-5 flex-1">
               <!-- Top 1 Card -->
-              <div
+              <div ref="top1Ref"
                 class="flex flex-col bg-white rounded-2xl shadow-xl border-4 border-blue-600 hover:shadow-2xl transition-all duration-300">
 
                 <!-- Main Content Card -->
