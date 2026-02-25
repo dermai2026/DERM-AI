@@ -11,6 +11,7 @@ const showConfirmPassword = ref(false);
 const isLoading = ref(false);
 const showTerms = ref(false);
 const showPrivacy = ref(false);
+const showEmailExistsModal = ref(false);
 
 const router = useRouter();
 const isGoogleSignup = ref(false);
@@ -18,7 +19,6 @@ const isGoogleSignup = ref(false);
 onMounted(() => {
   document.body.style.overflow = 'hidden';
   document.documentElement.style.overflow = 'hidden';
-
 });
 
 onUnmounted(() => {
@@ -56,17 +56,23 @@ const register = async () => {
     return;
   }
 
+  isLoading.value = true;
+
   try {
     if (isGoogleSignup.value) {
-      // Start Google OAuth
       await handleGoogleSignup();
     } else {
-      // Regular email/password sign-up
       const { data, error } = await supabase.auth.signUp({
         email: email.value,
         password: password.value,
       });
       if (error) throw error;
+
+      // Supabase returns a user with identities: [] when the email is already registered
+      if (data.user && data.user.identities && data.user.identities.length === 0) {
+        showEmailExistsModal.value = true;
+        return;
+      }
 
       // Save privacy acceptance
       if (data.user) {
@@ -82,7 +88,17 @@ const register = async () => {
     }
   } catch (error) {
     console.error("Registration error:", error.message);
-    alert(error.message);
+    const msg = error.message?.toLowerCase() || "";
+    if (
+      msg.includes("user already registered") ||
+      msg.includes("already registered") ||
+      msg.includes("email already") ||
+      msg.includes("email address is already")
+    ) {
+      showEmailExistsModal.value = true;
+    } else {
+      alert(error.message);
+    }
   } finally {
     isLoading.value = false;
   }
@@ -91,7 +107,6 @@ const register = async () => {
 // Handle Google Sign Up after privacy acceptance
 const handleGoogleSignup = async () => {
   isLoading.value = true;
-
   try {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -99,9 +114,7 @@ const handleGoogleSignup = async () => {
         redirectTo: "https://dermai-woad.vercel.app/home",
       },
     });
-
     if (error) throw error;
-
     console.log("Google Sign Up started:", data);
   } catch (error) {
     console.error("Google sign up error:", error.message);
@@ -109,6 +122,12 @@ const handleGoogleSignup = async () => {
   } finally {
     isLoading.value = false;
   }
+};
+
+// Redirect to login with email pre-filled
+const redirectToLogin = () => {
+  showEmailExistsModal.value = false;
+  router.push({ path: '/login', query: { email: email.value } });
 };
 
 // Handle Enter key press
@@ -167,7 +186,8 @@ const handleKeyPress = (event) => {
               <!-- Email input -->
               <div class="space-y-1">
                 <label class="text-xs sm:text-sm font-semibold text-gray-700 ml-1">Email Address</label>
-                <input v-model="email" type="email" placeholder="Enter your email" @keypress="handleKeyPress" class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
+                <input v-model="email" type="email" placeholder="Enter your email" @keypress="handleKeyPress"
+                  class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
                          focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200
                          hover:border-gray-300" />
               </div>
@@ -177,7 +197,8 @@ const handleKeyPress = (event) => {
                 <label class="text-xs sm:text-sm font-semibold text-gray-700 ml-1">Password</label>
                 <div class="relative">
                   <input v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="Create a password"
-                    @keypress="handleKeyPress" class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
+                    @keypress="handleKeyPress"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
                            focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200
                            hover:border-gray-300 pr-10" />
                   <button type="button" @click="showPassword = !showPassword"
@@ -202,7 +223,8 @@ const handleKeyPress = (event) => {
                 <label class="text-xs sm:text-sm font-semibold text-gray-700 ml-1">Confirm Password</label>
                 <div class="relative">
                   <input v-model="confirmPassword" :type="showConfirmPassword ? 'text' : 'password'"
-                    placeholder="Confirm your password" @keypress="handleKeyPress" class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
+                    placeholder="Confirm your password" @keypress="handleKeyPress"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm lg:text-base font-medium text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl
                            focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200
                            hover:border-gray-300 pr-10" />
                   <button type="button" @click="showConfirmPassword = !showConfirmPassword"
@@ -231,7 +253,8 @@ const handleKeyPress = (event) => {
 
               <!-- Register button -->
               <div class="pt-0.5">
-                <button @click="register" :disabled="isLoading" class="w-full py-2 sm:py-2.5 px-6 font-bold bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] hover:from-[#0E67F6] hover:to-[#3F86F9] 
+                <button @click="register" :disabled="isLoading"
+                  class="w-full py-2 sm:py-2.5 px-6 font-bold bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] hover:from-[#0E67F6] hover:to-[#3F86F9] 
                          text-white text-sm lg:text-base rounded-xl transition-all duration-300 
                          transform hover:scale-[1.02] shadow-lg hover:shadow-xl
                          disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
@@ -260,7 +283,8 @@ const handleKeyPress = (event) => {
 
               <!-- Google button -->
               <div>
-                <button @click="registerWithGoogle" :disabled="isLoading" class="flex items-center gap-2 w-full py-2 sm:py-2.5 justify-center bg-white hover:bg-gray-50 font-semibold text-sm lg:text-base 
+                <button @click="registerWithGoogle" :disabled="isLoading"
+                  class="flex items-center gap-2 w-full py-2 sm:py-2.5 justify-center bg-white hover:bg-gray-50 font-semibold text-sm lg:text-base 
                          text-gray-700 border-2 border-gray-300 rounded-xl transition-all duration-200
                          hover:border-gray-400 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
                   <img src="/src/components/icons/google_logo.svg" alt="Google Logo" class="w-4 h-4 lg:w-5 lg:h-5" />
@@ -299,7 +323,43 @@ const handleKeyPress = (event) => {
       </div>
     </div>
 
-    <div v-if="showTerms" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center pt-20 z-50 p-4"
+    <!-- Email Already Exists Modal -->
+    <div v-if="showEmailExistsModal"
+      class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+      <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-5 flex items-center gap-3">
+          <div class="bg-white/20 rounded-full p-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h2 class="text-lg font-bold text-white">Email Already Registered</h2>
+        </div>
+        <div class="p-6 text-center space-y-3">
+          <p class="text-gray-700 text-sm leading-relaxed">
+            The email address <span class="font-semibold text-[#0E67F6]">{{ email }}</span> is already associated
+            with an account.
+          </p>
+          <p class="text-gray-500 text-xs">Would you like to log in instead?</p>
+        </div>
+        <div class="px-6 pb-6 flex flex-col gap-2">
+          <button @click="redirectToLogin"
+            class="w-full py-2.5 bg-gradient-to-r from-[#3F86F9] to-[#0E67F6] hover:from-[#0E67F6] hover:to-[#3F86F9] text-white font-semibold rounded-xl transition-all duration-300 shadow-md hover:shadow-lg text-sm">
+            Go to Login
+          </button>
+          <button @click="showEmailExistsModal = false"
+            class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold rounded-xl transition-all duration-200 text-sm">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terms of Service Modal -->
+    <div v-if="showTerms"
+      class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center pt-20 z-50 p-4"
       @click.self="showTerms = false">
       <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
         <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">
@@ -327,41 +387,32 @@ const handleKeyPress = (event) => {
             <h3 class="text-xl font-bold text-gray-900">3. Medical Disclaimer</h3>
             <p class="leading-relaxed">
               DermAI does not provide medical advice, diagnosis, or treatment. Always seek the advice of your
-              physician or
-              other qualified health provider with any questions you may have regarding a medical condition. Never
-              disregard
-              professional medical advice or delay in seeking it because of something you have read or learned through
-              DermAI.
+              physician or other qualified health provider with any questions you may have regarding a medical
+              condition. Never disregard professional medical advice or delay in seeking it because of something you
+              have read or learned through DermAI.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">4. User Responsibilities</h3>
             <p class="leading-relaxed">
-              You agree to provide accurate information, maintain the security of your account, and use the service in
-              compliance with all applicable laws and regulations. You are responsible for all activities that occur
-              under
-              your account.
+              You agree to provide accurate information, maintain the security of your account, and use the service
+              in compliance with all applicable laws and regulations. You are responsible for all activities that
+              occur under your account.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">5. Limitation of Liability</h3>
             <p class="leading-relaxed">
               DermAI and its creators shall not be liable for any indirect, incidental, special, consequential, or
-              punitive
-              damages resulting from your use of or inability to use the service. We do not guarantee the accuracy,
-              reliability,
-              or completeness of any content provided through the service.
+              punitive damages resulting from your use of or inability to use the service. We do not guarantee the
+              accuracy, reliability, or completeness of any content provided through the service.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">6. Changes to Terms</h3>
             <p class="leading-relaxed">
               We reserve the right to modify these terms at any time. Your continued use of DermAI after any such
-              changes
-              constitutes your acceptance of the new terms.
+              changes constitutes your acceptance of the new terms.
             </p>
           </section>
         </div>
@@ -375,7 +426,8 @@ const handleKeyPress = (event) => {
     </div>
 
     <!-- Privacy Policy Modal -->
-    <div v-if="showPrivacy" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center pt-20 z-50 p-4"
+    <div v-if="showPrivacy"
+      class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center pt-20 z-50 p-4"
       @click.self="showPrivacy = false">
       <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
         <div class="bg-gradient-to-r from-[#0E67F6] to-[#3F86F9] p-6 flex justify-between items-center">
@@ -393,12 +445,10 @@ const handleKeyPress = (event) => {
             <h3 class="text-xl font-bold text-gray-900">1. Information We Collect</h3>
             <p class="leading-relaxed">
               We collect information you provide directly to us, including your email address, account credentials,
-              and
-              images you upload for skin analysis. We also collect usage data and device information when you interact
-              with our service.
+              and images you upload for skin analysis. We also collect usage data and device information when you
+              interact with our service.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">2. How We Use Your Information</h3>
             <p class="leading-relaxed">
@@ -407,7 +457,6 @@ const handleKeyPress = (event) => {
               are processed by our AI model and may be used anonymously to improve our service.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">3. Data Security</h3>
             <p class="leading-relaxed">
@@ -416,7 +465,6 @@ const handleKeyPress = (event) => {
               strive to protect your data, we cannot guarantee its absolute security.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">4. Image Data</h3>
             <p class="leading-relaxed">
@@ -425,7 +473,6 @@ const handleKeyPress = (event) => {
               images at any time by contacting us.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">5. Third-Party Services</h3>
             <p class="leading-relaxed">
@@ -433,7 +480,6 @@ const handleKeyPress = (event) => {
               identify you. These services have their own privacy policies governing their use of information.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">6. Your Rights</h3>
             <p class="leading-relaxed">
@@ -442,7 +488,6 @@ const handleKeyPress = (event) => {
               privacy@dermai.com.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">7. Changes to Privacy Policy</h3>
             <p class="leading-relaxed">
@@ -450,7 +495,6 @@ const handleKeyPress = (event) => {
               new privacy policy on this page and updating the "Last updated" date.
             </p>
           </section>
-
           <section class="space-y-2">
             <h3 class="text-xl font-bold text-gray-900">8. Contact Us</h3>
             <p class="leading-relaxed">
@@ -467,5 +511,6 @@ const handleKeyPress = (event) => {
         </div>
       </div>
     </div>
+
   </div>
 </template>

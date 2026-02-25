@@ -1350,30 +1350,28 @@ watch(showCropper, () => applyResponsiveScroll());
           <div v-if="showResults && predictions"
             ref="resultsRef"
             class="flex-[1.2] bg-white rounded-2xl shadow-xl border border-blue-100/50 flex flex-col justify-between p-5 sm:p-7 space-y-5 hover:shadow-2xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-              <!-- Left: Title and Subtitle -->
-              <div class="text-left space-y-1">
+            <div class="flex items-start justify-between gap-3">
+              <!-- Left: Title, Subtitle, and Prediction Time -->
+              <div class="text-left space-y-1 min-w-0">
                 <h2 class="text-lg sm:text-2xl font-extrabold text-blue-700">
                   Results & Analysis
                 </h2>
-                <div class="flex items-center gap-2">
-                  <p class="text-xs sm:text-sm text-gray-600">
-                    YOLO + EfficientNet Fusion (Top 3)
-                  </p>
-                  <span v-if="predictionDuration"
-                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-xs text-blue-600 font-medium">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    {{ predictionDuration }}s
-                  </span>
-                </div>
+                <p class="text-xs sm:text-sm text-gray-600">
+                  YOLO + EfficientNet Fusion (Top 3)
+                </p>
+                <span v-if="predictionDuration"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-xs text-blue-600 font-medium">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Prediction time: {{ predictionDuration }}s
+                </span>
               </div>
 
               <!-- Right: Print Button -->
               <button @click="confirmPrintResults"
-                class="text-sm sm:text-base font-semibold text-white bg-blue-700 px-4 py-2 rounded-lg shadow hover:bg-blue-800 transition-all duration-200">
+                class="flex-shrink-0 text-sm sm:text-base font-semibold text-white bg-blue-700 px-4 py-2 rounded-lg shadow hover:bg-blue-800 transition-all duration-200 whitespace-nowrap">
                 Print Result
               </button>
             </div>
