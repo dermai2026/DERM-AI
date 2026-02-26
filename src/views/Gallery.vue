@@ -63,6 +63,7 @@ const fetchImages = async () => { //  Fetch images from Supabase
 };
 
 const confirmDelete = (img) => {
+  if (deleting.value !== null) return; // Block if another deletion is in progress
   imageToDelete.value = img;
   showDeleteConfirm.value = true;
 };
@@ -423,12 +424,14 @@ onMounted(fetchImages); // Fetch images when component is mounted
               </button>
 
               <!-- Delete button -->
-              <button @click="confirmDelete(img)" :disabled="deleting === img.id"
+              <button @click="confirmDelete(img)" :disabled="deleting !== null"
                 :class="[
                   'flex-1 py-1.5 rounded-full text-sm font-semibold shadow-md transition',
                   deleting === img.id
                     ? 'bg-red-300 text-white cursor-wait'
-                    : 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50',
+                    : deleting !== null
+                      ? 'bg-red-200 text-white cursor-not-allowed opacity-60'
+                      : 'bg-gradient-to-r from-red-500 to-red-600 text-white hover:scale-105 hover:shadow-red-400/50',
                 ]">
                 <span v-if="deleting === img.id">Deleting...</span>
                 <span v-else>Delete</span>
