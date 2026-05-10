@@ -30,3 +30,18 @@ coverage
 *.tsbuildinfo
 
 backend/models/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Electron builds
+release/
+
+# Environment
+.env
+
+# Python
+__pycache__/
+*.pyc

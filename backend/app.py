@@ -21,6 +21,14 @@ from tensorflow.keras.applications.efficientnet import preprocess_input
 # Optional Supabase logging
 from supabase_config import log_prediction_result
 
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
 # ---------------------------------------------------------------------------
 # Environment / cache
 # ---------------------------------------------------------------------------
