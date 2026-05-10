@@ -57,9 +57,14 @@ const login = async () => {
 const loginWithGoogle = async () => {
   isLoading.value = true;
   try {
-    const redirectUrl = import.meta.env.DEV
-      ? 'http://localhost:5173/home'
-      : 'https://dermai-woad.vercel.app/home';
+    const isElectron = navigator.userAgent.includes('Electron') || 
+                       window.location.protocol === 'file:'
+
+    const redirectUrl = isElectron
+      ? 'dermaid://auth/callback'
+      : import.meta.env.DEV
+        ? 'http://localhost:5173/home'
+        : 'https://dermai-woad.vercel.app/home';
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -67,6 +72,9 @@ const loginWithGoogle = async () => {
         redirectTo: redirectUrl,
       },
     });
+
+    if (error) throw error;
+    console.log("Google login started:", data);
 
     if (error) throw error;
 

@@ -463,12 +463,41 @@ const cancelCrop = () => {
   if (fileInputRef.value) fileInputRef.value.value = "";
 };
 
+// ============================================================
+// FIX: waitForSession — polls until Supabase session is stable
+// Solves the Google OAuth double-fire race condition where the
+// session isn't ready on first SIGNED_IN event.
+// ============================================================
+const waitForSession = async (maxWait = 4000) => {
+  // Fast path — session already exists
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) return session;
+
+  // Slow path — poll every 250ms until session settles (Google OAuth)
+  return new Promise((resolve) => {
+    const start = Date.now();
+    const interval = setInterval(async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session || Date.now() - start > maxWait) {
+        clearInterval(interval);
+        resolve(session ?? null);
+      }
+    }, 250);
+  });
+};
+
 // Predict + Save
 const canPredict = computed(() => {
   return (isCameraOn.value || uploadedImage.value !== null) && !isLoading.value && !hasPredicted.value;
 });
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = (
+  window?.process?.type === 'renderer' ||
+  navigator.userAgent.includes('Electron') ||
+  window.location.protocol === 'file:'
+)
+  ? 'http://127.0.0.1:8000'
+  : import.meta.env.VITE_API_BASE_URL;
 
 // Step 1: capture frame from camera and show preview
 const takePhoto = async () => {
@@ -499,6 +528,18 @@ const sendToBackend = async () => {
     return;
   }
 
+  // ✅ FIX: Wait for a valid session before hitting the backend.
+  // Google OAuth fires onAuthStateChange twice; the first event arrives
+  // before the session is fully committed, causing the predict call to
+  // fail. Polling getSession() ensures we have a stable token.
+  const session = await waitForSession();
+  if (!session) {
+    errorMessage.value = 'Your session is not ready yet. Please try again or re-login.';
+    showError.value = true;
+    setTimeout(() => showError.value = false, 5000);
+    return;
+  }
+
   const formData = new FormData();
   formData.append("file", fileToSend);
 
@@ -512,7 +553,13 @@ const sendToBackend = async () => {
 
     const apiStart = Date.now();
     const res = await axios.post(`${API_BASE_URL}/predict`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
+      headers: {
+        "Content-Type": "multipart/form-data",
+        // ✅ FIX: Attach the Bearer token so the backend can authenticate
+        // the request. Without this, Google OAuth users get 401/connection
+        // refused on the very first predict attempt.
+        "Authorization": `Bearer ${session.access_token}`,
+      },
       timeout: 60000,
       onUploadProgress: (e) => {
         if (e.total) {
@@ -550,11 +597,12 @@ const sendToBackend = async () => {
       (top1Ref.value || resultsRef.value)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 1000);
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    // ✅ FIX: Use session.user directly instead of a second getUser() call.
+    // This avoids an extra async round-trip that could also race on
+    // Google OAuth, and session.user is already available from above.
+    const user = session.user;
     if (!user) {
-      console.error("User not logged in!");
+      console.error("User not found in session!");
       return;
     }
     const filePath = `${user.id}/${Date.now()}_${fileToSend.name}`;
@@ -873,7 +921,7 @@ onMounted(async () => {
 
   // Fix #3: merged second onMounted — load skin conditions data
   try {
-    const res = await fetch("/data.json");
+    const res = await fetch("./data.json");
     const data = await res.json();
     skinConditions.value = data.skinConditions;
     console.log("✅ Skin conditions loaded:", skinConditions.value);
@@ -1371,7 +1419,6 @@ watch(showCropper, () => applyResponsiveScroll());
         </transition>
 
         <!-- Results Section -->
-
         <transition name="fade-slide" appear>
           <div v-if="showResults && predictions"
             ref="resultsRef"

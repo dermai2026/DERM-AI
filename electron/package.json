@@ -1,0 +1,62 @@
+{
+  "name": "derm-ai",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "keywords": [],
+  "author": "DermAI Team",
+  "license": "ISC",
+  "description": "AI-powered dermatologic skin analysis tool",
+  "dependencies": {
+    "express": "^4.18.2",
+    "tree-kill": "^1.2.2"
+  },
+  "devDependencies": {
+    "electron": "^42.0.1",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.dermai.app",
+    "productName": "DERM AI",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "dist/**/*",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/app",
+        "to": "backend",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "dir"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "differentialPackage": false,
+      "useZip": true
+    },
+    "compression": "store",
+    "protocols": {
+      "name": "DermAI",
+      "schemes": [
+        "dermaid"
+      ]
+    }
+  }
+}

@@ -40,7 +40,7 @@ function handleImageError(event) {
 onMounted(async () => {
   try {
     isLoading.value = true
-    const res = await fetch('/data.json')
+    const res = await fetch('./data.json')
     if (!res.ok) {
       throw new Error(`HTTP error! status: ${res.status}`)
     }

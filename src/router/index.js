@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from "vue-router"
+import { createRouter, createWebHistory, createWebHashHistory } from "vue-router"
 import { supabase } from "@/supabase"
 
 import Home from "../views/Home.vue"
@@ -9,9 +9,13 @@ import Login from "../views/Login.vue"
 import Scan from "../views/Scan.vue"
 import PrivacyNoticePage from "../views/PrivacyNoticePage.vue"
 
+const isElectron = navigator.userAgent.includes('Electron')
+
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
+  history: isElectron
+    ? createWebHashHistory()
+    : createWebHistory(import.meta.env.BASE_URL),
+  routes: [ 
     { path: "/", redirect: "/home" },
     { path: "/home", name: "home", component: Home },
     { path: "/about", name: "about", component: About },

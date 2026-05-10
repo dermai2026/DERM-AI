@@ -2,36 +2,43 @@
 import { ref, computed } from 'vue'
 import BottomNav from '../components/Footer.vue'
 
+// ── Static asset imports (Vite resolves these at build time) ──
+import aboutUsImg from '../assets/About_us.png'
+import groupPicImg from '../assets/Group_pic_3.jpg'
+import urs2Img from '../assets/URS_2.jpg'
+import urs3Img from '../assets/URS_3.jpg'
+import titleDefenseImg from '../assets/Title_Defense.jpg'
+
 // Team members data for better maintainability
 const teamMembers = ref([
   { 
     name: 'James Patrick Medina', 
     link: 'https://www.linkedin.com/in/james-patrick-medina-8685b0368',
-    img: '/img/james.jpg',
+    img: './img/james.jpg',
     role: 'Team Member'
   },
   { 
     name: 'Keith Ashley Vallestero', 
     link: 'https://www.linkedin.com/in/keith-vallestero-3875aa368',
-    img: '/img/keith.png',
+    img: './img/keith.png',
     role: 'Team Member'
   },
   { 
     name: 'John Menju Cordial', 
     link: 'https://www.linkedin.com/in/john-menju-cordial?',
-    img: '/img/menju.jpg',
+    img: './img/menju.jpg',
     role: 'Team Member'
   },
   { 
     name: 'Ernest Vincent Lato', 
     link: 'https://www.linkedin.com/in/ernest-vincent-lato-575937385/',
-    img: '/img/ernest.jpg',
+    img: './img/ernest.jpg',
     role: 'Team Member'
   },
   { 
     name: 'Steven Louis Balais', 
     link: 'https://www.linkedin.com/in/steven-louis-ballais-6554b3384/',
-    img: '/img/steven.jpg',
+    img: './img/steven.jpg',
     role: 'Team Member'
   }
 ])
@@ -81,7 +88,7 @@ const coreValues = ref([
 
       <div class="w-full flex justify-center px-4 md:px-8 z-20">
         <img 
-          src="/src/assets/About_us.png" 
+          :src="aboutUsImg"
           alt="About Us - DERM-AI Team" 
           class="w-full max-w-2xl md:max-w-4xl lg:max-w-5xl rounded-2xl sm:rounded-3xl shadow-2xl object-cover transform hover:scale-[1.02] transition-transform duration-500 border-2 sm:border-4 border-white"
         />
@@ -94,7 +101,7 @@ const coreValues = ref([
 
         <div class="flex justify-center order-1 lg:order-2" data-aos="fade-left">
           <img
-            src="/src/assets/Group_pic_3.jpg"
+            :src="groupPicImg"
             alt="DERM-AI Team Photo"
             class="rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-lg object-cover transform hover:scale-105 transition-transform duration-500 h-[250px] sm:h-[300px] md:h-auto"
           />
@@ -128,9 +135,9 @@ const coreValues = ref([
 
       <div class="absolute inset-0">
         <picture>
-          <source media="(min-width: 768px)" srcset="/src/assets/URS_2.jpg">
+          <source media="(min-width: 768px)" :srcset="urs2Img">
           <img
-            src="/src/assets/URS_3.jpg"
+            :src="urs3Img"
             alt="University Research Symposium"
             class="w-full h-full object-cover"
           />
@@ -167,7 +174,7 @@ const coreValues = ref([
 
         <div class="flex justify-center" data-aos="fade-right">
           <img
-            src="/src/assets/Title_Defense.jpg"
+            :src="titleDefenseImg"
             alt="DERM-AI Title Defense Presentation"
             class="rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-lg object-cover transform hover:scale-105 transition-transform duration-500 h-[250px] sm:h-[300px] md:h-auto"
           />
@@ -300,7 +307,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Aspect ratio for consistent image sizing */
 .aspect-square {
   aspect-ratio: 1 / 1;
 }

@@ -5,7 +5,7 @@ a = Analysis(
     ['app.py'],
     pathex=[],
     binaries=[],
-    datas=[('models', 'models')],
+    datas=[('models', 'models'), ('.env', '.')],
     hiddenimports=['torch', 'tensorflow'],
     hookspath=[],
     hooksconfig={},

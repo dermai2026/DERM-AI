@@ -11,7 +11,7 @@
         "and minimal sensitivity or blemishes"
       ],
       "should_seek_professional": "Although generally healthy, normal skin can still develop temporary dryness, acne, or sensitivity due to environmental changes or product reactions. Regular dermatological evaluation ensures continued skin health.",
-      "image": "/img/NormalSkin.jpg",
+      "image": "./img/NormalSkin.jpg",
       "references": "American Academy of Dermatology (2023). Skin care basics: Normal skin type.Mayo Clinic. (2022). Healthy skin: The basics."
     },
     {
@@ -26,7 +26,7 @@
         "In severe cases, lesions may cause pain and emotional distress."
       ],
       "should_seek_professional": "Medical consultation is necessary when acne becomes painful, cystic, or leaves scars, or when it does not respond to over-the-counter treatments. Dermatologists may recommend topical retinoids, antibiotics, or hormonal therapy depending on severity.",
-      "image": "/img/Acne.jpg",
+      "image": "./img/Acne.jpg",
       "references": "Zaenglein, A. L., et al. (2016). Guidelines of care for the management of acne vulgaris. Journal of the American Academy of Dermatology, 74(5), 945–973.Mayo Clinic. (2023). Acne: Symptoms and causes."
     },
     {
@@ -40,7 +40,7 @@
         "Scratching can worsen inflammation and lead to secondary bacterial infection."
       ],
       "should_seek_professional": "If itching disrupts sleep, lesions become infected, or symptoms interfere with daily activities, medical evaluation is needed. Management includes topical corticosteroids, moisturizers, and lifestyle modifications to minimize flare-ups.",
-      "image": "/img/Eczema.jpg",
+      "image": "./img/Eczema.jpg",
       "references": "Eichenfield, L. F., et al. (2014). Guidelines of care for the management of atopic dermatitis. Pediatrics, 134(6), e1735–e1744.National Eczema Association. (2022). Understanding eczema."
     },
     {
@@ -54,7 +54,7 @@
         "diameter greater than 6 mm, and evolving features (ABCDE rule)."
       ],
       "should_seek_professional": "Dermatologic consultation is essential for moles that change in color, size, or texture, or if they itch, bleed, or develop irregular borders.",
-      "image": "/img/Moles.jpg",
+      "image": "./img/Moles.jpg",
       "references": "Skin Cancer Foundation. (2023). Common moles and atypical moles.Mayo Clinic. (2022). Moles: Overview and care."
     },
     {
@@ -68,7 +68,7 @@
         "itching, and joint pain (in psoriatic arthritis)."
       ],
       "should_seek_professional": "Seek medical attention if psoriasis affects large portions of the body, causes pain or itching that disrupts sleep, or is associated with swollen or stiff joints (possible psoriatic arthritis). Severe cases may require biologic therapies, phototherapy, or systemic medications under medical supervision.",
-      "image": "/img/Psoriasis.jpg",
+      "image": "./img/Psoriasis.jpg",
       "references": "National Psoriasis Foundation. (2023). Understanding Psoriasis.Mayo Clinic. (2022). Psoriasis: Symptoms and causes."
     },
     {
@@ -82,7 +82,7 @@
         "Some lesions may crust or form ulcers over time."
       ],
       "should_seek_professional": "Early dermatologic evaluation is essential for any persistent or unusual skin lesion. Treatment options include surgical excision, cryotherapy, topical medications, or photodynamic therapy, depending on lesion size and location.",
-      "image": "/img/BCC.jpg",
+      "image": "./img/BCC.jpg",
       "references": "American Cancer Society. (2023). Basal and Squamous Cell Skin Cancers. Skin Cancer Foundation. (2022). Basal Cell Carcinoma Overview."
     },
     {
@@ -93,7 +93,7 @@
         "White or depigmented patches of skin, often appearing symmetrically on the hands, face, or around body openings. Hair within affected areas may turn white or gray. The condition is usually asymptomatic but may increase sun sensitivity."
       ],
       "should_seek_professional": "Consultation with a dermatologist is recommended for diagnosis and treatment options such as topical corticosteroids, phototherapy, or depigmentation therapy in widespread cases. Psychological support or counseling may also be beneficial.",
-      "image": "/img/Vitiligo.jpg.webp",
+      "image": "./img/Vitiligo.jpg.webp",
       "references": "National Institute of Arthritis and Musculoskeletal and Skin Diseases (NIAMS). (2023). Vitiligo: Overview. World Health Organization (WHO). (2022). Vitiligo Fact Sheet."
     },
     {
@@ -108,7 +108,7 @@
         "lesion not matching known patterns"
       ],
       "should_seek_professional": "If you are concerned or notice changes in the size, color, shape, or texture of the affected area, it is recommended to consult a licensed dermatologist for an accurate evaluation.",
-      "image": "/img/unknown.png",
+      "image": "./img/unknown.png",
       "references": "General AI uncertainty handling guidelines. Dermatology best practices for unclear lesions."
     }
   ]
