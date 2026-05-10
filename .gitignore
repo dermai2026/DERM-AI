@@ -30,6 +30,19 @@ coverage
 *.tsbuildinfo
 
 backend/models/
+backend/old_models/
+backend/*.tflite
+backend/*.keras
+backend/*.pb
+
+backend/build/
+backend/dist/
+backend/__pycache__/
+
+# Electron
+electron/release/
+electron/dist/
+electron/node_modules/
 
 # PyInstaller
 build/
